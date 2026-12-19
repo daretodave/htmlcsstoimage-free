@@ -29,7 +29,10 @@ export default async function handler(req: any, res: any) {
     res.setHeader('Server-Timing', `render;dur=${Math.round(ms)}`);
     await record(req, { route: 'render', ms, bytes: body.length, format: p.format ?? 'png', status: 200 });
     res.setHeader('Content-Type', type);
-    res.setHeader('Cache-Control', req.method === 'GET' ? 'public, max-age=31536000, s-maxage=31536000, immutable' : 'no-store');
+    // Same input = same output, so identical GET URLs are cached for a year. The exception is a render that pulls in a remote image: that
+    // image can change, so those are re-checked hourly. (POST bodies cannot be edge-cached; use "Get a URL" / GET for cacheable links.)
+    const remote = /(?:src|href)\s*=\s*["']?\s*(?:https?:)?\/\/|url\(\s*["']?\s*(?:https?:)?\/\//i.test(String(p.html) + String(p.css ?? ''));
+    res.setHeader('Cache-Control', req.method !== 'GET' ? 'no-store' : remote ? 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400' : 'public, max-age=31536000, s-maxage=31536000, immutable');
     res.status(200).send(body);
   } catch (e: any) {
     await record(req, { route: 'render', ms: 0, status: 422 });
