@@ -116,11 +116,11 @@ ok('non-SFW Claude prompt is refused and never reaches Claude', r.json.ok === fa
 // shared global cap
 process.env.AI_DAILY_CAP = String(Number(await fake.get(`ai:day:${new Date().toISOString().slice(0, 10).replace(/\D/g, '')}`)) + 1);
 claudeCalls = 0;
-const g1 = (await demo(claudeSrc, {}, freshIp())).json, g2 = (await demo(claudeSrc, {}, freshIp())).json;
+const g1 = (await demo(claudeSrc, { topic: 'cap-one' }, freshIp())).json, g2 = (await demo(claudeSrc, { topic: 'cap-two' }, freshIp())).json;   // unique prompts: identical ones would be served from the cache
 ok('the shared AI_DAILY_CAP also limits the demo', g1.ok === true && g2.ok === false && g2.code === 'claude_resting' && claudeCalls === 1, [g1, g2]);
 process.env.AI_DAILY_CAP = '400';
 setClaudeClient(async () => { throw new Error('upstream exploded'); });
-const ipF = freshIp(); r = await demo(claudeSrc, {}, ipF);
+const ipF = freshIp(); r = await demo(claudeSrc, { topic: 'fail-case' }, ipF);
 ok('a failed Claude call is not charged to the visitor', r.json.ok === false && r.json.code === 'claude_unavailable' && Number(await fake.get(`w:dq:${sha(ipF).slice(0, 24)}:${new Date().toISOString().slice(0, 10).replace(/\D/g, '')}`)) === 0, r.json);
 setClaudeClient(async () => { claudeCalls++; return { text: 'HEADLINE: TEST POSTER\nTAGLINE: Mocked by the test\nCOLOR1: #101020\nCOLOR2: #ff7a59\nCOLOR3: #7c3aed', usage: { input_tokens: 5, output_tokens: 5 } }; });
 
