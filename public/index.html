@@ -38,6 +38,20 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 code{font-family:ui-monospace,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:5px}pre code{padding:0;background:none}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500}
 footer{text-align:center;color:var(--mut);padding:30px;border-top:1px solid var(--line)}
+details.fun{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:28px 0 0}
+details.fun summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details.fun summary::-webkit-details-marker{display:none}
+details.fun summary::before{content:"▸";color:var(--acc);transition:transform .15s}
+details.fun[open] summary::before{transform:rotate(90deg)}
+details.fun summary small{color:var(--mut);font-weight:400}
+.fun-body{padding:0 18px 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tabs button{background:transparent;border:1px solid var(--line);color:var(--mut);padding:5px 12px;font-weight:500;font-size:13px}
+.tabs button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.fun-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+@media(max-width:860px){.fun-grid{grid-template-columns:1fr}}
+.fun-grid pre{margin:0}.fun-prev{background:repeating-conic-gradient(#1b1d25 0 25%,#14161c 0 50%) 0 0/20px 20px;border-radius:10px;padding:12px;display:grid;place-items:center}
+.fun-prev svg{max-width:100%;height:auto;border-radius:6px}
 </style>
 </head>
 <body>
@@ -89,6 +103,20 @@ footer{text-align:center;color:var(--mut);padding:30px;border-top:1px solid var(
     <tr><td><code>background</code></td><td>transparent</td><td>Any CSS color.</td></tr>
   </table>
 
+  <h2 id="keys">Rate limits &amp; API keys</h2>
+  <p>Anonymous: <b>30 renders/min</b> per IP. Free API key: <b>300/min</b>. Identical <code>GET</code> URLs are cached at the CDN and don't count. Just an email, no password.</p>
+  <form id="keyform" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="email" type="email" required placeholder="you@example.com" style="width:260px"><button>Get free key</button></form>
+  <pre id="keyout" hidden></pre>
+  <details class="fun">
+    <summary>Even free-er: skip us entirely <small>draw an SVG by hand, in 8 languages, zero dependencies</small></summary>
+    <div class="fun-body">
+      <p style="color:var(--mut);margin-top:0">An SVG is just text. Every language can print text. So here's the same card with no Satori, no browser, no library, and no us. Pipe it to <code>rsvg-convert</code> or <code>resvg</code> if you need a PNG.</p>
+      <div class="tabs" id="tabs"></div>
+      <div class="fun-grid"><pre><code id="code"></code></pre><div class="fun-prev" id="prev"></div></div>
+      <p style="color:var(--mut);margin-bottom:0;font-size:13px">To get a PNG: <code>resvg card.svg card.png</code> · <code>rsvg-convert card.svg -o card.png</code> · <code>magick card.svg card.png</code></p>
+    </div>
+  </details>
+
   <h2 id="limits">What's supported</h2>
   <p>Rendering uses <a href="https://github.com/vercel/satori">Satori</a>, not a browser. That makes it fast and free to run, but it means a <em>subset</em> of CSS: flexbox layout, absolute positioning, gradients, shadows, borders, border-radius, transforms, opacity, text styling, and remote <code>&lt;img&gt;</code> / <code>background-image</code> URLs. Not supported: CSS grid, <code>float</code>, <code>calc()</code>, pseudo-elements/classes, media queries, JavaScript. Selectors: tag, <code>.class</code>, <code>#id</code>, lists and descendant/child combinators. Bundled font: Inter.</p>
 </section>
@@ -135,7 +163,65 @@ $('copy').onclick = async () => {
   await navigator.clipboard.writeText(location.origin + '/api/render?' + q);
   $('copy').textContent = 'Copied!'; setTimeout(() => ($('copy').textContent = 'Copy URL'), 1200);
 };
+// ---- "even free-er" accordion ----
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="210" viewBox="0 0 400 210">\n  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">\n    <stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#7c3aed"/>\n  </linearGradient></defs>\n  <rect width="400" height="210" rx="18" fill="url(#g)"/>\n  <circle cx="330" cy="50" r="26" fill="#fde68a"/>\n  <text x="28" y="108" font-family="sans-serif" font-size="34" font-weight="700" fill="#fff">Hello, SVG!</text>\n  <text x="28" y="146" font-family="sans-serif" font-size="16" fill="#fff" opacity=".85">no library required ♥</text>\n</svg>';
+const body = SVG.split('\n');
+const q = (ind) => body.map((l) => ind + l).join('\n');
+const SNIPS = {
+  'JavaScript': `// node card.js > card.svg
+console.log(\`${SVG.replace(/`/g, '')}\`);`,
+  'Python': `# python card.py > card.svg
+print('''${SVG}''')`,
+  'Go': `// go run card.go > card.svg
+package main
+
+import "fmt"
+
+func main() {
+\tfmt.Println(\`${SVG}\`)
+}`,
+  'Ruby': `# ruby card.rb > card.svg
+puts <<~SVG
+${q('  ')}
+SVG`,
+  'PHP': `<?php // php card.php > card.svg
+header('Content-Type: image/svg+xml');
+echo <<<SVG
+${SVG}
+SVG;`,
+  'Rust': `// rustc card.rs && ./card > card.svg
+fn main() {
+    println!(r##"${SVG}"##);
+}`,
+  'Bash': `# bash card.sh > card.svg
+cat <<'SVG'
+${SVG}
+SVG`,
+  'Java': `// java Card.java > card.svg
+public class Card {
+    public static void main(String[] a) {
+        System.out.println("""
+${q('            ')}
+            """);
+    }
+}`,
+};
+const tabs = $('tabs'); let cur = 'JavaScript';
+function showSnip() {
+  $('code').textContent = SNIPS[cur];
+  $('prev').innerHTML = SVG;
+  tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.textContent === cur));
+}
+for (const name of Object.keys(SNIPS)) { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { cur = name; showSnip(); }; tabs.append(b); }
+showSnip();
+
 render();
+$('keyform').onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await fetch('/api/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('email').value }) });
+  const j = await r.json(); const o = $('keyout'); o.hidden = false;
+  o.textContent = r.ok ? j.key + '\n\nSave it now: it is shown once.\ncurl -H "Authorization: Bearer ' + j.key + '" ...' : j.error;
+};
 </script>
 </body>
 </html>

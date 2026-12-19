@@ -27,10 +27,13 @@ Satori is not a browser. Flexbox, absolute positioning, gradients, shadows, bord
 ## Develop
 ```bash
 npm install
-npm test          # renders out/smoke.png
+
 npx vercel dev    # run site + API locally
 ```
 
 Layout: `public/` static site · `api/render.js` serverless function · `lib/render.js` HTML+CSS → Satori → resvg pipeline · `fonts/` bundled fonts.
 
 MIT licensed.
+
+## Rate limits & keys
+Anonymous: 30 renders/min per IP. Free API key (`POST /api/keys {"email"}`): 300/min, sent as `Authorization: Bearer hcf_…`. Backed by Upstash Redis (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`); with no Redis configured the API runs open. Keys are stored hashed.

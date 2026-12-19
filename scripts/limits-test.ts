@@ -1,0 +1,11 @@
+process.loadEnvFile('.env');
+const { gate, issueKey } = await import('../lib/limits.js');
+const req = (ip: string, extra = {}) => ({ url: '/api/render', headers: { 'x-forwarded-for': ip, ...extra } });
+const ip = 'test-' + Date.now();
+let last; for (let i = 0; i < 31; i++) last = await gate(req(ip));
+console.log('anon request 31:', last.status, last.error);
+const key = await issueKey(req(ip + 'k'), 'test@example.com');
+const g = await gate(req(ip + 'k', { authorization: 'Bearer ' + key }));
+console.log('keyed:', g.ok, g.headers['X-RateLimit-Limit']);
+console.log('bad key:', (await gate(req(ip, { authorization: 'Bearer nope' }))).status);
+process.exit(0);
