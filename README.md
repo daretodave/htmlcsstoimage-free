@@ -24,16 +24,48 @@
 <p align="center"><a href="https://sumi.kit.dave.blue"><img src="https://hcf.kit.dave.blue/sumi-live.svg" alt="Sumi dancing, with the live render count and total render time" width="560"></a></p>
 <p align="center"><sub>Sumi, our renderer, dancing for every image served. The numbers are live: they refresh whenever this page loads.</sub></p>
 
-<h3 align="center">HTML + CSS in, PNG / GIF / MP4 out. No signup. No watermark. No headless browser.</h3>
+<h3 align="center">HTML + CSS in, PNG / GIF / MP4 out.<br>No signup. No watermark. No headless browser. Free forever.</h3>
+
+<p align="center"><img src="assets/readme/hero.gif" alt="Sumi, the renderer behind hcf, bobbing next to the words: HTML and CSS to images, GIFs and video. hcf: free forever." width="720"></p>
 
 <p align="center">
-  <a href="https://hcf.kit.dave.blue">Playground</a> ·
+  <a href="https://hcf.kit.dave.blue"><b>Playground</b></a> ·
+  <a href="https://hcf.kit.dave.blue/foundry"><b>The Foundry</b></a> ·
+  <a href="https://hcf.kit.dave.blue/templates">Templates</a> ·
   <a href="#-api">API</a> ·
-  <a href="#-templates">Templates</a> ·
-  <a href="#-add-us-to-claude-for-epic-pr-images">Claude</a> ·
+  <a href="#workers">Workers</a> ·
+  <a href="#-add-us-to-claude-for-epic-pr-images">Claude / MCP</a> ·
   <a href="#-unlimited-renders-clone-us">Self-host</a> ·
   <a href="https://hcf.kit.dave.blue/llms.txt">llms.txt</a>
 </p>
+
+---
+
+## ✨ What you get
+
+| | |
+|---|---|
+| 🖼 **Images, GIFs and video** | PNG, SVG, animated GIF and MP4/WebM from one request. Math in your HTML (`{{t}}`, `sin()`, `abs()`) makes loops. |
+| ⚡ **Fast and cached** | A 1200×630 social card in tens of milliseconds. Identical URLs are served from the edge cache forever. |
+| 🧩 **Workers** | Write a small TypeScript program in the browser editor and get an image from one URL. Sandboxed, with secrets and Claude built in. |
+| 🔥 **The Foundry** | A gallery of shared workers: run one, read the source, fork it. 50 examples to start from. |
+| 🔗 **URL → card** | Paste a link, get a designed preview card in four themes and three sizes. |
+| 🌐 **Runs anywhere** | Hosted API, an `<img>` that renders at the edge, in the browser from a CDN, or native in your own app. |
+| 🤖 **Made for agents** | An MCP server, `llms.txt`, and an OpenAPI file, so Claude and other agents can draw for you. |
+| ♾️ **Free forever** | No signup, no watermark. Fair rate limits, and it's open source if you want unlimited. |
+
+## 🖼 See it
+
+<p align="center"><b>50 ready-made templates</b> (<a href="https://hcf.kit.dave.blue/templates">open them in the sandbox</a>)<br><a href="https://hcf.kit.dave.blue/templates"><img src="assets/readme/gallery-templates.png" alt="A grid of 50 example templates: OG images, quotes, certificates, receipts, badges, charts and animations" width="100%"></a></p>
+
+<p align="center"><b>50 example Workers</b> (<a href="https://hcf.kit.dave.blue/foundry">browse the Foundry</a>)<br><a href="https://hcf.kit.dave.blue/foundry"><img src="assets/readme/gallery-workers.png" alt="A grid of 50 example workers: stat cards, social cards, charts, animations, API-backed and Claude-powered cards" width="100%"></a></p>
+
+<p align="center"><b>URL → card</b>: <code>/api/url?url=…&amp;theme=dark|light|midnight|aurora</code></p>
+<table align="center"><tr>
+<td><img src="assets/readme/card-github.png" alt="URL card for a GitHub repo, dark theme" width="100%"></td>
+<td><img src="assets/readme/card-vercel.png" alt="URL card for vercel.com, aurora theme" width="100%"></td>
+<td><img src="assets/readme/card-wikipedia.png" alt="URL card for a Wikipedia article, light theme" width="100%"></td>
+</tr></table>
 
 ---
 
@@ -199,6 +231,8 @@ Want limits and keys on your own deploy? Set `UPSTASH_REDIS_REST_URL` and `UPSTA
 ## ✦ AI ideas (home page)
 
 The home page hero has a lazy-loaded card where **Claude Haiku 5.5** suggests alternative hero visuals as ready-to-render HTML/CSS (video or image). Each idea gets a live thumbnail rendered by this same API, and one click renders it full size. Results are cached per hour and shared by all visitors, fresh ideas are rate-limited per visitor and by a daily budget (`AI_DAILY_CAP`, default 400 calls), and the model output is only ever sent to the renderer, never injected into the page. Self-hosting? Set `ANTHROPIC_API_KEY` (and Redis) to enable `GET /api/suggest`; without it the card stays hidden.
+
+<a id="workers"></a>
 
 ## ⚙️ Workers: your own TypeScript, run on request
 
