@@ -1,6 +1,7 @@
 name: release
-# Tag a version (git tag v0.1.0 && git push --tags) to test, build and publish @davidkit/hcf to npm.
-# Needs the repo secret NPM_TOKEN (an npm automation token with publish rights to the @davidkit scope).
+# Tag a version (git tag v0.1.0 && git push --tags) to test and build it. It publishes @davidkit/hcf to npm ONLY when the repo variable
+# PUBLISH_NPM is "true" and the secret NPM_TOKEN is set (an npm automation token with publish rights to the @davidkit scope); otherwise the
+# publish step is skipped and the run still goes green.
 on:
   push:
     tags: ['v*']
@@ -23,6 +24,8 @@ jobs:
         run: |
           echo '<h1>ci</h1>' | node dist/cli.js convert - -o ci.png --width 300 --height 100
           test -s ci.png
-      - run: npm publish --access public --provenance
+      - name: Publish to npm (only when enabled)
+        if: ${{ vars.PUBLISH_NPM == 'true' }}
+        run: npm publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
