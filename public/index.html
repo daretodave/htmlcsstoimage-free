@@ -52,6 +52,12 @@ details.fun summary small{color:var(--mut);font-weight:400}
 @media(max-width:860px){.fun-grid{grid-template-columns:1fr}}
 .fun-grid pre{margin:0}.fun-prev{background:repeating-conic-gradient(#1b1d25 0 25%,#14161c 0 50%) 0 0/20px 20px;border-radius:10px;padding:12px;display:grid;place-items:center}
 .fun-prev svg{max-width:100%;height:auto;border-radius:6px}
+.mirror{max-width:1300px;margin:6px auto 0;padding:0 22px}
+.mirror-card{position:relative;overflow:hidden;border-radius:16px;padding:34px 30px 30px;background:linear-gradient(135deg,#7c3aed,#ff7a59);color:#fff;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.mirror-card .free{position:absolute;top:14px;left:18px;font-size:clamp(34px,6vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1;transform:rotate(-4deg);background:#fff;color:#7c3aed;padding:4px 16px 8px;border-radius:12px;box-shadow:0 6px 0 #0003}
+.mirror-card h2{margin:56px 0 6px;font-size:clamp(24px,4vw,40px);letter-spacing:-.03em;line-height:1.1}
+.mirror-card p{margin:0;opacity:.9}
+.mirror-card .ghost{position:absolute;left:0;right:0;bottom:-.55em;text-align:center;font-size:clamp(60px,14vw,150px);font-weight:800;letter-spacing:-.05em;color:#fff;opacity:.13;transform:scaleY(-1);pointer-events:none;user-select:none}
 </style>
 </head>
 <body>
@@ -63,6 +69,15 @@ details.fun summary small{color:var(--mut);font-weight:400}
 <section class="hero">
   <h1>HTML &amp; CSS → image. Free.</h1>
   <p>No signup, no watermark. Paste markup, get a PNG or SVG — in the browser or over a plain URL.</p>
+</section>
+
+<section class="mirror" aria-label="Free, in reverse">
+  <div class="mirror-card">
+    <div class="free">Free</div>
+    <h2>image ← CSS &amp; HTML.<br>Yes, still free.</h2>
+    <p>Read it backwards. Nothing changes: no signup, no watermark, no card on file.</p>
+    <div class="ghost" aria-hidden="true">Free</div>
+  </div>
 </section>
 
 <main class="app">
