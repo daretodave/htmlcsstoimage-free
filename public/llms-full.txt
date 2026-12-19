@@ -30,12 +30,26 @@ Does not work: CSS grid, float, calc(), pseudo-elements/classes, media queries, 
 Selectors supported in <style>/css: tag, .class, #id, selector lists, descendant (a b) and child (a > b) combinators. Block elements default to flex column; give a row with `flex-direction: row`.
 Tips: set `height:100%` on a root element to fill a fixed height; use `display:flex` explicitly when in doubt; every element with multiple children needs display:flex.
 
+## Templates
+`GET /t/{id}?var=value[&format=png|svg|gif&width=&height=]`. Built-in ids: pr-banner (title, repo, number, additions, deletions, author, accent, accent2), og-card (title, subtitle, site, accent, accent2), quote (quote, author, role, bg, accent), stat (label, value, delta, accent). `GET /api/templates` lists them. Save your own with `POST /api/templates {"name","html","css","width","height"}` (needs Redis on self-hosted); use {{name|default}} variables. Values are HTML-escaped.
+
+## URL card
+`GET /api/url?url=https://example.com&theme=dark|light&width=1200&height=630&format=png|svg`. Renders a browser-window card from the page's title, description, og:image and favicon. Not a screenshot. Only public hosts on ports 80/443.
+
+## GIF
+`format=gif` on /api/render (or /t/{id}). Put {{t}} (0..1), {{i}}, {{n}} and math in html/css: + - * / % ( ) sin cos abs round floor ceil sqrt min max pi. Params: frameCount (2-60, default 24), fps (1-30, default 12), background (default #ffffff; GIF has no alpha). Or send frames: [html, html, ...]. Max 1000px.
+
 ## MCP server
 Remote, stateless, Streamable HTTP (JSON-RPC 2.0 over POST): `https://htmlcsstoimage.app/mcp`
 Claude Code: `claude mcp add --transport http htmlcsstoimage https://htmlcsstoimage.app/mcp`
 Generic JSON config: `{"mcpServers":{"htmlcsstoimage":{"url":"https://htmlcsstoimage.app/mcp"}}}`
 Tools:
-- render_image(html, css?, width?, height?, scale?, background?): returns the PNG as an image content block plus a permanent GET URL.
-- render_svg(html, css?, width?, height?): returns SVG markup as text.
-- get_image_url(html, css?, width?, height?, format?): returns a cacheable GET URL, with no rendering, for embedding in <img>/og:image.
-- css_support(): returns the supported/unsupported CSS cheat sheet.
+- render_template(template, values?, width?, height?): built-in or saved template; returns image + permanent URL. For PR images use template "pr-banner" and put the URL in the PR body as ![](URL).
+- list_templates(): templates and their variables.
+- render_image(html, css?, width?, height?, scale?, background?): PNG + permanent URL.
+- render_gif(html with {{t}}, css?, width?, height?, frameCount?, fps? | frames[]): animated GIF.
+- url_card(url, theme?): browser-window preview card of a public page.
+- render_svg(html, css?, width?, height?): SVG text.
+- get_image_url(html, css?, width?, height?, format?): cacheable GET URL, no rendering.
+- css_support(): supported/unsupported CSS cheat sheet.
+Prompts: pr_image(title, repo?, number?, additions?, deletions?, author?), og_image(title, subtitle?, site?).

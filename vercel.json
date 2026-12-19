@@ -1,9 +1,14 @@
 {
   "functions": {
     "api/render.ts": { "includeFiles": "fonts/**", "maxDuration": 30 },
-    "api/mcp.ts": { "includeFiles": "fonts/**", "maxDuration": 30 }
+    "api/mcp.ts": { "includeFiles": "fonts/**", "maxDuration": 30 },
+    "api/t.ts": { "includeFiles": "fonts/**", "maxDuration": 30 },
+    "api/url.ts": { "includeFiles": "fonts/**", "maxDuration": 30 }
   },
-  "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }],
+  "rewrites": [
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/t/:id", "destination": "/api/t?id=:id" }
+  ],
   "headers": [
     { "source": "/(llms.txt|llms-full.txt)", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }
   ]

@@ -5,14 +5,19 @@ import { join, extname, normalize } from 'node:path';
 import render from '../api/render.js';
 import keys from '../api/keys.js';
 import mcp from '../api/mcp.js';
+import tpl from '../api/t.js';
+import tpls from '../api/templates.js';
+import urlcard from '../api/url.js';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PUBLIC = join(process.cwd(), 'public');
-const ROUTES: Record<string, any> = { '/api/render': render, '/api/keys': keys, '/api/mcp': mcp, '/mcp': mcp };
+const ROUTES: Record<string, any> = { '/api/render': render, '/api/keys': keys, '/api/mcp': mcp, '/mcp': mcp, '/api/t': tpl, '/api/templates': tpls, '/api/url': urlcard };
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
 
 http.createServer(async (req: any, res: any) => {
-  const url = new URL(req.url, 'http://x');
+  let url = new URL(req.url, 'http://x');
+  const tm = url.pathname.match(/^\/t\/([\w-]+)$/);
+  if (tm) { url.pathname = '/api/t'; url.searchParams.set('id', tm[1]); req.url = url.pathname + url.search; }
   const handler = ROUTES[url.pathname];
   if (handler) {
     res.status = (c: number) => { res.statusCode = c; return res; };

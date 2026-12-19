@@ -49,3 +49,12 @@ export async function issueKey(req: any, email: string) {
   await redis.hset(`key:${hash(key)}`, { email: email.toLowerCase(), created: Date.now() });
   return key; // shown once; only the hash is stored
 }
+
+/** Generic per-IP hourly cap for write endpoints. */
+const caps = new Map<string, Ratelimit>();
+export async function issueLimit(req: any, name: string, perHour: number) {
+  if (!redis) return;
+  if (!caps.has(name)) caps.set(name, new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(perHour, '1 h'), prefix: `rl:${name}` }));
+  const r = await caps.get(name)!.limit(clientIp(req));
+  if (!r.success) throw new Error('Too many requests from this network. Try again later.');
+}

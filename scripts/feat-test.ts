@@ -1,0 +1,16 @@
+process.loadEnvFile('.env');
+const call = (h: any, req: any) => new Promise<any>((r) => { const res: any = { h: {}, setHeader(k: string, v: string) { this.h[k] = v; }, status(c: number) { this.c = c; return this; }, json(o: any) { r([this.c, o, this.h]); }, send(b: any) { r([this.c, b, this.h]); }, end() { r([this.c, null, this.h]); } }; h({ headers: { 'x-forwarded-for': 'ft-' + Date.now() + Math.random() }, ...req }, res); });
+const t = (await import('../api/t.js')).default, tp = (await import('../api/templates.js')).default, mcp = (await import('../api/mcp.js')).default;
+const a = await call(t, { method: 'GET', url: '/api/t?id=pr-banner&title=Epic%20PR%20%26%20more&repo=daretodave/htmlcsstoimage-free&number=7' });
+console.log('t', a[0], a[2]['Content-Type'], a[1].length); (await import('node:fs')).writeFileSync('out/pr.png', a[1]);
+console.log('404', (await call(t, { method: 'GET', url: '/api/t?id=nope' }))[0]);
+console.log('list', (await call(tp, { method: 'GET', url: '/api/templates' }))[1].templates.map((x: any) => x.id));
+const c = await call(tp, { method: 'POST', url: '/api/templates', body: { name: 'mine', html: '<h1>{{hello|World}}</h1>', width: 400, height: 200 } });
+console.log('save', c[0], c[1]);
+const b = await call(t, { method: 'GET', url: `/api/t?id=${c[1].id}&hello=Saved%20%3Cb%3E` }); console.log('saved render', b[0], b[2]['Content-Type']);
+const m = await call(mcp, { method: 'POST', url: '/mcp', body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'render_template', arguments: { template: 'pr-banner', values: { title: 'x' } } } } });
+console.log('mcp render_template', JSON.parse(m[1]).result.content.map((x: any) => x.type));
+const g = await call(mcp, { method: 'POST', url: '/mcp', body: { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'render_gif', arguments: { html: '<div style="display:flex;width:{{t*100+20}}px;height:30px;background:red"></div>', width: 200, height: 60, frameCount: 6 } } } });
+console.log('mcp gif', JSON.parse(g[1]).result.content[0].mimeType);
+console.log('prompts', JSON.parse((await call(mcp, { method: 'POST', url: '/mcp', body: { jsonrpc: '2.0', id: 3, method: 'prompts/list' } }))[1]).result.prompts.map((p: any) => p.name));
+process.exit(0);

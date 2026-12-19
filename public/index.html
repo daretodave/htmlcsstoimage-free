@@ -91,12 +91,25 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .result .hd{display:flex;justify-content:space-between;font:11px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#667;margin-bottom:8px}.result .hd b{color:#059669}
 .result img{display:block;width:100%;height:auto;border-radius:6px;background:#eee;aspect-ratio:16/9}
 .result .ft{display:flex;justify-content:space-between;margin-top:8px;font-weight:700;font-size:14px}.result .ft span{font:11px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#667;font-weight:400}
+.sec{margin-top:44px}.sec h2{margin:0 0 6px}.sec>p{color:var(--mut);margin:0 0 16px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.tcard img{width:100%;aspect-ratio:1200/630;object-fit:cover;background:#1b1d25;display:block}
+.tcard .b{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}.tcard b{font-size:15px}.tcard small{color:var(--mut)}
+.tcard code{font-size:11px;word-break:break-all}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.urlbox{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1.3fr);gap:16px;align-items:start}@media(max-width:860px){.urlbox{grid-template-columns:1fr}}
+.urlbox input[type=text],.urlbox input:not([type]){width:100%}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:14px;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;display:grid;place-items:center;font-size:13px}
+.step pre{margin:8px 0 0;font-size:12px}.deploys{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}.deploys img{height:32px;display:block}
+.pill{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">htmlcsstoimage<span>.app</span></div>
-  <nav><a href="#api">API</a><a href="#mcp">MCP</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
+  <nav><a href="#templates">Templates</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
 </header>
 
 <section class="hero">
@@ -123,7 +136,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
     <p class="eyebrow">Free in. Free out.</p>
     <h1>Create images<br>at <em>$0.00</em>.</h1>
     <p class="sub">Turn HTML and CSS into PNGs and SVGs with a single request. No browser to babysit, no invoice to dread, no watermark to crop.</p>
-    <div class="ctas"><a class="btn" href="#app">Start rendering free</a><a class="btn ghost" href="#keys">Get a free key ↓</a></div>
+    <div class="ctas"><a class="btn" href="#app">Start rendering free</a><a class="btn ghost" href="#claude">Add to Claude</a><a class="btn ghost" href="#keys">Free key ↓</a></div>
     <div class="stats"><span><b>$0</b> forever</span><span><b>30</b> renders / min</span><span><b>300</b> / min with a key</span></div>
     <ul class="checks"><li>PNG &amp; SVG output</li><li>GET URL works as &lt;img src&gt;</li><li>No signup to try</li><li>Open source, MIT</li></ul>
   </div>
@@ -138,12 +151,14 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <label>Width<input id="width" type="number" value="1200" min="16" max="4000"></label>
       <label>Height<input id="height" type="number" placeholder="auto" min="16" max="4000"></label>
       <label>Scale<select id="scale"><option>1</option><option>2</option><option>3</option></select></label>
-      <label>Format<select id="format"><option value="png">PNG</option><option value="svg">SVG</option></select></label>
+      <label>Format<select id="format"><option value="png">PNG</option><option value="svg">SVG</option><option value="gif">GIF</option></select></label>
+      <label class="gifonly" hidden>FPS<input id="fps" type="number" value="15" min="1" max="30"></label>
+      <label class="gifonly" hidden>Frames<input id="frames" type="number" value="24" min="2" max="60"></label>
       <button id="go">Render</button>
     </div>
   </div>
   <div class="card">
-    <h3>Preview <span><a class="btn ghost" id="dl" download="image.png" style="padding:4px 10px;font-size:12px">Download</a> <button class="ghost" id="copy" style="padding:4px 10px;font-size:12px">Copy URL</button></span></h3>
+    <h3>Preview <span><a class="btn ghost" id="dl" download="image.png" style="padding:4px 10px;font-size:12px">Download</a> <button class="ghost" id="copy" style="padding:4px 10px;font-size:12px">Copy URL</button> <button class="ghost" id="savetpl" style="padding:4px 10px;font-size:12px" title="Use {{name|default}} variables in your HTML, then send values as query params">Save as template</button></span></h3>
     <div class="stage"><img id="out" alt="Rendered preview"></div>
   </div>
 </main>
@@ -171,6 +186,48 @@ details.fun summary small{color:var(--mut);font-weight:400}
   <p>Anonymous: <b>30 renders/min</b> per IP. Free API key: <b>300/min</b>. Identical <code>GET</code> URLs are cached at the CDN and don't count. Just an email, no password.</p>
   <form id="keyform" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="email" type="email" required placeholder="you@example.com" style="width:260px"><button>Get free key</button></form>
   <pre id="keyout" hidden></pre>
+  <div class="sec" id="templates">
+    <h2>Templates <span class="pill">free</span></h2>
+    <p>Pick a design, send values, get an image. Every template is a URL: <code>/t/pr-banner?title=Ship%20it&amp;repo=acme/web</code>. Save your own from the playground using <code>{{name|default}}</code> variables.</p>
+    <div class="grid" id="gallery"></div>
+  </div>
+
+  <div class="sec" id="urlcard">
+    <h2>URL → image card <span class="pill">new</span></h2>
+    <p>Paste any public link and get a browser-window card built from its title, description and og:image. Same engine, zero browsers. <em>Honest note: this is a link-preview card, not a pixel screenshot; Satori isn't a browser.</em></p>
+    <div class="urlbox">
+      <div>
+        <form id="uform" class="row"><input id="uurl" type="text" value="https://github.com/vercel/satori" placeholder="https://…" style="flex:1;min-width:200px;width:auto"><select id="utheme" style="width:90px"><option>dark</option><option>light</option></select><button>Make card</button></form>
+        <pre style="margin-top:12px"><code id="ucode"></code></pre>
+      </div>
+      <div class="stage" style="border-radius:12px;min-height:200px"><img id="uimg" alt="URL card preview"></div>
+    </div>
+  </div>
+
+  <div class="sec" id="gif">
+    <h2>Animated GIFs <span class="pill">new</span></h2>
+    <p>Use <code>{{t}}</code> (0 → 1 progress), <code>{{i}}</code>, <code>{{n}}</code> and math in your HTML/CSS, then ask for <code>format=gif</code>. Pick GIF in the playground above for a live example.</p>
+<pre><code>curl -X POST https://htmlcsstoimage.app/api/render -H 'content-type: application/json' -d '{
+  "format": "gif", "width": 300, "height": 200, "fps": 15, "frameCount": 24, "background": "#0e0f13",
+  "html": "&lt;div style=\"display:flex;width:100%;height:100%;align-items:center;justify-content:center\"&gt;&lt;div style=\"display:flex;width:80px;height:80px;background:#ff7a59;border-radius:{{ 10+t*30 }}px;transform:rotate({{ t*360 }}deg)\"&gt;&lt;/div&gt;&lt;/div&gt;"
+}' -o spin.gif</code></pre>
+    <p style="margin-bottom:0;font-size:13px">Math: <code>+ - * / % ( )</code> and <code>sin cos abs round floor ceil sqrt min max pi</code>. Max 60 frames, 1000px. Or send <code>frames: ["&lt;html&gt;…", …]</code>.</p>
+  </div>
+
+  <div class="sec" id="claude">
+    <h2>Add us to Claude for epic PR images <span class="pill">MCP</span></h2>
+    <p>Our MCP server lets Claude (or Cursor, or any MCP client) generate header images for your pull requests, releases and posts, then drop a permanent URL into the description. No uploads, no keys.</p>
+    <div class="steps" style="margin-top:22px">
+      <div class="step"><b>Claude Code</b><pre><code>claude mcp add --transport http \
+  htmlcsstoimage https://htmlcsstoimage.app/mcp</code></pre></div>
+      <div class="step"><b>Claude Desktop / claude.ai</b><br><small style="color:var(--mut)">Settings → Connectors → Add custom connector →</small><pre><code>https://htmlcsstoimage.app/mcp</code></pre></div>
+      <div class="step"><b>Cursor, Windsurf &amp; others</b><pre><code>{ "mcpServers": { "htmlcsstoimage": {
+  "url": "https://htmlcsstoimage.app/mcp" } } }</code></pre></div>
+    </div>
+    <p style="margin-top:18px"><b>Then just say:</b> <code>make an epic PR image for this pull request</code> or use the built-in prompt <code>/mcp__htmlcsstoimage__pr_image</code>. Claude calls <code>render_template("pr-banner")</code> and embeds the URL as <code>![](url)</code>.</p>
+    <p style="font-size:13px;margin-bottom:0">Tools: <code>render_template</code> · <code>list_templates</code> · <code>render_image</code> · <code>render_gif</code> · <code>url_card</code> · <code>render_svg</code> · <code>get_image_url</code> · <code>css_support</code></p>
+  </div>
+
   <details class="fun">
     <summary>Even free-er: skip us entirely <small>draw an SVG by hand, in 8 languages, zero dependencies</small></summary>
     <div class="fun-body">
@@ -183,7 +240,12 @@ details.fun summary small{color:var(--mut);font-weight:400}
 
   <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0">
     <b>Need no limits? Clone us.</b> Rate limits only exist when Redis is configured, so your own copy renders as much as your server can take.
-    <div style="margin:12px 0"><a class="btn" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free">▲ Deploy to Vercel</a> <a class="btn ghost" href="https://github.com/daretodave/htmlcsstoimage-free">View on GitHub</a></div>
+    <div class="deploys">
+      <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API%20powered%20by%20Satori&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
+      <a class="btn ghost" href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free">Deploy to Render</a>
+      <a class="btn ghost" href="https://codespaces.new/daretodave/htmlcsstoimage-free">Open in Codespaces</a>
+      <a class="btn ghost" href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a>
+    </div>
 <pre style="margin:0"><code>git clone https://github.com/daretodave/htmlcsstoimage-free && cd htmlcsstoimage-free
 npm install &amp;&amp; npm start        # http://localhost:3000, unlimited
 docker build -t hcf . &amp;&amp; docker run -p 3000:3000 hcf</code></pre>
@@ -218,8 +280,27 @@ $('height').value = 630;
 
 let timer, lastUrl;
 function params() {
-  return { html: $('html').value, css: $('css').value, width: $('width').value, height: $('height').value || undefined, scale: $('scale').value, format: $('format').value };
+  const p = { html: $('html').value, css: $('css').value, width: $('width').value, height: $('height').value || undefined, scale: $('scale').value, format: $('format').value };
+  if (p.format === 'gif') { p.fps = $('fps').value; p.frameCount = $('frames').value; p.width = Math.min(p.width, 1000); }
+  return p;
 }
+const GIF_HTML = '<div class="s"><div class="orb"></div><div class="label">Free GIFs ♥</div></div>';
+const GIF_CSS = '.s{height:100%;align-items:center;justify-content:center;background:#0e0f13;color:#fff}\n.orb{width:90px;height:90px;border-radius:{{ 12+t*38 }}px;background:linear-gradient(135deg,#ff7a59,#7c3aed);transform:rotate({{ t*360 }}deg)}\n.label{margin-top:26px;font-size:28px;font-weight:700;opacity:{{ 0.55+0.45*sin(t*6.283) }}}';
+let saved = null;
+$('format').addEventListener('change', () => {
+  const gif = $('format').value === 'gif';
+  document.querySelectorAll('.gifonly').forEach((e) => (e.hidden = !gif));
+  if (gif && !/\{\{/.test($('html').value + $('css').value)) { saved = { h: $('html').value, c: $('css').value, w: $('width').value, ht: $('height').value }; $('html').value = GIF_HTML; $('css').value = GIF_CSS; $('width').value = 400; $('height').value = 260; }
+  else if (!gif && saved) { $('html').value = saved.h; $('css').value = saved.c; $('width').value = saved.w; $('height').value = saved.ht; saved = null; }
+});
+$('savetpl').onclick = async () => {
+  const msg = $('msg'); msg.className = ''; msg.textContent = 'saving…';
+  const r = await fetch('/api/templates', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Playground template', html: $('html').value, css: $('css').value, width: Number($('width').value), height: Number($('height').value) || 630 }) });
+  const j = await r.json();
+  if (!r.ok) { msg.className = 'err'; msg.textContent = j.error; return; }
+  await navigator.clipboard.writeText(j.url).catch(() => {});
+  msg.innerHTML = 'saved: <a href="' + j.url + '" target="_blank">' + j.url + '</a> (copied)' + (j.variables.length ? ' vars: ' + j.variables.join(', ') : ' (tip: add {{vars}})');
+};
 async function render() {
   const msg = $('msg'); msg.className = ''; msg.textContent = 'rendering…';
   const t = performance.now();
@@ -292,6 +373,25 @@ function showSnip() {
 }
 for (const name of Object.keys(SNIPS)) { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { cur = name; showSnip(); }; tabs.append(b); }
 showSnip();
+
+// gallery
+fetch('/api/templates').then((r) => r.json()).then(({ templates }) => {
+  $('gallery').innerHTML = templates.map((t) => {
+    const q = new URLSearchParams(t.defaults || {}).toString();
+    const url = location.origin + t.url.replace('https://htmlcsstoimage.app', '') + '?' + q;
+    return '<div class="tcard"><img loading="lazy" src="/t/' + t.id + '?' + q + '&width=600&height=' + Math.round(600 * t.height / t.width) + '" alt="' + t.name + '"><div class="b"><b>' + t.name + '</b><small>' + t.description + ' · ' + t.width + '×' + t.height + '</small><small>vars: ' + t.variables.join(', ') + '</small><div class="row"><button class="ghost" style="padding:4px 10px;font-size:12px" data-url="' + url + '">Copy URL</button><a class="btn ghost" style="padding:4px 10px;font-size:12px" href="' + url + '" target="_blank">Open</a></div></div></div>';
+  }).join('');
+  $('gallery').onclick = async (e) => { const u = e.target.dataset?.url; if (u) { await navigator.clipboard.writeText(u); e.target.textContent = 'Copied!'; setTimeout(() => (e.target.textContent = 'Copy URL'), 1200); } };
+});
+// URL card
+function makeCard() {
+  const q = new URLSearchParams({ url: $('uurl').value.trim(), theme: $('utheme').value });
+  $('uimg').src = '/api/url?' + q;
+  $('ucode').textContent = 'GET https://htmlcsstoimage.app/api/url?' + q;
+}
+$('uform').onsubmit = (e) => { e.preventDefault(); makeCard(); };
+$('uimg').onerror = () => { fetch($('uimg').src).then((r) => r.json()).then((j) => ($('ucode').textContent = 'Error: ' + j.error)).catch(() => {}); };
+makeCard();
 
 document.getElementById('heroimg').src = '/api/render?width=640&height=360&html=' + encodeURIComponent('<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;background:linear-gradient(135deg,#7c3aed,#ff7a59);color:#fff"><div style="font-size:64px;font-weight:700">Hello, free world</div><div style="font-size:24px;opacity:.85;margin-top:8px">htmlcsstoimage.app</div></div>');
 render();

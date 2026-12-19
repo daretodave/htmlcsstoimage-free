@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: htmlcsstoimage-free
+    runtime: docker
+    plan: free
+    healthCheckPath: /

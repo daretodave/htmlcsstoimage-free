@@ -16,12 +16,19 @@
   <a href="https://github.com/daretodave/htmlcsstoimage-free/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/daretodave/htmlcsstoimage-free"></a>
 </p>
 
+<p align="center">
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API%20powered%20by%20Satori&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png"><img alt="Deploy with Vercel" src="https://vercel.com/button"></a>
+  <a href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free"><img alt="Deploy to Render" src="https://render.com/images/deploy-to-render-button.svg" height="32"></a>
+  <a href="https://codespaces.new/daretodave/htmlcsstoimage-free"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg"></a>
+</p>
+
 <h3 align="center">HTML + CSS in, PNG / SVG out. No signup. No watermark. No headless browser.</h3>
 
 <p align="center">
   <a href="https://htmlcsstoimage.app">Playground</a> ·
   <a href="#-api">API</a> ·
-  <a href="#-mcp-server">MCP</a> ·
+  <a href="#-templates">Templates</a> ·
+  <a href="#-add-us-to-claude-for-epic-pr-images">Claude</a> ·
   <a href="#-unlimited-renders-clone-us">Self-host</a> ·
   <a href="https://htmlcsstoimage.app/llms.txt">llms.txt</a>
 </p>
@@ -56,6 +63,33 @@ Or drop a URL straight into an `<img>` / `og:image` (cached at the CDN for a yea
 
 `GET` and `POST /api/render` · `POST /api/keys {"email"}` for a free key · [OpenAPI spec](https://htmlcsstoimage.app/openapi.json)
 
+## 🧱 Templates
+
+Pick a design, send values, get an image: `/t/<id>?var=value`. Built in: `pr-banner`, `og-card`, `quote`, `stat`.
+
+```html
+<img src="https://htmlcsstoimage.app/t/pr-banner?title=Add%20dark%20mode&repo=acme/web&number=42&additions=120&deletions=8">
+```
+
+Save your own (needs Redis): `POST /api/templates {"name","html","css","width","height"}` with `{{name|default}}` variables, or hit **Save as template** in the playground. `GET /api/templates` lists the gallery.
+
+## 🔗 URL → image card
+
+`GET /api/url?url=https://github.com/vercel/satori&theme=dark` returns a browser-window card built from the page's title, description and og:image.
+> It's a link-preview card, not a pixel screenshot: Satori is not a browser. Fetching is SSRF-guarded (public hosts only, ports 80/443, size/time capped).
+
+## 🎞 Animated GIFs
+
+`format=gif` with `{{t}}` (0→1), `{{i}}`, `{{n}}` and math (`+ - * / % ( )`, `sin cos abs round floor ceil sqrt min max pi`):
+
+```bash
+curl -X POST https://htmlcsstoimage.app/api/render -H 'content-type: application/json' -d '{
+  "format":"gif","width":300,"height":200,"fps":15,"frameCount":24,"background":"#0e0f13",
+  "html":"<div style=\"display:flex;width:100%;height:100%;align-items:center;justify-content:center\"><div style=\"display:flex;width:80px;height:80px;background:#ff7a59;border-radius:{{ 10+t*30 }}px;transform:rotate({{ t*360 }}deg)\"></div></div>"
+}' -o spin.gif
+```
+Max 60 frames and 1000 px. Or pass `frames: ["<html>…", …]`.
+
 ### 🚦 Rate limits
 
 | | Limit |
@@ -65,21 +99,25 @@ Or drop a URL straight into an `<img>` / `og:image` (cached at the CDN for a yea
 | Cached `GET` hits | don't count |
 | **Self-hosted** | **unlimited**, see below |
 
-## 🤖 MCP server
+## 🤖 Add us to Claude for epic PR images
 
-Remote, stateless, Streamable HTTP: `https://htmlcsstoimage.app/mcp`
+Remote, stateless, Streamable HTTP MCP server, no keys: `https://htmlcsstoimage.app/mcp`
 
-```bash
-claude mcp add --transport http htmlcsstoimage https://htmlcsstoimage.app/mcp
-```
+| Client | Setup |
+|---|---|
+| **Claude Code** | `claude mcp add --transport http htmlcsstoimage https://htmlcsstoimage.app/mcp` |
+| **Claude Desktop / claude.ai** | Settings → Connectors → *Add custom connector* → the URL above |
+| **Cursor / Windsurf / others** | `{"mcpServers":{"htmlcsstoimage":{"url":"https://htmlcsstoimage.app/mcp"}}}` |
 
-Tools: `render_image` · `render_svg` · `get_image_url` · `css_support`. Model-friendly docs: [`/llms.txt`](https://htmlcsstoimage.app/llms.txt), [`/llms-full.txt`](https://htmlcsstoimage.app/llms-full.txt).
+Then say **"make an epic PR image for this pull request"** (or run the `pr_image` prompt). Claude calls `render_template("pr-banner")` and puts the permanent URL in your PR description as `![](url)`. Nothing to upload or commit.
+
+Tools: `render_template` · `list_templates` · `render_image` · `render_gif` · `url_card` · `render_svg` · `get_image_url` · `css_support`. Prompts: `pr_image`, `og_image`. Model-friendly docs: [`/llms.txt`](https://htmlcsstoimage.app/llms.txt), [`/llms-full.txt`](https://htmlcsstoimage.app/llms-full.txt).
 
 ## ♾️ Unlimited renders: clone us
 
 Rate limits only exist when Redis is configured. Run your own copy and there are none.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API%20powered%20by%20Satori&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png)  [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free)  [![Open in Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/daretodave/htmlcsstoimage-free)
 
 ```bash
 git clone https://github.com/daretodave/htmlcsstoimage-free && cd htmlcsstoimage-free
@@ -107,7 +145,8 @@ Selectors in `<style>`: tag, `.class`, `#id`, lists, descendant and child combin
 
 ```
 public/            static site (playground, llms.txt, openapi.json, og.png)
-api/               render.ts · keys.ts · mcp.ts  (Vercel functions)
+api/               render · t (templates) · templates · url · keys · mcp  (Vercel functions)
+lib/               render.js · gif.js · linkcard.js · net.js (SSRF-safe fetch) · templates.ts · limits.ts
 lib/render.js      HTML+CSS → Satori → resvg pipeline
 lib/limits.ts      Upstash rate limiting + hashed API keys
 scripts/server.ts  self-host server (same handlers)

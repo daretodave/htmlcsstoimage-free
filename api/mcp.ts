@@ -1,13 +1,30 @@
 import { renderImage } from '../lib/render.js';
+import { renderLinkCard } from '../lib/linkcard.js';
 import { gate } from '../lib/limits.js';
+import { GALLERY, loadTemplate, fillTemplate, variablesOf } from '../lib/templates.js';
 
 const ORIGIN = 'https://htmlcsstoimage.app';
 const PROTOCOL = '2025-06-18';
 
+const INSTRUCTIONS = `htmlcsstoimage.app: free image generation for AI agents. HTML/CSS in, PNG/SVG/GIF out. No keys, no signup.
+
+BEST USE, EPIC PR IMAGES: when the user opens or describes a pull request, release, or changelog, call render_template with template "pr-banner" (title, repo, number, additions, deletions, author). It returns the image AND a permanent URL. Put that URL in the PR description as markdown: ![](URL). GitHub caches it; there is nothing to upload or commit.
+
+OTHER RECIPES
+- Social/OG card for a blog post or page: render_template "og-card" (title, subtitle, site).
+- Quote card: "quote". Big number for a dashboard or changelog: "stat". Call list_templates to see all variables.
+- Preview of a web page: url_card (a styled browser-window card built from the page's title, description and og:image. It is not a pixel screenshot).
+- Custom design: write HTML+CSS yourself and call render_image (PNG) or render_svg. Call css_support first, because this is Satori, not a browser: flexbox yes, grid/float/calc no.
+- Animation: render_gif with {{t}} (0..1 progress), {{i}}, {{n}} placeholders and math like {{ t*360 }} or {{ sin(t*6.283)*20 }}. Keep it to about 24 frames.
+- When you only need a link (README, email, markdown), use get_image_url or the URL from a render tool. Do not paste base64.
+
+TIPS: set width/height (1200x630 for OG/PR, 1080x1080 for social squares). Give every multi-child element display:flex. Always show the user the rendered image and the URL.`;
+
 const CSS_SUPPORT = `Satori renders a CSS subset (no browser).
 WORKS: flexbox (display:flex, flex-direction, justify-content, align-items, gap, flex-wrap), position relative/absolute, width/height/padding/margin, linear/radial gradients, box-shadow, border, border-radius, transform, opacity, overflow:hidden, font-size/weight/style, line-height, letter-spacing, text-align, text-shadow, text-overflow, remote <img src> and background-image URLs, inline <svg>.
-DOES NOT WORK: CSS grid, float, calc(), pseudo-elements/classes (:hover, ::before), media queries, JavaScript, custom web fonts (Inter 400/700 is bundled).
-RULES: elements with several children need display:flex (block elements default to flex column); set height:100% on a root element to fill a fixed height; selectors in <style>/css: tag, .class, #id, lists, descendant and child combinators.`;
+DOES NOT WORK: CSS grid, float, calc(), pseudo-elements/classes (:hover, ::before), media queries, JavaScript, custom web fonts (Inter 400/700 is bundled), emoji glyphs.
+RULES: elements with several children need display:flex (block elements default to flex column); set height:100% on a root element to fill a fixed height; selectors in <style>/css: tag, .class, #id, lists, descendant and child combinators.
+GIF: {{t}} (0..1), {{i}}, {{n}} placeholders plus math: + - * / % ( ) sin cos abs round floor ceil sqrt min max pi.`;
 
 const props = {
   html: { type: 'string', description: 'HTML markup. <style> blocks are honored.' },
@@ -15,51 +32,92 @@ const props = {
   width: { type: 'integer', minimum: 16, maximum: 4000, description: 'Pixels. Default 1200.' },
   height: { type: 'integer', minimum: 16, maximum: 4000, description: 'Pixels. Default: auto.' },
 };
+const RO = { readOnlyHint: true, openWorldHint: false };
 
 const TOOLS = [
-  { name: 'render_image', description: 'Render HTML/CSS to a PNG image. Returns the image plus a permanent URL. Free; uses Satori, so only a CSS subset works (call css_support to see it).',
-    inputSchema: { type: 'object', required: ['html'], properties: { ...props, scale: { type: 'number', minimum: 0.25, maximum: 4 }, background: { type: 'string', description: 'CSS color. Default transparent.' } } }, annotations: { readOnlyHint: true, openWorldHint: false } },
+  { name: 'render_template', description: 'Render a built-in template (pr-banner, og-card, quote, stat, or a saved id) with values. Best way to make polished PR/OG/social images fast. Returns the image and a permanent URL to embed.',
+    inputSchema: { type: 'object', required: ['template'], properties: { template: { type: 'string', description: 'Template id, e.g. "pr-banner".' }, values: { type: 'object', additionalProperties: { type: 'string' }, description: 'Template variables, e.g. {"title":"...","repo":"acme/web","number":"42","additions":"120","deletions":"8","author":"octocat"}' }, width: props.width, height: props.height } }, annotations: RO },
+  { name: 'list_templates', description: 'List built-in templates with their variables and defaults.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
+  { name: 'render_image', description: 'Render custom HTML/CSS to a PNG. Returns the image plus a permanent URL. Satori subset: call css_support first.',
+    inputSchema: { type: 'object', required: ['html'], properties: { ...props, scale: { type: 'number', minimum: 0.25, maximum: 4 }, background: { type: 'string', description: 'CSS color. Default transparent.' } } }, annotations: RO },
+  { name: 'render_gif', description: 'Render an animated GIF from HTML/CSS using {{t}} (0..1), {{i}}, {{n}} placeholders and math like {{ t*360 }}. Or pass frames: an array of HTML strings. Max 60 frames, 1000px.',
+    inputSchema: { type: 'object', properties: { ...props, frames: { type: 'array', items: { type: 'string' }, description: 'Explicit HTML per frame (alternative to {{t}}).' }, frameCount: { type: 'integer', minimum: 2, maximum: 60, description: 'Default 24.' }, fps: { type: 'integer', minimum: 1, maximum: 30, description: 'Default 12.' }, background: { type: 'string', description: 'GIF has no alpha; default #ffffff.' } } }, annotations: RO },
+  { name: 'url_card', description: 'Make a browser-window preview card of any public web page from its title, description and og:image. Not a pixel screenshot. Returns the image plus a URL.',
+    inputSchema: { type: 'object', required: ['url'], properties: { url: { type: 'string' }, theme: { type: 'string', enum: ['dark', 'light'] } } }, annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: 'render_svg', description: 'Render HTML/CSS to SVG markup (text converted to paths). Returns the SVG source as text.',
-    inputSchema: { type: 'object', required: ['html'], properties: props }, annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'get_image_url', description: 'Build a cacheable GET URL that renders this HTML as an image on request, for <img src>, og:image, emails or markdown. Does not render.',
-    inputSchema: { type: 'object', required: ['html'], properties: { ...props, format: { type: 'string', enum: ['png', 'svg'] } } }, annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: 'css_support', description: 'Cheat sheet of which CSS/HTML features work and common layout rules. Read before writing complex markup.',
-    inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true, openWorldHint: false } },
+    inputSchema: { type: 'object', required: ['html'], properties: props }, annotations: RO },
+  { name: 'get_image_url', description: 'Build a cacheable GET URL that renders this HTML on request, for <img src>, og:image, emails or markdown. Does not render.',
+    inputSchema: { type: 'object', required: ['html'], properties: { ...props, format: { type: 'string', enum: ['png', 'svg'] } } }, annotations: RO },
+  { name: 'css_support', description: 'Cheat sheet of which CSS/HTML features work. Read before writing custom markup.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
+];
+
+const PROMPTS = [
+  { name: 'pr_image', description: 'Create an epic header image for a pull request and embed it in the PR description.',
+    arguments: [{ name: 'title', description: 'PR title', required: true }, { name: 'repo', description: 'owner/name' }, { name: 'number', description: 'PR number' }, { name: 'additions' }, { name: 'deletions' }, { name: 'author' }] },
+  { name: 'og_image', description: 'Create a social/OG share image for a page or blog post.', arguments: [{ name: 'title', required: true }, { name: 'subtitle' }, { name: 'site' }] },
 ];
 
 const urlFor = (a: any, format = 'png') => {
   const q = new URLSearchParams({ html: a.html, ...(a.css ? { css: a.css } : {}), ...(a.width ? { width: String(a.width) } : {}), ...(a.height ? { height: String(a.height) } : {}), ...(a.scale ? { scale: String(a.scale) } : {}), ...(a.background ? { background: a.background } : {}), ...(format !== 'png' ? { format } : {}) });
   return `${ORIGIN}/api/render?${q}`;
 };
+const img = (body: Buffer, mimeType: string, text: string) => ({ content: [{ type: 'image', data: body.toString('base64'), mimeType }, { type: 'text', text }] });
 
 async function callTool(name: string, a: any) {
+  a = a ?? {};
   if (name === 'css_support') return { content: [{ type: 'text', text: CSS_SUPPORT }] };
-  if (!a?.html || typeof a.html !== 'string') throw new Error('"html" is required');
+  if (name === 'list_templates') return { content: [{ type: 'text', text: Object.entries(GALLERY).map(([id, t]) => `${id}: ${t.description} (${t.width}x${t.height})\n  variables: ${Object.entries(t.vars ?? {}).map(([k, v]) => `${k} (default "${v}")`).join(', ')}`).join('\n\n') }] };
+  if (name === 'render_template') {
+    const t = await loadTemplate(String(a.template ?? ''));
+    if (!t) throw new Error(`Unknown template "${a.template}". Call list_templates.`);
+    const values: Record<string, string> = Object.fromEntries(Object.entries(a.values ?? {}).map(([k, v]) => [k, String(v)]));
+    const { body } = await renderImage({ html: fillTemplate(t.html, values), css: fillTemplate(t.css ?? '', values, true), width: a.width ?? t.width, height: a.height ?? t.height });
+    const q = new URLSearchParams(values); if (a.width) q.set('width', String(a.width)); if (a.height) q.set('height', String(a.height));
+    return img(body, 'image/png', `Permanent URL (embed as markdown ![](url)): ${ORIGIN}/t/${t.id}?${q}\nVariables: ${variablesOf(t).join(', ')}`);
+  }
+  if (name === 'url_card') {
+    if (!a.url) throw new Error('"url" is required');
+    const target = /^https?:\/\//i.test(a.url) ? a.url : 'https://' + a.url;
+    const { body, info } = await renderLinkCard(target, { theme: a.theme });
+    return img(body, 'image/png', `Card for "${info.title}". Permanent URL: ${ORIGIN}/api/url?url=${encodeURIComponent(target)}${a.theme ? '&theme=' + a.theme : ''}`);
+  }
+  if (name === 'render_gif') {
+    if (!a.html && !a.frames) throw new Error('Provide "html" with {{t}} placeholders, or "frames".');
+    const { body } = await renderImage({ ...a, format: 'gif' });
+    return img(body, 'image/gif', `Animated GIF, ${body.length} bytes.`);
+  }
+  if (!a.html || typeof a.html !== 'string') throw new Error('"html" is required');
   if (a.html.length + String(a.css ?? '').length > 200_000) throw new Error('Input too large (200 KB max).');
   if (name === 'get_image_url') return { content: [{ type: 'text', text: urlFor(a, a.format === 'svg' ? 'svg' : 'png') }] };
-  if (name === 'render_svg') {
-    const { body } = await renderImage({ ...a, format: 'svg' });
-    return { content: [{ type: 'text', text: body.toString('utf8') }] };
-  }
-  if (name === 'render_image') {
-    const { body } = await renderImage({ ...a, format: 'png' });
-    return { content: [{ type: 'image', data: body.toString('base64'), mimeType: 'image/png' }, { type: 'text', text: `Permanent URL: ${urlFor(a)}` }] };
-  }
+  if (name === 'render_svg') { const { body } = await renderImage({ ...a, format: 'svg' }); return { content: [{ type: 'text', text: body.toString('utf8') }] }; }
+  if (name === 'render_image') { const { body } = await renderImage({ ...a, format: 'png' }); return img(body, 'image/png', `Permanent URL: ${urlFor(a)}`); }
   throw Object.assign(new Error(`Unknown tool: ${name}`), { rpc: -32602 });
+}
+
+function getPrompt(name: string, a: any = {}) {
+  const user = (text: string) => ({ messages: [{ role: 'user', content: { type: 'text', text } }] });
+  if (name === 'pr_image') {
+    const v = Object.entries(a).filter(([, x]) => x).map(([k, x]) => `${k}=${JSON.stringify(x)}`).join(', ');
+    return { description: 'Epic PR image', ...user(`Make an epic header image for this pull request using the htmlcsstoimage MCP: call render_template with template "pr-banner" and values {${v}}. Fill any missing values (repo, number, additions, deletions, author) from the current git/PR context if you can. Then show me the image and add the returned permanent URL to the top of the PR description as ![](URL).`) };
+  }
+  if (name === 'og_image') return { description: 'OG image', ...user(`Make a 1200x630 social share image with the htmlcsstoimage MCP: render_template "og-card" with ${Object.entries(a).map(([k, x]) => `${k}=${JSON.stringify(x)}`).join(', ')}. Show me the image and give me the og:image <meta> tag using the permanent URL.`) };
+  throw Object.assign(new Error(`Unknown prompt: ${name}`), { rpc: -32602 });
 }
 
 async function handle(m: any): Promise<any | null> {
   const { id, method, params } = m ?? {};
   const ok = (result: any) => ({ jsonrpc: '2.0', id, result });
   const err = (code: number, message: string) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
-  if (id === undefined) return null; // notification
+  if (id === undefined) return null;
   try {
     switch (method) {
       case 'initialize':
-        return ok({ protocolVersion: PROTOCOL, capabilities: { tools: { listChanged: false } }, serverInfo: { name: 'htmlcsstoimage', title: 'htmlcsstoimage.app', version: '1.0.0' },
-          instructions: 'Free HTML/CSS to image. Call css_support first for the supported CSS subset, then render_image. Use get_image_url when you only need a link.' });
+        return ok({ protocolVersion: PROTOCOL, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: { name: 'htmlcsstoimage', title: 'htmlcsstoimage.app: free images for PRs, OG cards & more', version: '1.1.0', websiteUrl: ORIGIN }, instructions: INSTRUCTIONS });
       case 'ping': return ok({});
       case 'tools/list': return ok({ tools: TOOLS });
+      case 'prompts/list': return ok({ prompts: PROMPTS });
+      case 'prompts/get':
+        try { return ok(getPrompt(params?.name, params?.arguments)); } catch (e: any) { return err(e.rpc ?? -32603, e.message); }
       case 'tools/call':
         try { return ok(await callTool(params?.name, params?.arguments)); }
         catch (e: any) { if (e.rpc) return err(e.rpc, e.message); return ok({ isError: true, content: [{ type: 'text', text: String(e?.message ?? e) }] }); }
