@@ -4,7 +4,9 @@ import { gate } from '../lib/limits.js';
 import { record } from '../lib/stats.js';
 import { GALLERY, loadTemplate, fillTemplate, variablesOf } from '../lib/templates.js';
 
-const ORIGIN = 'https://htmlcsstoimage.app';
+import { origin } from '../lib/session.js';
+const DEFAULT_ORIGIN = 'https://htmlcsstoimage.app';
+const O = () => origin();
 const PROTOCOL = '2025-06-18';
 
 const INSTRUCTIONS = `htmlcsstoimage.app: free image generation for AI agents. HTML/CSS in, PNG/SVG/GIF out. No keys, no signup.
@@ -60,7 +62,7 @@ const PROMPTS = [
 
 const urlFor = (a: any, format = 'png') => {
   const q = new URLSearchParams({ html: a.html, ...(a.css ? { css: a.css } : {}), ...(a.width ? { width: String(a.width) } : {}), ...(a.height ? { height: String(a.height) } : {}), ...(a.scale ? { scale: String(a.scale) } : {}), ...(a.background ? { background: a.background } : {}), ...(format !== 'png' ? { format } : {}) });
-  return `${ORIGIN}/api/render?${q}`;
+  return `${O()}/api/render?${q}`;
 };
 const img = (body: Buffer, mimeType: string, text: string) => ({ content: [{ type: 'image', data: body.toString('base64'), mimeType }, { type: 'text', text }] });
 
@@ -74,13 +76,13 @@ async function callTool(name: string, a: any) {
     const values: Record<string, string> = Object.fromEntries(Object.entries(a.values ?? {}).map(([k, v]) => [k, String(v)]));
     const { body } = await renderImage({ html: fillTemplate(t.html, values), css: fillTemplate(t.css ?? '', values, true), width: a.width ?? t.width, height: a.height ?? t.height });
     const q = new URLSearchParams(values); if (a.width) q.set('width', String(a.width)); if (a.height) q.set('height', String(a.height));
-    return img(body, 'image/png', `Permanent URL (embed as markdown ![](url)): ${ORIGIN}/t/${t.id}?${q}\nVariables: ${variablesOf(t).join(', ')}`);
+    return img(body, 'image/png', `Permanent URL (embed as markdown ![](url)): ${O()}/t/${t.id}?${q}\nVariables: ${variablesOf(t).join(', ')}`);
   }
   if (name === 'url_card') {
     if (!a.url) throw new Error('"url" is required');
     const target = /^https?:\/\//i.test(a.url) ? a.url : 'https://' + a.url;
     const { body, info } = await renderLinkCard(target, { theme: a.theme });
-    return img(body, 'image/png', `Card for "${info.title}". Permanent URL: ${ORIGIN}/api/url?url=${encodeURIComponent(target)}${a.theme ? '&theme=' + a.theme : ''}`);
+    return img(body, 'image/png', `Card for "${info.title}". Permanent URL: ${O()}/api/url?url=${encodeURIComponent(target)}${a.theme ? '&theme=' + a.theme : ''}`);
   }
   if (name === 'render_gif') {
     if (!a.html && !a.frames) throw new Error('Provide "html" with {{t}} placeholders, or "frames".');
@@ -113,7 +115,7 @@ async function handle(m: any, req: any): Promise<any | null> {
   try {
     switch (method) {
       case 'initialize':
-        return ok({ protocolVersion: PROTOCOL, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: { name: 'htmlcsstoimage', title: 'htmlcsstoimage.app: free images for PRs, OG cards & more', version: '1.1.0', websiteUrl: ORIGIN }, instructions: INSTRUCTIONS });
+        return ok({ protocolVersion: PROTOCOL, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: { name: 'htmlcsstoimage', title: 'htmlcsstoimage.app: free images for PRs, OG cards & more', version: '1.1.0', websiteUrl: O() }, instructions: INSTRUCTIONS });
       case 'ping': return ok({});
       case 'tools/list': return ok({ tools: TOOLS });
       case 'prompts/list': return ok({ prompts: PROMPTS });

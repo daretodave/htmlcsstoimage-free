@@ -1,29 +1,81 @@
 {
   "name": "htmlcsstoimage-free",
-  "version": "1.0.0",
-  "description": "Free HTML/CSS to image, powered by Satori",
+  "version": "0.1.0",
+  "description": "Free HTML & CSS to image: CLI, self-hostable API, MCP server and dashboard. No headless browser. Powered by Satori.",
   "scripts": {
+    "start": "tsx cli/cli.ts serve",
     "dev": "vercel dev",
     "test": "node scripts/smoke.js",
-    "start": "tsx scripts/server.ts"
+    "build:cli": "node scripts/build-cli.mjs",
+    "prepublishOnly": "npm run build:cli && node scripts/check-pack.mjs"
   },
-  "keywords": [],
+  "keywords": [
+    "html-to-image",
+    "css-to-image",
+    "html-to-png",
+    "og-image",
+    "open-graph",
+    "screenshot",
+    "satori",
+    "resvg",
+    "mcp",
+    "mcp-server",
+    "gif",
+    "cli",
+    "self-hosted",
+    "image-generation"
+  ],
   "author": "",
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "@fontsource/inter": "^5.3.2",
     "@resvg/resvg-js": "^2.6.2",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "gifenc": "^1.0.3",
     "satori": "^0.67.1",
     "satori-html": "^0.3.2",
-    "tsx": "^4.23.16",
     "undici": "^8.14.1"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.3.2",
     "@vercel/node": "^42.0.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2"
+  },
+  "homepage": "https://htmlcsstoimage.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/daretodave/htmlcsstoimage-free.git"
+  },
+  "bugs": {
+    "url": "https://github.com/daretodave/htmlcsstoimage-free/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "htmlcsstoimage-free": "dist/cli.js",
+    "hcf": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "fonts",
+    "public",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

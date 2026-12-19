@@ -12,6 +12,7 @@
   <img alt="Upstash" src="https://img.shields.io/badge/limits-Upstash%20Redis-00e9a3?logo=upstash&logoColor=white">
   <img alt="MCP server" src="https://img.shields.io/badge/MCP-server-8a5cf6">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-ready-3178c6?logo=typescript&logoColor=white">
+  <a href="https://www.npmjs.com/package/htmlcsstoimage-free"><img alt="npm" src="https://img.shields.io/npm/v/htmlcsstoimage-free?logo=npm&color=cb3837"></a>
   <a href="https://github.com/daretodave/htmlcsstoimage-free/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/daretodave/htmlcsstoimage-free?style=flat&logo=github"></a>
   <a href="https://github.com/daretodave/htmlcsstoimage-free/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/daretodave/htmlcsstoimage-free"></a>
 </p>
@@ -49,6 +50,35 @@ Or drop a URL straight into an `<img>` / `og:image` (cached at the CDN for a yea
 ```html
 <img src="https://htmlcsstoimage.app/api/render?width=600&html=%3Ch1%3EHi%3C%2Fh1%3E">
 ```
+
+## 📦 CLI: `npx htmlcsstoimage-free`
+
+No install needed.
+
+```bash
+npx htmlcsstoimage-free convert card.html -o card.png --width 1200 --height 630
+echo '<h1>Hi</h1>' | npx htmlcsstoimage-free convert - -o hi.png
+npx htmlcsstoimage-free card https://github.com/vercel/satori -o satori.png      # link-preview card
+npx htmlcsstoimage-free template pr-banner title="Add dark mode" repo=acme/web number=42 -o pr.png
+npx htmlcsstoimage-free serve                                                     # the whole app on :3000
+```
+
+Also a library: `import { renderImage } from 'htmlcsstoimage-free'`.
+
+## 🖥 Run it on your own box
+
+```bash
+npx htmlcsstoimage-free serve --host 0.0.0.0 --port 8080 --domain img.example.com
+npx htmlcsstoimage-free setup --domain img.example.com      # prints systemd + Caddy/nginx config
+```
+
+| Flag | What it does |
+|---|---|
+| `--port`, `--host` | Bind address (default `127.0.0.1:3000`; `0.0.0.0` for remote access) |
+| `--domain img.example.com` | Your public domain: rewrites absolute URLs in the site, `llms.txt`, OpenAPI and MCP, and sets OAuth redirects and cookies |
+| `--cert` / `--key` | Serve HTTPS directly (or put Caddy/nginx in front: `setup` prints both) |
+
+`GET /healthz` for health checks. Optional env: `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (rate limits, keys, templates, history), `SESSION_SECRET` and `GITHUB_/GOOGLE_CLIENT_ID/SECRET` (dashboard sign-in). With no Redis there are **no limits at all**.
 
 ## 🧩 API
 
@@ -122,9 +152,10 @@ Rate limits only exist when Redis is configured. Run your own copy and there are
 
 ```bash
 git clone https://github.com/daretodave/htmlcsstoimage-free && cd htmlcsstoimage-free
-npm install && npm start          # http://localhost:3000, unlimited
+npx htmlcsstoimage-free serve    # http://localhost:3000, unlimited
+# or from source:  npm install && npm start
 # or
-docker build -t hcf . && docker run -p 3000:3000 hcf
+docker build -t hcf . && docker run -p 3000:3000 -e PUBLIC_ORIGIN=https://img.example.com hcf
 ```
 
 Want limits and keys on your own deploy? Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
