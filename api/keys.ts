@@ -1,4 +1,5 @@
 import { issueKey, manageKey } from '../lib/limits.js';
+import { origin } from '../lib/session.js';
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -9,10 +10,12 @@ export default async function handler(req: any, res: any) {
   try {
     if (req.method === 'POST') {
       const type = b.type === 'public' ? 'public' : 'secret';
-      const { key, origins, token } = await issueKey(req, String(b.email ?? '').trim(), { type, origins: b.origins });
+      const email = String(b.email ?? '').trim() || undefined;
+      const { key, origins, token, claimCode } = await issueKey(req, email, { type, origins: b.origins });
+      const claim = { claimCode, claimUrl: `${origin()}/dashboard?claim=${claimCode}`, claimNote: 'Optional: sign in at claimUrl (or paste the claimCode in the dashboard) to attach this key to your account so you can see its history and rotate or revoke it. Single use, valid 30 days.' };
       return res.status(201).json(type === 'public'
-        ? { key, type, origins, managementToken: token, note: 'Publishable key: safe to ship in browser code, but only works from the allowed origins and can only render images. Save the managementToken privately (shown once): it revokes the key or changes its origins.' }
-        : { key, type, note: 'Secret key: keep it server-side. Save it now; it is not shown again. Send as "Authorization: Bearer <key>", "x-api-key", or ?key=.' });
+        ? { key, type, origins, managementToken: token, ...claim, note: 'Publishable key: safe to ship in browser code, but only works from the allowed origins and can only render images. Save the managementToken privately (shown once): it revokes the key or changes its origins.' }
+        : { key, type, ...claim, note: 'Secret key: keep it server-side. Save it now; it is not shown again. Send as "Authorization: Bearer <key>", "x-api-key", or ?key=.' });
     }
     if (req.method === 'DELETE') return res.status(200).json(await manageKey(String(b.token ?? ''), 'revoke'));
     if (req.method === 'PATCH') return res.status(200).json(await manageKey(String(b.token ?? ''), 'origins', b.origins));

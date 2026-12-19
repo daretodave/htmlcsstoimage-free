@@ -80,9 +80,9 @@ export async function gate(req: any, opts: { secretOnly?: boolean } = {}): Promi
 
 const ORIGIN_RE = /^https?:\/\/(\*\.)?[a-z0-9][a-z0-9.-]*(:(\d{1,5}|\*))?$/i;
 
-export async function issueKey(req: any, email: string, opts: { type?: 'secret' | 'public'; origins?: string[] } = {}) {
+export async function issueKey(req: any, email: string | undefined, opts: { type?: 'secret' | 'public'; origins?: string[] } = {}) {
   if (!redis || !issue) throw new Error('API keys are not enabled on this deployment.');
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) throw new Error('Enter a valid email.');
+  if (email && (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200)) throw new Error('That email looks invalid (it is optional, you can leave it out).');
   const isPub = opts.type === 'public';
   let origins: string[] = [];
   if (isPub) {
@@ -93,12 +93,15 @@ export async function issueKey(req: any, email: string, opts: { type?: 'secret' 
   const r = await issue.limit(clientIp(req));
   if (!r.success) throw new Error('Too many keys requested from this network. Try again later.');
   const key = (isPub ? 'hcf_pk_' : 'hcf_') + randomBytes(24).toString('base64url');
-  const fields: Record<string, string | number> = { email: email.toLowerCase(), created: Date.now(), type: isPub ? 'public' : 'secret' };
+  const claimCode = 'hcf_cl_' + randomBytes(18).toString('base64url');
+  const fields: Record<string, string | number> = { created: Date.now(), type: isPub ? 'public' : 'secret', hint: key.slice(0, isPub ? 11 : 8) + '…' + key.slice(-4), cl: hash(claimCode) };
+  if (email) fields.email = email.toLowerCase();
   if (isPub) fields.origins = JSON.stringify(origins);
   let token: string | undefined;
   if (isPub) { token = 'hcf_mt_' + randomBytes(24).toString('base64url'); fields.mt = hash(token); await redis.set(`mt:${hash(token)}`, hash(key)); }
   await redis.hset(`key:${hash(key)}`, fields);
-  return { key, origins, token }; // shown once; only hashes are stored
+  await redis.set(`claim:${hash(claimCode)}`, hash(key), { ex: 30 * 86400 });
+  return { key, origins, token, claimCode }; // shown once; only hashes are stored
 }
 
 /** Manage a publishable key with its private management token (the key itself is public, so it can't be the credential). */

@@ -60,6 +60,32 @@ export async function setOrigins(acct: string, id: string, origins: unknown) {
   return { origins: list };
 }
 
+/** Attach an unowned key to this account. Proof of ownership = claim code, the secret key itself, or a publishable key's management token. */
+export async function claimKey(acct: string, email: string, credential: string, name?: string) {
+  const r = R();
+  const cred = String(credential ?? '').trim();
+  if (!cred) throw new Error('Paste a claim code, a secret key (hcf_…) or a management token (hcf_mt_…).');
+  if (cred.startsWith('hcf_pk_')) throw new Error('A publishable key is public, so it can\'t prove ownership. Use its claim code or management token instead.');
+  let id: string | null = null;
+  if (cred.startsWith('hcf_cl_')) id = await r.get<string>(`claim:${hash(cred)}`);
+  else if (cred.startsWith('hcf_mt_')) id = await r.get<string>(`mt:${hash(cred)}`);
+  else if (cred.startsWith('hcf_')) id = hash(cred);
+  if (!id) throw new Error('That code or key was not found (claim codes expire after 30 days and work once).');
+  const meta: any = await r.hgetall(`key:${id}`);
+  if (!meta?.type) throw new Error('That key no longer exists.');
+  if (meta.owner) throw new Error(meta.owner === acct ? 'You already own this key.' : 'This key has already been claimed by another account.');
+  if ((await r.scard(`acct:${acct}:keys`)) >= MAX_KEYS) throw new Error(`Key limit reached (${MAX_KEYS}). Revoke one first.`);
+  if ((await r.hsetnx(`key:${id}`, 'owner', acct)) !== 1) throw new Error('This key has already been claimed by another account.'); // atomic: first claim wins
+  await r.hset(`key:${id}`, { claimed: Date.now(), name: String(name ?? '').slice(0, 40) || (meta.type === 'public' ? 'Publishable key' : 'Secret key'), ...(meta.email ? {} : { email }) });
+  await r.sadd(`acct:${acct}:keys`, id);
+  // retire every other way in: the claim code and the management token (the account now manages the key)
+  const dels: string[] = [];
+  if (meta.cl) dels.push(`claim:${meta.cl}`);
+  if (meta.mt) dels.push(`mt:${meta.mt}`);
+  if (dels.length) await r.del(...dels);
+  return { claimed: true, id, type: meta.type, hint: meta.hint };
+}
+
 export async function dashboard(acct: string) {
   const r = R();
   const ids = ((await r.smembers(`acct:${acct}:keys`)) as string[]) ?? [];
