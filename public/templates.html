@@ -57,12 +57,14 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const m = location.pathname.match(/^\/u\/([^/]+)/), handle = m ? decodeURIComponent(m[1]).toLowerCase() : null;
 let vid = localStorage.getItem('hcf_vid'); if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem('hcf_vid', vid); }
 const liked = new Set(JSON.parse(localStorage.getItem('hcf_liked') || '[]'));
+// a thumbnail that fails (rate limit, cold start) is retried a few times with a growing delay instead of staying broken
+window.retryImg = (img) => { const n = Number(img.dataset.try || 0); if (n >= 4) { img.onerror = null; return; } img.dataset.try = n + 1; const base = img.dataset.src || (img.dataset.src = img.src.split('&_r=')[0]); setTimeout(() => { img.src = base + (base.includes('?') ? '&' : '?') + '_r=' + (n + 1); }, 900 * (n + 1) * (n + 1)); };
 const thumb = (s) => '/t/' + s.id + '?' + (s.fmt === 'png' ? 'format=png' : 'format=gif&frameCount=10&fps=10');
 const avatar = (s, cls) => (s.kind === 'github' ? '<img src="https://github.com/' + esc(s.handle) + '.png?size=64" alt="" loading="lazy">' : '<span class="av">' + esc((s.handle.replace(/^(anon|user)-/, '') || '?')[0].toUpperCase()) + '</span>');
 
 function card(s, i) {
   const el = document.createElement('article'); el.className = 'card'; el.style.animationDelay = Math.min(i, 12) * 40 + 'ms';
-  el.innerHTML = '<div class="th"><img loading="lazy" alt="' + esc(s.title) + '" src="' + thumb(s) + '"></div><div class="b"><h3>' + esc(s.title) + '</h3><p class="d">' + (esc(s.desc) || '&nbsp;') + '</p>' +
+  el.innerHTML = '<div class="th"><img loading="lazy" alt="' + esc(s.title) + '" src="' + thumb(s) + '" onerror="retryImg(this)"></div><div class="b"><h3>' + esc(s.title) + '</h3><p class="d">' + (esc(s.desc) || '&nbsp;') + '</p>' +
     '<a class="by" href="/u/' + encodeURIComponent(s.handle) + '">' + avatar(s) + '<span>@' + esc(s.handle) + '</span>' + (s.fmt !== 'png' ? '<span class="tag">' + esc(s.fmt) + '</span>' : '') + '</a>' +
     '<div class="row"><button class="ghost sm like' + (liked.has(s.id) ? ' on' : '') + '" data-id="' + s.id + '" aria-pressed="' + liked.has(s.id) + '">👍 <span>' + s.likes + '</span></button><button class="ghost sm cp" data-id="' + s.id + '">Copy URL</button><a class="btn sm" style="padding:6px 11px;font-size:12.5px" href="/?template=' + s.id + '">Open in sandbox</a></div></div>';
   return el;

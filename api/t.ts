@@ -11,10 +11,14 @@ export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization, x-api-key');
   if (req.method === 'OPTIONS') return res.status(204).end();
   try {
-    const g = await gate(req);
-    for (const [k, v] of Object.entries(g.headers)) res.setHeader(k, v);
-    if (!g.ok) return res.status(g.status!).json({ error: g.error });
     const q: any = Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+    // Gallery thumbnails (the template exactly as saved: only id/format/frameCount/fps, small values) are fixed, edge-cached and cheap, so they do not
+    // use the visitor's API allowance: a page with 50 thumbnails would otherwise hit the 30/min limit and show broken images.
+    const thumbnail = req.method === 'GET' && Object.keys(q).every((k) => ['id', 'format', 'frameCount', 'fps', '_r'].includes(k))
+      && (q.format === undefined || q.format === 'png' || q.format === 'gif') && Number(q.frameCount ?? 0) <= 12 && Number(q.fps ?? 0) <= 12;
+    const g: any = thumbnail ? { ok: true, headers: {} } : await gate(req);
+    for (const [k, v] of Object.entries(g.headers)) res.setHeader(k, v as string);
+    if (!g.ok) return res.status(g.status!).json({ error: g.error });
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const p: any = { ...q, ...body, ...(body.values ?? {}) };
     const id = String(p.id ?? p.template ?? '');
