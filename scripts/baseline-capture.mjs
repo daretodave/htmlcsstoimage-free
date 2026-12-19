@@ -1,4 +1,4 @@
-// Captures the reference corpus with the PREVIOUS pipeline (Satori + resvg). Only runs against that pipeline's lib/ (git 8338f2e).
+// Captures the reference corpus with the PREVIOUS JS SVG pipeline. Only runs against that pipeline's lib/ (git 8338f2e).
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { renderImage } from '../lib/render.js';
 import { pngCases, LINK_INFO, GIF_CASE } from './fidelity-corpus.mjs';

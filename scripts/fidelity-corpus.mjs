@@ -1,5 +1,5 @@
-// Corpus for the fidelity check against the previous (Satori + resvg) pipeline.
-// test/baseline/*.png were produced by scripts/baseline-capture.mjs on the last Satori commit (see test/baseline/README.txt).
+// Corpus for the fidelity check against the previous JS SVG pipeline.
+// test/baseline/*.png were produced by scripts/baseline-capture.mjs on the last commit of that pipeline (see test/baseline/README.txt).
 import { cases as base } from './browser-corpus.mjs';
 
 const PX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';

@@ -1,6 +1,6 @@
 {
   "name": "@davidkit/hcf-browser",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "HTML & CSS to PNG and MP4 entirely in the browser (Sumi, Rust compiled to WebAssembly). One script tag, data-URL output, no server.",
   "type": "module",
   "main": "hcf.js",

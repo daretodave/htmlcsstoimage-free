@@ -1,4 +1,4 @@
-// Fidelity of the current renderer against the reference corpus rendered by the previous (Satori-based) renderer
+// Fidelity of the current renderer against the reference corpus rendered by the previous JS SVG renderer
 // (test/baseline). Usage: npx tsx scripts/fidelity.mjs [--max <percent>]   Writes side-by-side diffs to out/fidelity/.
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
