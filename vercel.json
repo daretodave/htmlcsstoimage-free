@@ -24,6 +24,19 @@
     },
     "api/suggest.ts": {
       "maxDuration": 60
+    },
+    "api/og.ts": {
+      "includeFiles": "fonts/**",
+      "maxDuration": 15
+    },
+    "api/oneshot.ts": {
+      "maxDuration": 60
+    },
+    "api/gallery.ts": {
+      "maxDuration": 15
+    },
+    "api/community.ts": {
+      "maxDuration": 20
     }
   },
   "rewrites": [
@@ -50,6 +63,18 @@
     {
       "source": "/terms",
       "destination": "/terms.html"
+    },
+    {
+      "source": "/og-live.png",
+      "destination": "/api/og"
+    },
+    {
+      "source": "/templates",
+      "destination": "/templates.html"
+    },
+    {
+      "source": "/u/:handle",
+      "destination": "/templates.html"
     }
   ],
   "headers": [

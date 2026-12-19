@@ -20,14 +20,14 @@
 <meta property="og:url" content="https://htmlcsstoimage.app/">
 <meta property="og:title" content="Free HTML &amp; CSS to Image API — no signup, no watermark">
 <meta property="og:description" content="Turn HTML and CSS into PNG or SVG with one request. Free forever, open source, MCP-ready.">
-<meta property="og:image" content="https://htmlcsstoimage.app/og.png">
+<meta property="og:image" content="https://htmlcsstoimage.app/og-live.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="htmlcsstoimage.app: create images at $0.00">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free HTML &amp; CSS to Image API">
 <meta name="twitter:description" content="HTML/CSS in, PNG/SVG out. Free, no signup, open source, MCP server included.">
-<meta name="twitter:image" content="https://htmlcsstoimage.app/og.png">
+<meta name="twitter:image" content="https://htmlcsstoimage.app/og-live.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"htmlcsstoimage.app","url":"https://htmlcsstoimage.app/"},{"@type":"SoftwareApplication","name":"htmlcsstoimage.app","applicationCategory":"DeveloperApplication","operatingSystem":"Any","description":"Free HTML/CSS to image API and playground. Turn markup into PNG or SVG with one request or a plain <img> URL. No signup, no watermark, open source. Includes an MCP server for AI agents.","url":"https://htmlcsstoimage.app/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/daretodave/htmlcsstoimage-free"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is htmlcsstoimage.app really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No signup is needed for 30 renders per minute per IP, and a free API key raises that to 300 per minute."}},{"@type":"Question","name":"What does it render with?","acceptedAnswer":{"@type":"Answer","text":"a lightweight purpose-built renderer, not a headless browser. It supports flexbox layout, gradients, shadows, borders, transforms and text styling. CSS grid, float, calc() and media queries are not supported."}},{"@type":"Question","name":"Can AI agents use it?","acceptedAnswer":{"@type":"Answer","text":"Yes. The remote MCP server at https://htmlcsstoimage.app/mcp exposes render tools over Streamable HTTP."}}]}]}</script>
 <style>
 :root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--fg:#e8e9ee;--mut:#8b90a0;--acc:#ff7a59;--acc2:#7c3aed}
@@ -132,8 +132,8 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .vbtn .vplay{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:11px;padding-left:2px;position:relative}
 .vbtn .vplay::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--acc);opacity:0;animation:ping 2.2s ease-out infinite}
 @keyframes ping{0%{transform:scale(.7);opacity:.9}70%,100%{transform:scale(1.5);opacity:0}}
-.rise,.vh-h1 .ln{opacity:0;transform:translateY(26px);animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
-@keyframes rise{to{opacity:1;transform:none}}
+.rise,.vh-h1 .ln{opacity:1;transform:translateY(14px);animation:rise .45s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0s) * .35)}
+@keyframes rise{to{transform:none}}
 
 /* edge tab (always peeking), drawer (off-screen until hover), theater (click) */
 .vtab{position:fixed;right:0;top:50%;transform:translateY(-50%) translateX(100%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 11px;border:0;border-radius:16px 0 0 16px;background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff;font:700 12px/1 system-ui;letter-spacing:.2em;cursor:pointer;box-shadow:-8px 10px 40px #0009;transition:transform .5s cubic-bezier(.2,.9,.2,1),padding .25s}
@@ -207,19 +207,98 @@ details.fun summary small{color:var(--mut);font-weight:400}
   .vh-h1{font-size:clamp(54px,7.6vw,132px)}
 }
 @media(max-width:1180px){.vh-copy{display:contents}}
+
+/* ---- live render counter, next to the Free sticker ---- */
+.vh-top{position:absolute;top:34px;left:22px;display:flex;align-items:center;gap:22px;z-index:3}
+.vh .vh-top .sticker{position:static}
+.rcount{position:relative;display:flex;align-items:center;gap:13px;padding:11px 20px 11px 16px;border:1px solid #2b2e3c;background:rgba(14,15,21,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;box-shadow:0 14px 40px #0008}
+.rcount .live{display:flex;align-items:center;gap:7px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#34d399}
+.rcount .live i{width:8px;height:8px;border-radius:50%;background:#34d399;animation:livep 1.8s infinite}
+@keyframes livep{0%{box-shadow:0 0 0 0 #34d39999}70%,100%{box-shadow:0 0 0 10px #34d39900}}
+.rcount .num{font-size:clamp(24px,2.8vw,38px);font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1;min-width:2ch;display:inline-block}
+.rcount .lbl{font-size:12.5px;line-height:1.2;color:var(--mut)}
+.rcount.bump .num{animation:bump .45s cubic-bezier(.2,.9,.2,1)}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.14);color:#7dfbc4;text-shadow:0 0 24px #34d399aa}100%{transform:scale(1)}}
+.rcount .plus{position:absolute;right:26px;top:-4px;pointer-events:none;white-space:nowrap;font:800 20px/1 system-ui,sans-serif;color:#34d399;text-shadow:0 2px 14px #34d399aa;animation:floatup 1.6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes floatup{0%{opacity:0;transform:translateY(10px) scale(.5)}14%{opacity:1;transform:translateY(-6px) scale(1.35)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
+@media(max-width:760px){.vh-top{top:24px;left:16px;gap:12px;flex-wrap:wrap}.rcount{padding:8px 14px 8px 12px;gap:9px}.rcount .lbl{display:none}}
+@media(prefers-reduced-motion:reduce){.rcount .live i,.rcount.bump .num,.rcount .plus{animation:none}}
+
+/* ---- "Want to do it in the frontend?" code block: left gutter on wide screens, below the hero otherwise ---- */
+.fe{position:relative;z-index:3;max-width:1300px;margin:0 auto;padding:6px 22px 34px}
+.fe-card{background:linear-gradient(180deg,#12131b,#0c0d12);border:1px solid #2b2e3c;border-radius:18px;padding:18px 18px 14px;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff08 inset;min-width:0;animation:aiin .7s .3s cubic-bezier(.2,.9,.2,1) both}
+.fe-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fe-eyebrow{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:var(--acc)}
+.fe-src{font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 10px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fe-card h2{margin:10px 0 4px;font-size:clamp(20px,1.7vw,27px);letter-spacing:-.03em;line-height:1.1}
+.fe-sub{margin:0 0 12px;font-size:13px;line-height:1.5;color:#98a0b4}
+.fe-tabs{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.fe-tabs button{background:#0b0c10;border:1px solid var(--line);color:var(--mut);padding:5px 11px;font-size:12px;font-weight:600;border-radius:8px;cursor:pointer}
+.fe-tabs button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.fe-tabs .fe-copy{margin-left:auto;background:transparent}
+.fe-code{margin:0;background:#08090d;border:1px solid #20222d;border-radius:12px;padding:14px 16px;font:12.5px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c9cfe0;overflow:auto;max-height:330px;white-space:pre;tab-size:2;min-height:150px}
+.tk-tag{color:#ff8f6b}.tk-attr{color:#e9c46a}.tk-str{color:#9be37f}.tk-pun{color:#6f7690}.tk-com{color:#5d647c;font-style:italic}
+.tk-sel{color:#c4a1ff}.tk-prop{color:#7dd3fc}.tk-num{color:#f6a8ff}.tk-fn{color:#82aaff}.tk-kw{color:#ff79c6}.tk-expr{color:#34d399;background:#34d39914;border-radius:4px;padding:0 2px}
+.fe-run{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fe-run button{padding:7px 13px;font-size:13px}.fe-ms{font-size:12px;color:var(--mut)}
+.fe-out{flex-basis:100%}.fe-out img{display:block;width:100%;max-width:420px;border-radius:10px;border:1px solid var(--line);animation:tilein .4s both}
+.fe-foot{margin:10px 0 0;font-size:11.5px;color:#6f7487}.fe-foot a{color:var(--mut)}
+/* on ultra-wide screens the card sits in the hero's empty left gutter */
+@media(min-width:2212px){
+  .fe{max-width:none;padding:0;margin:calc(-1 * min(94vh,900px)) 0 0;height:min(94vh,900px);display:flex;align-items:center;pointer-events:none}
+  .fe-card{pointer-events:auto;margin-left:36px;width:min(560px,calc((100vw - 1300px) / 2 - 84px))}
+}
+@media(max-width:760px){.fe{padding:4px 16px 26px}.fe-code{font-size:11.5px;max-height:260px}}
+@media(prefers-reduced-motion:reduce){.fe-card{animation:none}}
+
+/* ---- one button -> the hero wipes away -> sandbox (+ Claude one-shot) ---- */
+.tryit{display:inline-flex;align-items:center;gap:12px;padding:18px 30px;font-size:clamp(17px,1.5vw,21px);border-radius:14px;box-shadow:0 18px 50px #7c3aed55,0 0 0 1px #ffffff1a inset}
+.tryit span{transition:transform .25s}.tryit:hover span{transform:translateX(5px)}
+.vh.wiping .vh-copy,.vh.wiping .vh-ai{animation:wipeout .55s cubic-bezier(.7,0,.3,1) forwards;pointer-events:none}
+@keyframes wipeout{from{clip-path:inset(0 0 0 0);opacity:1}to{clip-path:inset(0 0 0 100%);opacity:0;transform:translateX(60px)}}
+.sbx{grid-column:1/-1;grid-row:1;width:100%;animation:sbxin .6s cubic-bezier(.2,.9,.2,1) both;position:relative;z-index:2;margin-top:66px}
+@keyframes sbxin{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+.sbx-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.sbx-tok{font-size:13px;color:var(--mut);background:#0e0f15;border:1px solid var(--line);border-radius:999px;padding:6px 14px}.sbx-tok b{color:#34d399}.sbx-tok a{color:var(--acc)}
+.sbx-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+.sbx-left,.sbx-right{background:linear-gradient(180deg,#12131b,#0c0d12);border:1px solid #2b2e3c;border-radius:18px;padding:16px;min-width:0}
+.sbx-ask{display:block;font-size:15px;margin-bottom:8px}.sbx-ask span{font:700 10px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#34d399;border:1px solid #1d5c47;border-radius:999px;padding:2px 8px;margin-left:6px}
+.sbx-row{display:flex;gap:8px}.sbx-row input{flex:1;min-width:0;width:auto;font-size:15px;padding:11px 13px}.sbx-row button{white-space:nowrap}
+.sbx-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.sbx-chips button{background:#0b0c10;border:1px solid var(--line);color:var(--mut);font-size:12px;padding:5px 10px;border-radius:999px;font-weight:500}.sbx-chips button:hover{color:var(--fg);border-color:#4b3b8f}
+.sbx-tabs{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.sbx-code{width:100%;height:230px;resize:vertical;background:#08090d;border:1px solid #20222d;border-radius:12px;padding:12px 14px;color:#c9cfe0;font:12.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2;outline:none}.sbx-code:focus{border-color:#4b3b8f}
+.sbx-actions{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.sbx-stat{font-size:12.5px;color:var(--mut)}
+.sbx-stage{position:relative;aspect-ratio:16/9;background:repeating-conic-gradient(#1b1d25 0 25%,#14161c 0 50%) 0 0/20px 20px;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+.sbx-stage img,.sbx-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.sbx-busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,7,10,.6)}
+.sbx-out{margin:12px 0 0;max-height:190px;overflow:auto;font-size:11.5px}
+@media(max-width:1000px){.sbx-grid{grid-template-columns:minmax(0,1fr)}.sbx{margin-top:96px}}
+@media(prefers-reduced-motion:reduce){.sbx,.vh.wiping .vh-copy,.vh.wiping .vh-ai{animation-duration:.01s}}
+
+/* below-the-fold sections are laid out lazily: faster first paint */
+.sec,.docs>details,#api,#claude,#mcp,#keys,#limits{content-visibility:auto;contain-intrinsic-size:auto 600px}
+
+.sbx-sub{margin-top:12px;padding:12px;border:1px solid #2b2e3c;border-radius:12px;background:#0b0c10;display:grid;gap:8px}.sbx-sub p{margin:0;color:var(--mut);font-size:13px}.sbx-sub input{width:100%}
 </style>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W7JMGLLK" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header>
   <div class="logo">htmlcsstoimage<span>.app</span></div>
-  <nav><a href="/dashboard">Dashboard</a><a href="#templates">Templates</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
+  <nav><a href="/dashboard">Dashboard</a><a href="/templates">Templates</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
 </header>
 
 <section class="vh" id="top">
   <div class="vh-bg" aria-hidden="true"></div>
   <div class="vh-in">
-    <div class="sticker">Free</div>
+    <div class="vh-top">
+      <div class="sticker">Free</div>
+      <div class="rcount" id="rcount" hidden title="Every render served by this API, from everyone, live">
+        <span class="live"><i></i>LIVE</span>
+        <span class="num" id="rnum">0</span>
+        <span class="lbl">renders served<br>to everyone</span>
+      </div>
+    </div>
     <aside class="vh-ai" id="vhai" aria-label="AI ideas for this hero" hidden>
       <div class="ai-h"><b><span aria-hidden="true">✦</span> Ideas for this hero</b><span class="ai-by">Claude Haiku 5.5</span></div>
       <div class="ai-tools">
@@ -229,6 +308,33 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <div class="ai-list" id="ailist" aria-live="polite"></div>
       <p class="ai-foot">Written live by Claude. Pick one and we render it here for free, from the same hero.</p>
     </aside>
+        <div class="sbx" id="sbx" hidden>
+      <div class="sbx-bar">
+        <span class="sbx-tok" id="sbxtok">Making your free token...</span>
+        <button type="button" class="ghost sm" id="sbxclose">← Back</button>
+      </div>
+      <div class="sbx-grid">
+        <div class="sbx-left">
+          <label class="sbx-ask" for="sbxprompt"><b>Ask Claude</b> <span>one-shot</span></label>
+          <div class="sbx-row"><input id="sbxprompt" maxlength="200" autocomplete="off" placeholder="e.g. a neon launch card for my app, with a moving glow"><button type="button" id="sbxgo">✦ Generate</button></div>
+          <div class="sbx-chips" id="sbxchips"><button type="button">launch card with a moving glow</button><button type="button">retro sunset product badge</button><button type="button">calm gradient quote card</button></div>
+          <div class="sbx-tabs"><div class="seg2" id="sbxmode"><button type="button" class="on" data-m="image">Image</button><button type="button" data-m="video">Video</button></div><div class="seg2" id="sbxtab"><button type="button" class="on" data-t="html">HTML</button><button type="button" data-t="css">CSS</button></div></div>
+          <textarea id="sbxhtml" class="sbx-code" spellcheck="false" aria-label="HTML"></textarea>
+          <textarea id="sbxcss" class="sbx-code" spellcheck="false" aria-label="CSS" hidden></textarea>
+          <div class="sbx-actions"><button type="button" id="sbxrender">Render</button><button type="button" class="ghost" id="sbxurl">Get a URL</button><button type="button" class="ghost" id="sbxsub">Submit to gallery</button><span id="sbxstat" class="sbx-stat" aria-live="polite"></span></div>
+          <div class="sbx-sub" id="sbxsubf" hidden>
+            <b>Share it with everyone</b>
+            <p>Reviewed by hand before it is listed on <a href="/templates">/templates</a>. Shown as <b id="sbxwho">…</b>. Safe for work only.</p>
+            <input id="sbxsubt" maxlength="60" placeholder="Title (3 to 60 characters)" autocomplete="off"><input id="sbxsubd" maxlength="220" placeholder="One-line description (optional)" autocomplete="off">
+            <div class="sbx-actions"><button type="button" id="sbxsubsend">Submit for review</button></div>
+          </div>
+        </div>
+        <div class="sbx-right">
+          <div class="sbx-stage"><img id="sbximg" alt="Rendered result"><video id="sbxvid" muted loop playsinline autoplay hidden></video><div class="sbx-busy" id="sbxbusy" hidden><div class="spin"></div></div></div>
+          <pre class="sbx-out" id="sbxout" hidden></pre>
+        </div>
+      </div>
+    </div>
     <div class="vh-copy">
     <p class="eyebrow rise" style="--d:.05s">Free in. Free out.</p>
     <h1 class="vh-h1">
@@ -238,14 +344,33 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <span class="ln acc" style="--d:.52s">$0.00</span>
     </h1>
     <p class="sub rise" style="--d:.7s">HTML and CSS in. PNG, SVG, GIF and MP4 out. One request, no browser to babysit, no invoice to dread.</p>
-    <div class="ctas rise" style="--d:.82s">
-      <a class="btn" href="#app">Start rendering free</a>
-      <button class="btn vbtn" id="vopen" type="button"><span class="vplay" aria-hidden="true">▶</span> Watch it render</button>
-      <a class="btn ghost" href="#claude">Add to Claude</a>
+    <div class="ctas rise" style="--d:.5s">
+      <button class="btn tryit" id="tryit" type="button">Try it out <span aria-hidden="true">→</span></button>
     </div>
     <div class="stats rise" style="--d:.94s"><span><b>$0</b> forever</span><span><b>30</b> renders / min</span><span><b>300</b> / min with a key</span></div>
     <ul class="checks rise" style="--d:1.02s"><li>PNG, SVG, GIF &amp; MP4/WebM</li><li>GET URL works as &lt;img src&gt;</li><li>No signup to try</li><li>Open source, MIT</li></ul>
     </div>
+  </div>
+</section>
+
+<section class="fe" id="frontend" aria-labelledby="feh">
+  <div class="fe-card">
+    <div class="fe-top"><span class="fe-eyebrow">FRONTEND ONLY</span><span class="fe-src" id="fesrc">sample</span></div>
+    <h2 id="feh">Want to do it in the frontend?</h2>
+    <p class="fe-sub">It's just HTML and CSS. Hover an idea on the right to see its source, or render it in your own visitors' browsers with one script tag.</p>
+    <div class="fe-tabs" role="tablist" aria-label="Code">
+      <button type="button" role="tab" class="on" data-t="html">HTML</button>
+      <button type="button" role="tab" data-t="css">CSS</button>
+      <button type="button" role="tab" data-t="cdn">CDN · 1 line</button>
+      <button type="button" class="fe-copy" id="fecopy" title="Copy this code">Copy</button>
+    </div>
+    <pre class="fe-code" id="fecode" tabindex="0" aria-live="polite"></pre>
+    <div class="fe-run" id="ferun" hidden>
+      <button type="button" id="fego">▶ Run it in your browser</button>
+      <span class="fe-ms" id="fems"></span>
+      <div class="fe-out" id="feout"></div>
+    </div>
+    <p class="fe-foot">No server calls, no key. <a href="/lib/hcf/">Playground</a> · about 1.3 MB once (Brotli), cached.</p>
   </div>
 </section>
 
@@ -272,7 +397,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <div class="seg" id="tpreset" role="radiogroup" aria-label="Style"><button type="button" class="on" data-p="orbit">Orbit</button><button type="button" data-p="pulse">Pulse</button><button type="button" data-p="slide">Slide</button><button type="button" data-p="count">Count</button></div>
       <label>Text<input id="ttext" maxlength="28" value="Hello, video"></label>
       <div class="two"><label>Color A<input id="tca" type="color" value="#ff7a59"></label><label>Color B<input id="tcb" type="color" value="#7c3aed"></label></div>
-      <div class="two"><label>Length<select id="tdur"><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option><option value="4">4 s</option></select></label><label>Frame rate<select id="tfps"><option>12</option><option selected>15</option><option>24</option></select></label></div>
+      <div class="two"><label>Length<select id="tdur"><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option><option value="4">4 s</option></select></label><label>Frame rate<select id="tfps"><option>12</option><option>15</option><option selected>24</option></select></label></div>
       <div class="two"><label>Size<select id="tsize"><option value="480x270">480 × 270</option><option value="640x360" selected>640 × 360</option><option value="960x540">960 × 540</option></select></label><label>Format<select id="tfmt"><option value="mp4">MP4</option><option value="webm">WebM</option><option value="gif">GIF</option></select></label></div>
       <div class="row"><button type="button" id="trender">Render clip</button><button type="button" class="ghost" id="tdice">Surprise me</button></div>
       <p class="note" id="tstat" aria-live="polite">Nothing rendered yet.</p>
@@ -521,14 +646,15 @@ for (const name of Object.keys(SNIPS)) { const b = document.createElement('butto
 showSnip();
 
 // gallery
-fetch('/api/templates').then((r) => r.json()).then(({ templates }) => {
+const lazyOnce = (el, fn) => { if (!el || !('IntersectionObserver' in window)) return fn(); const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: '400px' }); io.observe(el); };
+lazyOnce(document.getElementById('gallery'), () => fetch('/api/templates').then((r) => r.json()).then(({ templates }) => {
   $('gallery').innerHTML = templates.map((t) => {
     const q = new URLSearchParams(t.defaults || {}).toString();
     const url = location.origin + t.url.replace('https://htmlcsstoimage.app', '') + '?' + q;
     return '<div class="tcard"><img loading="lazy" src="/t/' + t.id + '?' + q + '&scale=' + (600 / t.width).toFixed(3) + '" alt="' + t.name + '"><div class="b"><b>' + t.name + '</b><small>' + t.description + ' · ' + t.width + '×' + t.height + '</small><small>vars: ' + t.variables.join(', ') + '</small><div class="row"><button class="ghost" style="padding:4px 10px;font-size:12px" data-url="' + url + '">Copy URL</button><a class="btn ghost" style="padding:4px 10px;font-size:12px" href="' + url + '" target="_blank">Open</a></div></div></div>';
   }).join('');
   $('gallery').onclick = async (e) => { const u = e.target.dataset?.url; if (u) { await navigator.clipboard.writeText(u); e.target.textContent = 'Copied!'; setTimeout(() => (e.target.textContent = 'Copy URL'), 1200); } };
-});
+}));
 // URL card
 function makeCard() {
   const q = new URLSearchParams({ url: $('uurl').value.trim(), theme: $('utheme').value });
@@ -537,9 +663,9 @@ function makeCard() {
 }
 $('uform').onsubmit = (e) => { e.preventDefault(); makeCard(); };
 $('uimg').onerror = () => { fetch($('uimg').src).then((r) => r.json()).then((j) => ($('ucode').textContent = 'Error: ' + j.error)).catch(() => {}); };
-makeCard();
+lazyOnce(document.getElementById('urlcard'), makeCard);
 
-render();
+lazyOnce(document.getElementById('app'), () => render());
 document.querySelectorAll('input[name=ktype]').forEach((r) => r.addEventListener('change', () => { $('origins').hidden = document.querySelector('input[name=ktype]:checked').value !== 'public'; }));
 $('keyform').onsubmit = async (e) => {
   e.preventDefault();
@@ -593,7 +719,7 @@ $('keyform').onsubmit = async (e) => {
     const rect = hero.getBoundingClientRect(); if (rect.bottom > 120) tab.classList.add('show');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-  $h('vopen').addEventListener('click', (e) => open(e.currentTarget, e));
+  const vopen = $h('vopen'); if (vopen) vopen.addEventListener('click', (e) => open(e.currentTarget, e));
   tab.addEventListener('click', (e) => open(tab, e));
   drawer.addEventListener('click', (e) => open(drawer, e));
   $h('tclose').addEventListener('click', close);
@@ -678,6 +804,7 @@ $('keyform').onsubmit = async (e) => {
         if (/ffmpeg/i.test(j.error || '') && req.format !== 'gif') { note = ' (video encoder unavailable here, so this is a GIF)'; req.format = 'gif'; r = await fetch('/api/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) }); }
         if (!r.ok) throw new Error((await r.json().catch(() => j)).error || j.error);
       }
+      window.hcfCounterBump && window.hcfCounterBump();
       const blob = await r.blob(); if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(blob);
       setScreen(req.format === 'gif' || req.format === 'png' ? 'img' : 'video', lastUrl);
       const sec = ((performance.now() - t0) / 1000).toFixed(1);
@@ -707,10 +834,10 @@ $('keyform').onsubmit = async (e) => {
     const HEX = /^#[0-9a-f]{6}$/i;
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-    const post = (body) => fetch('/api/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const post = (body) => fetch('/api/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => { window.hcfCounterBump && window.hcfCounterBump(); return r; });
     const reqFor = (idea, final) => mode === 'video'
-      ? (final ? { format: 'mp4', html: idea.html, css: idea.css, width: 640, height: 360, duration: 2, fps: 15, background: idea.palette[0] }
-               : { format: 'gif', html: idea.html, css: idea.css, width: 640, height: 360, frameCount: 10, fps: 8, background: idea.palette[0] })
+      ? (final ? { format: 'mp4', html: idea.html, css: idea.css, width: 640, height: 360, duration: 2, fps: 24, background: idea.palette[0] }
+               : { format: 'gif', html: idea.html, css: idea.css, width: 640, height: 360, frameCount: 12, fps: 12, background: idea.palette[0] })
       : (final ? { format: 'png', html: idea.html, css: idea.css, width: 1200, height: 630, background: idea.palette[0] }
                : { format: 'png', html: idea.html, css: idea.css, width: 1200, height: 630, scale: 0.34, background: idea.palette[0] });
 
@@ -724,6 +851,9 @@ $('keyform').onsubmit = async (e) => {
       const go = el('button', 'go', mode === 'video' ? '▶ Make video' : 'Render image');
       go.type = 'button';
       go.onclick = () => window.hcfDemo && window.hcfDemo.run(reqFor(idea, true), idea.title);
+      const announce = () => window.dispatchEvent(new CustomEvent('hcf:idea', { detail: idea }));
+      t.addEventListener('mouseenter', announce); t.addEventListener('focusin', announce); t.addEventListener('click', announce);
+      if (!list.querySelector('.tile:not(.sk) ~ .tile:not(.sk)') && list.querySelectorAll('.tile:not(.sk)').length === 0) announce();
       meta.append(go); tb.append(meta); t.append(th, tb); list.append(t);
       const myMode = mode;
       // thumbnails render one after another so a visitor never fires a burst of requests
@@ -761,11 +891,300 @@ $('keyform').onsubmit = async (e) => {
     shuf.onclick = () => load(true);
 
     // lazy: only when the hero is visible, and only once the browser is idle
-    fetch('/api/stats', { method: 'HEAD' }).catch(() => {});
     const start = () => { if (loaded) return; loaded = true; root.hidden = false; load(false); };
     const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 800));
     if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); idle(start); } }, { threshold: 0.1 }); io.observe(document.getElementById('top')); }
     else idle(start);
+  }
+}
+// ---- live render counter: polls /api/count, rolls the number up and floats a +N for each change ----
+{
+  const box = document.getElementById('rcount');
+  if (box) {
+    const num = document.getElementById('rnum');
+    let shown = null, target = null, raf = 0, timer = 0;
+    const fmt = (n) => n.toLocaleString('en-US');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function roll(to) {
+      cancelAnimationFrame(raf);
+      if (reduce) { shown = to; num.textContent = fmt(to); return; }
+      const from = shown ?? to, t0 = performance.now(), dur = Math.min(1100, 350 + (to - from) * 12);
+      const step = (now) => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); shown = Math.round(from + (to - from) * e); num.textContent = fmt(shown); if (p < 1) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    }
+    function plus(n) {
+      box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump');
+      if (reduce) return;
+      const s = document.createElement('span'); s.className = 'plus'; s.setAttribute('aria-hidden', 'true');
+      s.textContent = '+' + (n > 999 ? '999+' : fmt(n)); s.style.right = 18 + Math.random() * 40 + 'px';
+      s.addEventListener('animationend', () => s.remove()); box.append(s);
+    }
+    async function poll() {
+      try {
+        const r = await fetch('/api/count', { cache: 'no-store' }); const { total } = await r.json();
+        if (total == null) { box.hidden = true; return; }
+        box.hidden = false;
+        if (target == null) { shown = target = total; num.textContent = fmt(total); }
+        else if (total > target) { plus(total - target); target = total; roll(total); }
+      } catch {}
+    }
+    const loop = () => { clearTimeout(timer); if (document.visibilityState === 'visible') poll().finally(() => (timer = setTimeout(loop, 2500))); else timer = setTimeout(loop, 6000); };
+    loop();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loop(); });
+    window.hcfCounterBump = () => { setTimeout(poll, 400); }; // callers can nudge a refresh right after their own render
+  }
+}
+// ---- tiny syntax highlighter (HTML / CSS / JS), shared by the code blocks ----
+window.hcfHL = (() => {
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const sp = (c, s) => '<span class="tk-' + c + '">' + esc(s) + '</span>';
+  const html = (src) => {
+    let out = '', m;
+    const re = /(<!--[\s\S]*?-->)|(<\/?)([A-Za-z][\w-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)(\s*\/?>)|(\{\{[\s\S]*?\}\})|([^<{]+|[<{])/g;
+    while ((m = re.exec(src))) {
+      if (m[1]) out += sp('com', m[1]);
+      else if (m[3]) {
+        out += sp('pun', m[2]) + sp('tag', m[3]);
+        out += m[4].replace(/(\s+)([^\s"'>\/=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'>]+))?/g, (_, s, n, eq, v) => esc(s) + sp('attr', n) + (eq ? sp('pun', eq) + sp('str', v) : ''));
+        out += sp('pun', m[5]);
+      } else if (m[6]) out += sp('expr', m[6]);
+      else out += esc(m[7]);
+    }
+    return out;
+  };
+  const css = (src) => {
+    let out = '', m, depth = 0;
+    const re = /(\/\*[\s\S]*?\*\/)|(\{\{[\s\S]*?\}\})|("[^"]*"|'[^']*')|(#[0-9a-fA-F]{3,8}\b)|(-?\d*\.?\d+(?:px|em|rem|%|deg|s|ms|vw|vh)?)|([A-Za-z-]+)(?=\()|([A-Za-z-]+)(?=\s*:)|([{}])|([\s\S])/g;
+    while ((m = re.exec(src))) {
+      if (m[1]) out += sp('com', m[1]);
+      else if (m[2]) out += sp('expr', m[2]);
+      else if (m[3]) out += sp('str', m[3]);
+      else if (m[4]) out += sp('num', m[4]);
+      else if (m[5]) out += sp('num', m[5]);
+      else if (m[6]) out += sp('fn', m[6]);
+      else if (m[7] && depth > 0) out += sp('prop', m[7]);
+      else if (m[8]) { depth += m[8] === '{' ? 1 : -1; out += sp('pun', m[8]); }
+      else if (depth === 0 && /[.#\w:>*\[\]-]/.test(m[9])) out += sp('sel', m[9]);
+      else out += esc(m[9] ?? m[7] ?? '');
+    }
+    return out;
+  };
+  const js = (src) => {
+    let out = '', m;
+    const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(import|from|export|default|const|let|var|await|async|new|return|function|if|else|of|in|true|false|null|undefined)\b|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)(?=\()|(\.[A-Za-z_$][\w$]*)|([\s\S])/g;
+    while ((m = re.exec(src))) {
+      if (m[1]) out += sp('com', m[1]); else if (m[2]) out += sp('str', m[2]); else if (m[3]) out += sp('kw', m[3]);
+      else if (m[4]) out += sp('num', m[4]); else if (m[5]) out += sp('fn', m[5]);
+      else if (m[6]) out += sp('pun', '.') + sp('prop', m[6].slice(1)); else out += /[{}()\[\];,=<>+*\/:?!&|-]/.test(m[7]) ? sp('pun', m[7]) : esc(m[7]);
+    }
+    return out;
+  };
+  return { html, css, js, esc, cdn: (src) => src.split(/\n/).map((l) => (/^\s*</.test(l) ? html(l) : /^\s*(import|const|let|await|\/\/)/.test(l) || /Hcf\./.test(l) ? js(l) : esc(l))).join('\n') };
+})();
+
+// ---- "Want to do it in the frontend?" card ----
+{
+  const root = document.getElementById('frontend');
+  if (root) {
+    const $f = (id) => document.getElementById(id);
+    const code = $f('fecode'), srcLbl = $f('fesrc'), run = $f('ferun'), HL = window.hcfHL;
+    const CDN = 'https://htmlcsstoimage.app/lib/hcf/hcf.js';
+    const SAMPLE = {
+      title: 'sample card',
+      html: "<div class='card'>\n  <h1>Hello, <b>frontend</b></h1>\n  <p>Rendered in your browser. No server.</p>\n</div>",
+      css: ".card{height:100%;padding:48px;color:#fff;justify-content:center;\n  background:linear-gradient(135deg,#ff7a59,#7c3aed)}\nh1{font-size:54px;margin:0 0 8px}\np{font-size:24px;margin:0;opacity:.9}",
+    };
+
+  // readable display for minified model output (display + copy only; the render input is untouched)
+  const prettyCss = (src) => {
+    let out = '', ind = 0, par = 0, q = null; const nl = () => '\n' + '  '.repeat(ind);
+    for (let i = 0; i < src.length; i++) {
+      const c = src[i];
+      if (q) { out += c; if (c === q && src[i - 1] !== '\\') q = null; continue; }
+      if (c === '"' || c === "'") { q = c; out += c; continue; }
+      if (c === '{' && src[i + 1] === '{') { const j = src.indexOf('}}', i); if (j > 0) { out += src.slice(i, j + 2); i = j + 1; continue; } }
+      if (c === '(') par++; if (c === ')') par--;
+      if (par > 0) { out += c; continue; }
+      if (/\s/.test(c) && /\n\s*$/.test(out)) continue;
+      if (c === '{') { ind++; out = out.trimEnd() + ' {' + nl(); continue; }
+      if (c === '}') { ind = Math.max(0, ind - 1); out = out.trimEnd() + nl() + '}' + (ind === 0 ? '\n' : '') + nl(); continue; }
+      if (c === ';') { out += ';' + nl(); continue; }
+      out += c;
+    }
+    return out.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  };
+  const prettyHtml = (src) => {
+    const VOID = /^(br|img|hr|input|meta|link)$/i, toks = src.match(/<!--[\s\S]*?-->|<\/?[A-Za-z][^>]*>|[^<]+/g) || []; let ind = 0; const out = [];
+    for (const t of toks) {
+      const pad = '  '.repeat(ind);
+      if (t.startsWith('</')) { ind = Math.max(0, ind - 1); out.push('  '.repeat(ind) + t); }
+      else if (t.startsWith('<!--')) out.push(pad + t);
+      else if (t[0] === '<') { const name = (t.match(/^<([A-Za-z][\w-]*)/) || [])[1] || ''; out.push(pad + t); if (!VOID.test(name) && !/\/>$/.test(t)) ind++; }
+      else { const s = t.trim(); if (s) out.push(pad + s); }
+    }
+    const merged = [];
+    for (let i = 0; i < out.length; i++) { const a = out[i], b = out[i + 1], c = out[i + 2]; if (c !== undefined && /^\s*<[A-Za-z][^>]*>$/.test(a) && !/^\s*</.test(b) && /^\s*<\/[A-Za-z]/.test(c)) { merged.push(a + b.trim() + c.trim()); i += 2; } else merged.push(a); }
+    return merged.join('\n');
+  };
+    let cur = SAMPLE, tab = 'html';
+    const cdnText = () => '\x3Cscript type="module" src="' + CDN + '">\x3C/script>\n\n\x3C!-- any <img> with data-hcf is rendered in the browser -->\n<img data-hcf="?html=<h1>Hi</h1>&css=h1{color:tomato}&width=600&height=300">\n\n// or from JavaScript\nimport Hcf from \'' + CDN + '\';\nconst url = await Hcf.toDataURL("<h1>Hello</h1>", { width: 600, height: 300 });\nimg.src = url; // a data: URL, no server involved';
+    function show() {
+      root.querySelectorAll('.fe-tabs [data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === tab));
+      if (tab === 'html') code.innerHTML = HL.html(cur.html);
+      else if (tab === 'css') code.innerHTML = HL.css(cur.css);
+      else code.innerHTML = HL.cdn(cdnText());
+      run.hidden = tab !== 'cdn';
+      srcLbl.textContent = tab === 'cdn' ? 'one script tag' : 'from: ' + cur.title;
+    }
+    const plain = () => (tab === 'html' ? cur.html : tab === 'css' ? cur.css : cdnText());
+    root.querySelectorAll('.fe-tabs [data-t]').forEach((b) => (b.onclick = () => { tab = b.dataset.t; show(); }));
+    $f('fecopy').onclick = async (e) => { try { await navigator.clipboard.writeText(plain()); e.target.textContent = 'Copied!'; setTimeout(() => (e.target.textContent = 'Copy'), 1200); } catch {} };
+    // the AI ideas card tells us which idea the visitor is looking at
+    window.addEventListener('hcf:idea', (e) => { const i = e.detail; if (!i || !i.html) return; cur = { title: i.title, html: prettyHtml(i.html), css: prettyCss(i.css) }; if (tab === 'cdn') tab = 'html'; show(); });
+    // live demo through the real CDN module
+    $f('fego').onclick = async () => {
+      const btn = $f('fego'), out = $f('feout'); btn.disabled = true; $f('fems').textContent = 'loading renderer…';
+      try {
+        const t0 = performance.now();
+        const mod = await import('/lib/hcf/hcf.js'); const H = mod.default || mod;
+        const t1 = performance.now();
+        const url = await H.toDataURL('<div style="display:flex;flex-direction:column;justify-content:center;height:100%;padding:36px;color:#fff;background:linear-gradient(135deg,#ff7a59,#7c3aed)"><div style="font-size:42px;font-weight:700">Hello, frontend</div><div style="font-size:20px;opacity:.9;margin-top:6px">rendered in your browser</div></div>', { width: 600, height: 240 });
+        const img = new Image(); img.alt = 'Rendered in your browser'; img.src = url; await img.decode(); out.innerHTML = ''; out.append(img);
+        $f('fems').textContent = 'loaded in ' + Math.round(t1 - t0) + ' ms, rendered in ' + Math.round(performance.now() - t1) + ' ms';
+      } catch (er) { $f('fems').textContent = 'Could not run: ' + er.message; }
+      btn.disabled = false;
+    };
+    show();
+  }
+}
+// ---- Try it out: hero wipes away, a free token is minted, the sandbox (with Claude one-shot) takes its place ----
+{
+  const $s = (id) => document.getElementById(id);
+  const vh = document.getElementById('top'), btn = $s('tryit'), box = $s('sbx');
+  if (btn && box) {
+    const copyEl = vh.querySelector('.vh-copy'), aiEl = $s('vhai');
+    let mode = 'image', tab = 'html', key = null, busy = false, lastUrl = null;
+    try { key = localStorage.getItem('hcf_key'); } catch {}
+    const SAMPLE = {
+      html: "<div class='s'>\n  <div class='badge'>NEW</div>\n  <h1>Hello, free world</h1>\n  <p>Edit me, or ask Claude</p>\n</div>",
+      css: ".s{width:100%;height:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:70px;color:#fff;background:linear-gradient(135deg,#ff7a59,#7c3aed)}\n.badge{align-self:flex-start;background:#fff;color:#7c3aed;font-weight:700;padding:8px 18px;border-radius:999px;font-size:28px}\nh1{font-size:96px;line-height:1;margin:22px 0 10px;letter-spacing:-3px}\np{font-size:36px;margin:0;opacity:.9}",
+    };
+    const H = $s('sbxhtml'), C = $s('sbxcss'), stat = (t) => ($s('sbxstat').textContent = t);
+    H.value = SAMPLE.html; C.value = SAMPLE.css;
+
+    function tokUi(msg) {
+      const el = $s('sbxtok');
+      if (key) { el.textContent = ''; const b = document.createElement('b'); b.textContent = 'Token ready'; el.append(b, ' hcf_…' + key.slice(-4) + ' · 300 renders/min · '); let claim = null; try { claim = localStorage.getItem('hcf_claim'); } catch {} if (claim) { const a = document.createElement('a'); a.href = claim; a.textContent = 'claim it'; el.append(a); } }
+      else el.textContent = msg || 'Making your free token...';
+    }
+    async function ensureKey() {
+      if (key) { tokUi(); return key; }
+      tokUi('Making your free token...');
+      try {
+        const r = await fetch('/api/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+        const j = await r.json(); if (!r.ok) throw new Error(j.error || 'failed');
+        key = j.key; try { localStorage.setItem('hcf_key', key); localStorage.setItem('hcf_claim', j.claimUrl); } catch {}
+      } catch (e) { tokUi('No token (' + e.message + '). Rendering without one.'); return null; }
+      tokUi(); return key;
+    }
+    const authH = () => ({ 'content-type': 'application/json', ...(key ? { authorization: 'Bearer ' + key } : {}) });
+
+    // ----- wipe in / out -----
+    function openSbx() {
+      if (vh.classList.contains('sandbox')) return;
+      vh.classList.add('wiping');
+      setTimeout(() => { if (copyEl) copyEl.hidden = true; if (aiEl) aiEl.hidden = true; box.hidden = false; vh.classList.remove('wiping'); vh.classList.add('sandbox'); $s('sbxprompt').focus({ preventScroll: true }); ensureKey().then(() => renderNow()); }, 520);
+    }
+    function closeSbx() { box.hidden = true; if (copyEl) copyEl.hidden = false; if (aiEl) aiEl.hidden = false; vh.classList.remove('sandbox'); }
+    btn.addEventListener('click', openSbx); $s('sbxclose').addEventListener('click', closeSbx);
+
+    // ----- editor tabs / modes -----
+    $s('sbxtab').querySelectorAll('button').forEach((b) => (b.onclick = () => { tab = b.dataset.t; $s('sbxtab').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); H.hidden = tab !== 'html'; C.hidden = tab !== 'css'; }));
+    $s('sbxmode').querySelectorAll('button').forEach((b) => (b.onclick = () => { mode = b.dataset.m; $s('sbxmode').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); }));
+    $s('sbxchips').querySelectorAll('button').forEach((b) => (b.onclick = () => { $s('sbxprompt').value = b.textContent; }));
+
+    // ----- render the editor contents through the API with the visitor's own token -----
+    const reqNow = () => mode === 'video'
+      ? { format: 'mp4', html: H.value, css: C.value, width: 640, height: 360, duration: 2, fps: 15, background: '#0b0c12' }
+      : { format: 'png', html: H.value, css: C.value, width: 1200, height: 630, scale: 0.6 };
+    async function renderNow() {
+      if (busy) return; busy = true; $s('sbxbusy').hidden = false; $s('sbxrender').disabled = true; const t0 = performance.now(); stat('Rendering…');
+      const req = reqNow();
+      try {
+        const r = await fetch('/api/render', { method: 'POST', headers: authH(), body: JSON.stringify(req) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.statusText);
+        const blob = await r.blob(); if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(blob);
+        const vid = req.format === 'mp4'; $s('sbxvid').hidden = !vid; $s('sbximg').hidden = vid;
+        if (vid) { $s('sbxvid').src = lastUrl; $s('sbxvid').play().catch(() => {}); } else $s('sbximg').src = lastUrl;
+        stat(`Done in ${Math.round(performance.now() - t0)} ms, ${(blob.size / 1024).toFixed(0)} KB ${req.format.toUpperCase()}. $0.00`);
+        window.hcfCounterBump && window.hcfCounterBump();
+      } catch (e) { stat('Could not render: ' + e.message); }
+      busy = false; $s('sbxbusy').hidden = true; $s('sbxrender').disabled = false;
+    }
+    $s('sbxrender').onclick = renderNow;
+    [H, C].forEach((el) => el.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') renderNow(); }));
+
+    // ----- Claude one-shot: streamed straight into the editors -----
+    async function oneShot() {
+      const prompt = $s('sbxprompt').value.trim(); if (prompt.length < 3) { stat('Describe what you want first.'); return; }
+      await ensureKey(); const go = $s('sbxgo'); go.disabled = true; stat('Claude is writing…'); tab = 'html';
+      $s('sbxtab').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.t === 'html')); H.hidden = false; C.hidden = true; H.value = ''; C.value = '';
+      let acc = '', ok = null;
+      try {
+        const r = await fetch('/api/oneshot', { method: 'POST', headers: authH(), body: JSON.stringify({ prompt, mode }) });
+        if (!r.ok && !String(r.headers.get('content-type')).includes('ndjson')) throw new Error((await r.json().catch(() => ({}))).error || 'unavailable');
+        const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+        const onLine = (line) => {
+          if (!line.trim()) return; let m; try { m = JSON.parse(line); } catch { return; }
+          if (m.error) throw new Error(m.error);
+          if (m.d) { acc += m.d; const p = acc.split('===CSS==='); H.value = p[0].replace('===HTML===', '').trimStart(); if (p[1] != null) { C.value = p[1].trimStart(); } }
+          if (m.done) ok = m;
+        };
+        for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); const parts = buf.split('\n'); buf = parts.pop(); parts.forEach(onLine); }
+        onLine(buf);
+        if (ok) { H.value = ok.html; C.value = ok.css; busy = false; go.disabled = false; stat('Rendering Claude\'s design…'); await renderNow(); return; }
+        stat('No usable answer. Try rewording.');
+      } catch (e) { stat(e.message); }
+      go.disabled = false;
+    }
+    $s('sbxgo').onclick = oneShot;
+    $s('sbxprompt').addEventListener('keydown', (e) => { if (e.key === 'Enter') oneShot(); });
+
+    // ----- submit to the community gallery (reviewed by hand) -----
+    const sf = $s('sbxsubf');
+    $s('sbxsub').onclick = async () => {
+      sf.hidden = !sf.hidden; if (sf.hidden) return;
+      await ensureKey();
+      try { const r = await fetch('/api/community?action=me', { headers: authH() }); const j = await r.json(); $s('sbxwho').textContent = j.person ? '@' + j.person.handle + (j.person.kind === 'anon' ? ' (sign in with GitHub to use your GitHub name)' : '') : 'a new handle'; } catch {}
+      $s('sbxsubt').focus();
+    };
+    $s('sbxsubsend').onclick = async () => {
+      const q = reqNow(), title = $s('sbxsubt').value.trim(); if (title.length < 3) { stat('Give it a title first.'); return; }
+      stat('Submitting…'); $s('sbxsubsend').disabled = true;
+      try {
+        const r = await fetch('/api/community', { method: 'POST', headers: authH(), body: JSON.stringify({ action: 'submit', title, description: $s('sbxsubd').value.trim(), html: q.html, css: q.css, width: q.width, height: q.height, format: q.format === 'mp4' ? 'mp4' : 'png', duration: q.duration, fps: q.fps }) });
+        const j = await r.json(); if (!r.ok) throw new Error(j.error);
+        sf.hidden = true; $s('sbxsubt').value = ''; $s('sbxsubd').value = ''; stat(j.note + ' It will appear as @' + j.handle + ' once approved.');
+      } catch (er) { stat('Could not submit: ' + er.message); }
+      $s('sbxsubsend').disabled = false;
+    };
+    // ----- deep links: /?template=<id> loads a template into the sandbox, /?sandbox=1 just opens it -----
+    { const qs = new URLSearchParams(location.search), tid = qs.get('template');
+      if (tid) fetch('/api/templates?id=' + encodeURIComponent(tid)).then((r) => r.json()).then((t) => { if (!t || !t.html) return; H.value = t.html; C.value = t.css || ''; if (t.format === 'mp4' || t.format === 'gif') { mode = 'video'; $s('sbxmode').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.m === 'video')); } openSbx(); }).catch(() => {});
+      else if (qs.get('sandbox')) openSbx(); }
+
+    // ----- permanent short URL for what is on screen (uses the token; safe-for-work enforced server side) -----
+    $s('sbxurl').onclick = async () => {
+      await ensureKey(); stat('Saving…');
+      try {
+        const q = reqNow();
+        const r = await fetch('/api/templates', { method: 'POST', headers: authH(), body: JSON.stringify({ name: 'Sandbox', html: q.html, css: q.css, width: q.width, height: q.height, format: q.format === 'mp4' ? 'mp4' : 'png', duration: q.duration, fps: q.fps }) });
+        const j = await r.json(); if (!r.ok) throw new Error(j.error);
+        const out = $s('sbxout'); out.hidden = false; out.textContent = j.url + '\n\n<img src="' + j.url + '">   or   curl -o out.' + (q.format === 'mp4' ? 'mp4' : 'png') + ' ' + j.url;
+        try { await navigator.clipboard.writeText(j.url); } catch {}
+        stat('URL copied. It renders on demand and is cached.');
+      } catch (e) { stat('Could not save: ' + e.message); }
+    };
   }
 }
 </script>

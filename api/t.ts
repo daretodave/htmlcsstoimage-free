@@ -4,7 +4,7 @@ import { record } from '../lib/stats.js';
 import { loadTemplate, fillTemplate } from '../lib/templates.js';
 
 export const config = { maxDuration: 30 };
-const RESERVED = new Set(['id', 'format', 'width', 'height', 'scale', 'background', 'key', 'fps', 'frameCount']);
+const RESERVED = new Set(['id', 'format', 'width', 'height', 'scale', 'background', 'key', 'fps', 'frameCount', 'duration']);
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -25,7 +25,7 @@ export default async function handler(req: any, res: any) {
     const t0 = performance.now();
     const { body: img, type } = await renderImage({
       html: fillTemplate(t.html, values), css: fillTemplate(t.css ?? '', values, true),
-      width: p.width ?? t.width, height: p.height ?? t.height, format: p.format, scale: p.scale, background: p.background, fps: p.fps, frameCount: p.frameCount,
+      width: p.width ?? t.width, height: p.height ?? t.height, format: p.format ?? t.format, scale: p.scale, background: p.background, fps: p.fps ?? t.fps, frameCount: p.frameCount, duration: p.duration ?? t.duration,
     });
     const ms = performance.now() - t0;
     res.setHeader('Server-Timing', `render;dur=${Math.round(ms)}`);

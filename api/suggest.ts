@@ -1,4 +1,4 @@
-import { aiEnabled, streamIdeas, type Idea } from '../lib/ai.js';
+import { aiEnabled, streamIdeas, signIdea, type Idea } from '../lib/ai.js';
 import { redis } from '../lib/redis.js';
 import { issueLimit } from '../lib/limits.js';
 
@@ -22,12 +22,13 @@ export default async function handler(req: any, res: any) {
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
   res.setHeader('X-Accel-Buffering', 'no');
   const send = (o: unknown) => res.write(JSON.stringify(o) + '\n');
+  const sendIdea = (i: Idea) => send({ idea: { ...i, sig: signIdea(mode, i) } });
 
   const ckey = `ai:sug:${mode}:${hourKey()}`, lastKey = `ai:sug:${mode}:last`;
   try {
     if (redis && !fresh) {
       const hit = (await redis.get<Idea[]>(ckey)) ?? null;
-      if (hit?.length) { res.setHeader('X-Cache', 'HIT'); for (const i of hit) send({ idea: i }); send({ done: true, cached: true }); return res.end(); }
+      if (hit?.length) { res.setHeader('X-Cache', 'HIT'); for (const i of hit) sendIdea(i); send({ done: true, cached: true }); return res.end(); }
     }
     // a model call is needed: enforce limits
     if (redis) {
@@ -37,14 +38,14 @@ export default async function handler(req: any, res: any) {
       const cap = Number(process.env.AI_DAILY_CAP ?? 400);
       if (used > cap) {
         const last = (await redis.get<Idea[]>(lastKey)) ?? null;
-        if (last?.length) { for (const i of last) send({ idea: i }); send({ done: true, cached: true, note: 'daily AI budget reached, showing the latest ideas' }); return res.end(); }
+        if (last?.length) { for (const i of last) sendIdea(i); send({ done: true, cached: true, note: 'daily AI budget reached, showing the latest ideas' }); return res.end(); }
         send({ error: 'AI ideas are resting for today. Back tomorrow!' }); return res.end();
       }
     }
     res.setHeader('X-Cache', 'MISS');
     const seed = fresh ? Math.floor(Math.random() * 1000) : 0;
     const got: Idea[] = [];
-    for await (const idea of streamIdeas(mode, seed)) { got.push(idea); send({ idea }); }
+    for await (const idea of streamIdeas(mode, seed)) { got.push(idea); sendIdea(idea); }
     if (!got.length) send({ error: 'The model did not return usable ideas. Try again.' });
     else {
       send({ done: true });

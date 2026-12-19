@@ -1,5 +1,5 @@
 // Pure (no Node/Redis) gallery + templating; shared by lib/templates.ts and the browser build.
-export type Template = { id?: string; name: string; description?: string; html: string; css?: string; width: number; height: number; vars?: Record<string, string> };
+export type Template = { id?: string; name: string; description?: string; html: string; css?: string; width: number; height: number; vars?: Record<string, string>; format?: string; duration?: number; fps?: number };
 
 export const GALLERY: Record<string, Template> = {
   'pr-banner': {

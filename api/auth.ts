@@ -17,7 +17,7 @@ async function profile(provider: string, access: string) {
     const emails: any[] = await (await fetch('https://api.github.com/user/emails', { headers: h })).json();
     const e = Array.isArray(emails) ? (emails.find((x) => x.primary && x.verified) ?? emails.find((x) => x.verified)) : null;
     if (!e) throw new Error('Your GitHub account has no verified email.');
-    return { email: e.email, name: u.name || u.login, avatar: u.avatar_url };
+    return { email: e.email, name: u.name || u.login, avatar: u.avatar_url, login: String(u.login || '') };
   }
   const u: any = await (await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { authorization: `Bearer ${access}` } })).json();
   if (!u.email || !u.email_verified) throw new Error('Your Google account email is not verified.');
@@ -53,9 +53,9 @@ export default async function handler(req: any, res: any) {
       if (!tr.access_token) return fail(res, 'Could not complete sign-in');
       const p = await profile(provider, tr.access_token);
       const sub = createHash('sha256').update(p.email.toLowerCase()).digest('hex').slice(0, 24); // one account per verified email, across providers
-      await redis.hset(`acct:${sub}`, { email: p.email.toLowerCase(), name: p.name ?? '', avatar: p.avatar ?? '', provider, last: Date.now() });
+      await redis.hset(`acct:${sub}`, { email: p.email.toLowerCase(), name: p.name ?? '', avatar: p.avatar ?? '', provider, last: Date.now(), ...((p as any).login ? { login: (p as any).login } : {}) });
       await redis.hsetnx(`acct:${sub}`, 'created', Date.now());
-      res.setHeader('Set-Cookie', [setCookie('hcf_session', signSession({ sub, email: p.email.toLowerCase(), name: p.name, avatar: p.avatar, provider }), 30 * 86400), setCookie('hcf_oauth', '', 0)]);
+      res.setHeader('Set-Cookie', [setCookie('hcf_session', signSession({ sub, email: p.email.toLowerCase(), name: p.name, avatar: p.avatar, provider, login: (p as any).login }), 30 * 86400), setCookie('hcf_oauth', '', 0)]);
       res.status(302).setHeader('Location', '/dashboard'); return res.end();
     } catch (e: any) { return fail(res, String(e?.message ?? 'Sign-in failed')); }
   }

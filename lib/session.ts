@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export type Session = { sub: string; email: string; name?: string; avatar?: string; provider: string; exp: number };
+export type Session = { sub: string; email: string; name?: string; avatar?: string; provider: string; login?: string; exp: number };
 const secret = () => { const s = process.env.SESSION_SECRET; if (!s || s.length < 16) throw new Error('SESSION_SECRET is not configured'); return s; };
 const mac = (p: string) => createHmac('sha256', secret()).update(p).digest('base64url');
 

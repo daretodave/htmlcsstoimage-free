@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Community templates · htmlcsstoimage.app</title>
+<meta name="description" content="Free HTML and CSS templates for images, GIFs and video, shared by the community and reviewed by hand. Use any of them with one URL.">
+<link rel="canonical" href="https://htmlcsstoimage.app/templates">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e0f13">
+<meta property="og:title" content="Community templates · htmlcsstoimage.app">
+<meta property="og:description" content="Free, hand-reviewed HTML/CSS templates. Use any of them with one URL.">
+<meta property="og:image" content="https://htmlcsstoimage.app/og-live.png">
+<style>
+:root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--fg:#e8e9ee;--mut:#8b90a0;--acc:#ff7a59;--acc2:#7c3aed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:-.02em;color:var(--fg);text-decoration:none}.logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mut);text-decoration:none;margin-left:18px;font-size:14px}nav a:hover{color:var(--fg)}
+main{max-width:1240px;margin:0 auto;padding:34px 22px 70px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+h1{margin:0 0 6px;font-size:clamp(30px,4.4vw,52px);letter-spacing:-.04em;line-height:1.02}.sub{margin:0;color:var(--mut);max-width:620px}
+.prof{display:flex;align-items:center;gap:16px}.prof img,.prof .av{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;object-fit:cover}
+.prof .stats{color:var(--mut);margin-top:4px}
+button,.btn{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}button.sm{padding:6px 11px;font-size:12.5px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 20px}
+input,select{background:#0b0c10;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}input{flex:1;min-width:200px;max-width:380px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;animation:in .5s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card .th{aspect-ratio:16/9;background:#101118;position:relative;overflow:hidden}.card .th img{width:100%;height:100%;object-fit:cover;display:block}
+.card .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}.card h3{margin:0;font-size:16px;letter-spacing:-.01em}.card .d{margin:0;color:var(--mut);font-size:13px;flex:1}
+.by{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);text-decoration:none}.by:hover{color:var(--fg)}.by img,.by .av{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));object-fit:cover;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.like{display:inline-flex;align-items:center;gap:6px}.like.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.tag{font-size:11px;color:#c4b5fd;border:1px solid #4b3b8f;border-radius:999px;padding:1px 8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 10px;border:1px dashed var(--line);border-radius:14px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:34px 0 0}.how div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--mut);font-size:14px}.how b{display:block;color:var(--fg);margin-bottom:4px}
+footer{text-align:center;color:var(--mut);padding:26px;border-top:1px solid var(--line);font-size:14px}footer a{color:var(--mut);margin:0 8px}
+@media(max-width:760px){header{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 16px}nav{display:flex;flex-wrap:wrap;gap:2px 16px}nav a{margin:0}main{padding:24px 16px 56px}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">htmlcsstoimage<span>.app</span></a><nav><a href="/">Home</a><a href="/templates">Templates</a><a href="/dashboard">Dashboard</a><a href="/#api">API</a></nav></header>
+<main>
+  <div class="top" id="top"></div>
+  <div class="tools" id="tools"><input id="q" type="search" placeholder="Search templates, people..." aria-label="Search"><select id="sort" aria-label="Sort"><option value="popular">Most liked</option><option value="new">Newest</option></select><a class="btn" href="/?sandbox=1" id="submitcta">Submit yours</a></div>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <section class="how" id="how"><div><b>1. Make one</b>Use the sandbox on the home page: write HTML and CSS, or ask Claude for a one-shot.</div><div><b>2. Submit it</b>Hit "Submit to gallery". It is checked for safe content, then I review every template by hand.</div><div><b>3. Get a handle</b>Sign in with GitHub and your templates are listed under @your-github-name, with all your work on one page.</div></section>
+</main>
+<footer><a href="/">Home</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const m = location.pathname.match(/^\/u\/([^/]+)/), handle = m ? decodeURIComponent(m[1]).toLowerCase() : null;
+let vid = localStorage.getItem('hcf_vid'); if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem('hcf_vid', vid); }
+const liked = new Set(JSON.parse(localStorage.getItem('hcf_liked') || '[]'));
+const thumb = (s) => '/t/' + s.id + '?' + (s.fmt === 'png' ? 'format=png' : 'format=gif&frameCount=10&fps=10');
+const avatar = (s, cls) => (s.kind === 'github' ? '<img src="https://github.com/' + esc(s.handle) + '.png?size=64" alt="" loading="lazy">' : '<span class="av">' + esc((s.handle.replace(/^(anon|user)-/, '') || '?')[0].toUpperCase()) + '</span>');
+
+function card(s, i) {
+  const el = document.createElement('article'); el.className = 'card'; el.style.animationDelay = Math.min(i, 12) * 40 + 'ms';
+  el.innerHTML = '<div class="th"><img loading="lazy" alt="' + esc(s.title) + '" src="' + thumb(s) + '"></div><div class="b"><h3>' + esc(s.title) + '</h3><p class="d">' + (esc(s.desc) || '&nbsp;') + '</p>' +
+    '<a class="by" href="/u/' + encodeURIComponent(s.handle) + '">' + avatar(s) + '<span>@' + esc(s.handle) + '</span>' + (s.fmt !== 'png' ? '<span class="tag">' + esc(s.fmt) + '</span>' : '') + '</a>' +
+    '<div class="row"><button class="ghost sm like' + (liked.has(s.id) ? ' on' : '') + '" data-id="' + s.id + '" aria-pressed="' + liked.has(s.id) + '">👍 <span>' + s.likes + '</span></button><button class="ghost sm cp" data-id="' + s.id + '">Copy URL</button><a class="btn sm" style="padding:6px 11px;font-size:12.5px" href="/?template=' + s.id + '">Open in sandbox</a></div></div>';
+  return el;
+}
+async function load() {
+  const q = $('q').value.trim(), sort = $('sort').value, grid = $('grid');
+  grid.innerHTML = '<div class="empty">Loading…</div>';
+  const u = new URLSearchParams({ action: 'list', sort, q }); if (handle) u.set('handle', handle);
+  let data; try { data = await (await fetch('/api/community?' + u)).json(); } catch { grid.innerHTML = '<div class="empty">Could not load templates.</div>'; return; }
+  const items = data.items || []; grid.innerHTML = '';
+  if (!items.length) grid.innerHTML = '<div class="empty">' + (handle ? '@' + esc(handle) + ' has no approved templates yet.' : q ? 'Nothing matches that search.' : 'No approved templates yet. Be the first: open the sandbox, make something, and hit "Submit to gallery".') + '</div>';
+  items.forEach((s, i) => grid.append(card(s, i)));
+  if (handle) { const likes = data.totalLikes || 0; $('prof-stats') && ($('prof-stats').textContent = items.length + ' template' + (items.length === 1 ? '' : 's') + ' · ' + likes + ' thumbs up'); }
+}
+if (handle) {
+  document.title = '@' + handle + ' · templates · htmlcsstoimage.app';
+  $('top').innerHTML = '<div class="prof"><img src="https://github.com/' + esc(handle) + '.png?size=144" alt="" onerror="this.outerHTML=\'<span class=av>' + esc(handle[0].toUpperCase()) + '</span>\'"><div><h1>@' + esc(handle) + '</h1><div class="stats" id="prof-stats">Loading…</div></div></div><a class="btn ghost" href="/templates">All templates</a>';
+  $('how').hidden = true; $('sort').value = 'new';
+} else $('top').innerHTML = '<div><h1>Community templates</h1><p class="sub">Free HTML and CSS designs for images, GIFs and video, shared by people like you. Every one is reviewed by hand. Use any of them with a single URL.</p></div>';
+$('grid').addEventListener('click', async (e) => {
+  const b = e.target.closest('button'); if (!b) return; const id = b.dataset.id;
+  if (b.classList.contains('cp')) { try { await navigator.clipboard.writeText(location.origin + '/t/' + id); b.textContent = 'Copied!'; setTimeout(() => (b.textContent = 'Copy URL'), 1200); } catch {} }
+  if (b.classList.contains('like')) {
+    b.disabled = true; try { const r = await fetch('/api/community', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'like', id, vid }) }); const j = await r.json(); if (r.ok) { b.querySelector('span').textContent = j.likes; b.classList.toggle('on', j.liked); b.setAttribute('aria-pressed', j.liked); j.liked ? liked.add(id) : liked.delete(id); localStorage.setItem('hcf_liked', JSON.stringify([...liked])); } } catch {} b.disabled = false;
+  }
+});
+let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(load, 250); }); $('sort').addEventListener('change', load);
+load();
+</script>
+</body>
+</html>

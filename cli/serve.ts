@@ -15,11 +15,16 @@ import auth from '../api/auth.js';
 import dash from '../api/dashboard.js';
 import stats from '../api/stats.js';
 import suggest from '../api/suggest.js';
+import count from '../api/count.js';
+import og from '../api/og.js';
+import gallery from '../api/gallery.js';
+import oneshot from '../api/oneshot.js';
+import community from '../api/community.js';
 
 export type ServeOptions = { port?: number; host?: string; domain?: string; cert?: string; key?: string };
 
 const DEFAULT_ORIGIN = 'https://htmlcsstoimage.app';
-const ROUTES: Record<string, any> = { '/api/render': render, '/api/keys': keys, '/api/mcp': mcp, '/mcp': mcp, '/api/t': tpl, '/api/templates': tpls, '/api/url': urlcard, '/api/auth': auth, '/api/dashboard': dash, '/api/stats': stats, '/api/suggest': suggest };
+const ROUTES: Record<string, any> = { '/api/render': render, '/api/keys': keys, '/api/mcp': mcp, '/mcp': mcp, '/api/t': tpl, '/api/templates': tpls, '/api/url': urlcard, '/api/auth': auth, '/api/dashboard': dash, '/api/stats': stats, '/api/suggest': suggest, '/api/count': count, '/api/og': og, '/api/gallery': gallery, '/api/oneshot': oneshot, '/api/community': community };
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.ico': 'image/x-icon' };
 const REWRITE = new Set(['.html', '.txt', '.json', '.xml', '.svg']);
 
@@ -45,6 +50,7 @@ export async function startServer(o: ServeOptions = {}) {
   const handle = async (req: any, res: any) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/healthz') { res.statusCode = 200; return res.end('ok'); }
+    if (url.pathname === '/og-live.png') { url.pathname = '/api/og'; req.url = url.pathname + url.search; }
     const tm = url.pathname.match(/^\/t\/([\w-]+)$/);
     const am = url.pathname.match(/^\/api\/auth\/(\w+)\/(\w+)$/);
     if (am) { url.pathname = '/api/auth'; url.searchParams.set('provider', am[1]); url.searchParams.set('action', am[2]); req.url = url.pathname + url.search; }
@@ -62,7 +68,8 @@ export async function startServer(o: ServeOptions = {}) {
       try { return await handler(req, res); } catch (e: any) { res.statusCode = 500; return res.end(String(e?.message ?? e)); }
     }
     let p = url.pathname === '/' ? '/index.html' : url.pathname;
-    if (['/dashboard', '/privacy', '/terms'].includes(p)) p += '.html';
+    if (['/dashboard', '/privacy', '/terms', '/templates'].includes(p)) p += '.html';
+    if (/^\/u\/[a-z0-9-]+$/i.test(p)) p = '/templates.html';
     const rel = normalize(p).replace(/^(\.\.[/\\])+/, '');
     try {
       let data: Buffer | string = await readFile(join(PUBLIC, rel));

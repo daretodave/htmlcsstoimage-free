@@ -1,6 +1,15 @@
 
 // Cheap, fast model for instant hero ideas. (~1.5k input + ~1.5k output tokens per call: well under a cent.)
 export const AI_MODEL = 'claude-haiku-5-5';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { isSafeText, visibleText } from './safety.js';
+const sigSecret = () => process.env.SESSION_SECRET || process.env.ANTHROPIC_API_KEY || 'dev-only';
+const sigOf = (mode: string, i: { title: string; html: string; css: string }) => createHmac('sha256', sigSecret()).update(mode + '\n' + i.title + '\n' + i.html + '\n' + i.css).digest('base64url').slice(0, 32);
+/** HMAC over an idea the server generated; the gallery only accepts ideas that carry a valid one. */
+export const signIdea = (mode: string, i: { title: string; html: string; css: string }) => sigOf(mode, i);
+export function verifyIdea(mode: string, i: any, sig: string): boolean {
+  try { if (!i || typeof i.html !== 'string' || typeof i.css !== 'string' || typeof i.title !== 'string') return false; const a = Buffer.from(sigOf(mode, i)), b = Buffer.from(sig); return a.length === b.length && timingSafeEqual(a, b); } catch { return false; }
+}
 export const aiEnabled = () => !!process.env.ANTHROPIC_API_KEY;
 
 export type Idea = { title: string; vibe: string; palette: string[]; motion: string; html: string; css: string };
@@ -16,6 +25,9 @@ const SYSTEM = `You design hero visuals that are rendered by a small HTML/CSS re
 
 ${HERO_CONTEXT}
 
+CONTENT RULES (mandatory)
+- Everything must be safe for work and friendly for all ages: no sexual or suggestive content, no hate, violence, harassment, drugs, profanity, politics or real people. No real brands other than the product itself. Keep any visible text positive and about free image/video rendering.
+
 RENDERER RULES
 - Supported: flexbox (display:flex, flex-direction, align-items, justify-content, gap), position:absolute/relative, width/height, padding/margin, linear-gradient and radial-gradient (with rgba stops), box-shadow, border, border-radius, opacity, transform (translate/rotate/scale), overflow:hidden, letter-spacing, text-align, font-size/weight/line-height.
 - NOT supported: CSS grid, float, calc(), pseudo-elements/classes, @media, filter/backdrop-filter, animations/@keyframes, CSS variables, JavaScript, images or any URL, emoji, arrows or symbols (the only font is a Latin-only Inter: use plain ASCII words).
@@ -26,6 +38,7 @@ RENDERER RULES
 ANIMATION (video mode only)
 Numbers in CSS or HTML may be written as {{ expression }} and are computed per frame. Variables: t (0 to 1 progress over the clip), s (seconds), i (frame), n (frame count), pi. Functions: sin cos abs round floor ceil sqrt min max. Operators + - * / % and parentheses. Example: left:{{ 320+120*sin(t*2*pi)-40 }}px; opacity:{{ max(0,min(1,1.6-abs(t*3-0.5)*3.2)) }}; transform:rotate({{ t*360 }}deg).
 The clip must LOOP seamlessly: drive motion with sin/cos of t*2*pi (or whole multiples such as t*4*pi), never with a bare t that jumps at the end. Keep exactly one idea per clip and make the motion obvious.
+SMOOTHNESS: the clip plays at 24 fps over about 2 seconds, so keep motion gentle: at most 2 full cycles (t*2*pi or t*4*pi, never t*6*pi or faster), moderate distances, and ease with sin/cos. Fast or high-frequency motion looks choppy.
 In image mode do not use {{ }} at all; the design is a single still frame.
 
 OUTPUT FORMAT (strict)
@@ -48,6 +61,7 @@ export function parseIdea(line: string, mode: 'video' | 'image'): Idea | null {
   if (!html.includes("class='s'") && !html.includes('class="s"')) return null;
   if (BAD.test(html) || BAD.test(css)) return null;
   if (mode === 'image' && /\{\{/.test(html + css)) return null;
+  if (![o.title, o.vibe, o.motion, visibleText(html)].every((x) => isSafeText(String(x ?? '')))) return null; // safe-for-work only
   const palette = (Array.isArray(o.palette) ? o.palette : []).map(String).filter((c: string) => HEX.test(c)).slice(0, 4);
   if (palette.length < 2) return null;
   const title = clean(o.title, 40);
