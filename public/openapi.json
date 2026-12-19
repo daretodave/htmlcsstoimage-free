@@ -173,20 +173,19 @@
     "/api/keys": {
       "post": {
         "operationId": "createKey",
-        "summary": "Get a free API key (300 req/min)",
+        "summary": "Create an API key (no account or email required); returns a claimUrl to attach it to an account later",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "email"
-                ],
+                "required": [],
                 "properties": {
                   "email": {
                     "type": "string",
-                    "format": "email"
+                    "format": "email",
+                    "description": "Optional"
                   },
                   "type": {
                     "type": "string",

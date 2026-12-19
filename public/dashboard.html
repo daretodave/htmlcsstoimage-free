@@ -102,13 +102,14 @@ function barChart(el, bars, { tipHtml }) {
 const countryBars = (rows) => rows.length ? '<div class="bars">' + rows.map((r) => `<div class="r"><span class="nm">${flag(r.cc)} ${esc(country(r.cc))}</span><span><div class="t" style="width:${Math.max(3, (r.n / rows[0].n) * 100)}%"></div></span><span style="text-align:right;font-variant-numeric:tabular-nums">${r.n}</span></div>`).join('') + '</div>' : '<div class="empty">No data yet</div>';
 
 // ---- state ----
-let D = null, filterKey = '', showTable = false, shown = 25, newKey = null;
+let D = null, filterKey = '', showTable = false, shown = 25, newKey = null, claimMsg = null;
+{ const c = new URLSearchParams(location.search).get('claim'); if (c) { sessionStorage.setItem('hcf_claim', c); history.replaceState(null, '', location.pathname); } }
 const me = await (await fetch('/api/auth/x/me')).json();
 
 function signedOut() {
   const err = new URLSearchParams(location.search).get('error');
   const btns = [me.providers.github && '<a class="btn gh" href="/api/auth/github/login">Continue with GitHub</a>', me.providers.google && '<a class="btn g" href="/api/auth/google/login">Continue with Google</a>'].filter(Boolean).join('');
-  $('#app').innerHTML = `<div class="signin"><img class="authicon" src="/auth-icon.svg" alt="" width="104" height="104"><h1 style="margin-top:18px">Your render dashboard</h1><p class="sub">Sign in to manage API keys and see render history, speed and where requests come from.</p>${err ? `<p class="err">${esc(err)}</p>` : ''}
+  $('#app').innerHTML = `<div class="signin"><img class="authicon" src="/auth-icon.svg" alt="" width="104" height="104"><h1 style="margin-top:18px">Your render dashboard</h1><p class="sub">Sign in to manage API keys and see render history, speed and where requests come from.</p>${err ? `<p class="err">${esc(err)}</p>` : ''}${sessionStorage.getItem('hcf_claim') ? '<p class="note" style="color:var(--fg)"><b>You opened a key claim link.</b> Sign in and we will attach that key to your account.</p>' : ''}
     <div class="row">${btns || '<p class="note">Sign-in isn\'t configured on this deployment yet (needs GitHub/Google OAuth credentials and Redis).</p>'}</div>
     <p class="note" style="margin-top:22px">By signing in you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>. We store your verified email, name and avatar to identify your account. Request history keeps only country and city, never your IP.</p></div>
     <div id="svc" style="margin-top:40px"></div>`;
@@ -153,6 +154,12 @@ function paint() {
     <p class="note" style="margin-bottom:0"><b>Rotate</b> swaps in a new secret and keeps the history; the old one stops working immediately. <b>Revoke</b> deletes the key and its history.</p>
   </div>
 
+  <div class="card" style="margin-bottom:14px" id="claimcard"><div class="ch"><h2>Claim a key</h2><span class="note">for keys not made here</span></div>
+    ${claimMsg ? `<p style="margin:0 0 10px;color:${claimMsg.ok ? 'var(--ok)' : 'var(--bad)'}">${esc(claimMsg.text)}</p>` : ''}
+    <p class="note" style="margin:0 0 10px">Made a key with the API or the homepage form? Attach it to this account to get its history, rotation and revoke. Paste its <b>claim code</b> (<code>hcf_cl_…</code>), the <b>secret key</b> itself (<code>hcf_…</code>), or a publishable key's <b>management token</b> (<code>hcf_mt_…</code>). Publishable keys can't be used as proof because they're public.</p>
+    <form id="claimf" class="row"><input id="clcode" placeholder="hcf_cl_… or hcf_… or hcf_mt_…" style="width:340px;max-width:100%" autocomplete="off" spellcheck="false"><input id="clname" placeholder="Name (optional)" maxlength="40" style="width:170px"><button>Claim</button></form>
+  </div>
+
   <div class="card" style="margin-bottom:14px"><div class="ch"><h2>History</h2><span class="note">${ev.length} renders</span></div>
     <div class="scroll"><table><thead><tr><th>Time</th><th>Type</th><th>What</th><th class="n">Time</th><th class="n">Size</th><th>Format</th><th>From</th><th>Key</th></tr></thead><tbody>
     ${ev.slice(0, shown).map((e) => `<tr><td>${fmtT(e.t)}</td><td>${esc(e.route)}</td><td>${esc(e.label || '–')}</td><td class="n">${e.ms} ms</td><td class="n">${kb(e.bytes)}</td><td>${esc(e.fmt || '')}</td><td>${flag(e.cc)} ${esc(place(e))}</td><td>${esc(hint[e.keyId] ?? '')}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No renders yet. Call the API with one of your keys and they will show up here.</td></tr>'}
@@ -181,6 +188,8 @@ function paint() {
   $('#tbl').onchange = (e) => { showTable = e.target.checked; paint(); };
   $('#more')?.addEventListener('click', () => { shown += 50; paint(); });
   $('#cpk')?.addEventListener('click', async (e) => { await navigator.clipboard.writeText(newKey.key); e.target.textContent = 'Copied!'; });
+  { const pending = sessionStorage.getItem('hcf_claim'); if (pending) { $('#clcode').value = pending; $('#claimcard').style.outline = '2px solid var(--acc)'; $('#claimcard').scrollIntoView({ block: 'center' }); } }
+  $('#claimf').onsubmit = async (e) => { e.preventDefault(); const code = $('#clcode').value.trim(); if (!code) return; try { const r = await api({ action: 'claim', code, name: $('#clname').value }); sessionStorage.removeItem('hcf_claim'); claimMsg = { ok: true, text: 'Claimed: ' + (r.hint || 'key') + ' is now on your account.' }; newKey = null; await load(); } catch (er) { claimMsg = { ok: false, text: er.message }; paint(); } };
   $('#nkt').onchange = (e) => ($('#nko').hidden = e.target.value !== 'public');
   $('#nk').onsubmit = async (e) => { e.preventDefault(); $('#nke').textContent = ''; try { const r = await api({ action: 'create', name: $('#nkn').value, type: $('#nkt').value, origins: $('#nko').value.split(',').map((x) => x.trim()).filter(Boolean) }); newKey = { key: r.key, title: 'New key created', pub: $('#nkt').value === 'public' }; await load(); } catch (er) { $('#nke').textContent = er.message; } };
   document.querySelectorAll('button[data-a]').forEach((b) => (b.onclick = async () => {

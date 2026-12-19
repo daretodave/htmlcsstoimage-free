@@ -17,6 +17,8 @@ Free HTML & CSS to image API. Source: https://github.com/daretodave/htmlcsstoima
 ## Auth and limits
 No auth required. Anonymous: 30 requests/minute per IP. Free key: `POST /api/keys` with `{"email":"you@example.com"}` returns `{"key":"hcf_..."}` (shown once). Send it as `Authorization: Bearer <key>`, `x-api-key: <key>` or `?key=<key>`: 300 requests/minute. Responses include X-RateLimit-Limit/Remaining/Reset. GET responses are cached by the CDN for a year per unique URL; cache hits do not count against limits.
 
+Create a key with no account and no email: `curl -X POST https://htmlcsstoimage.app/api/keys -H 'content-type: application/json' -d '{}'` returns `{"key","claimCode","claimUrl"}`. The key works immediately. To manage it later (history, rotate, revoke), sign in at the `claimUrl` (or paste the `claimCode`, the secret key, or a publishable key's management token into Dashboard > Claim a key). A key can be claimed once; claim codes are single-use and expire after 30 days. "email" is optional.
+
 Publishable keys: `POST /api/keys {"email","type":"public","origins":["https://myapp.com","https://*.myapp.com","http://localhost:*"]}` returns `hcf_pk_...` (safe to embed in browser code) and a private `managementToken`. Publishable keys only work when the request's Origin/Referer matches an allowed origin, can only call render endpoints (not key/template creation), and are limited to 120/min (60/min per visitor IP). Revoke: `DELETE /api/keys {"token"}`; change origins: `PATCH /api/keys {"token","origins"}`. Server-side code should use a secret key (`hcf_...`).
 
 ## Examples

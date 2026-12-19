@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-W7JMGLLK"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>htmlcsstoimage.app — Free HTML &amp; CSS to Image API (PNG, SVG) · No signup</title>
@@ -185,7 +191,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
   <h2 id="keys">Rate limits &amp; API keys</h2>
   <p>Anonymous: <b>30 renders/min</b> per IP. Free API key: <b>300/min</b>. Identical <code>GET</code> URLs are cached at the CDN and don't count. Just an email, no password. Or <a href="/dashboard">sign in with GitHub / Google</a> for a dashboard: render history, speed charts, and key rotate/revoke.</p>
   <form id="keyform" style="display:grid;gap:10px;margin:12px 0;max-width:640px">
-    <div class="row"><input id="email" type="email" required placeholder="you@example.com" style="width:260px">
+    <div class="row"><input id="email" type="email" placeholder="email (optional)" style="width:260px">
       <label style="flex-direction:row;align-items:center;gap:6px"><input type="radio" name="ktype" value="secret" checked style="width:auto"> Secret <small style="color:var(--mut)">(server-side, 300/min)</small></label>
       <label style="flex-direction:row;align-items:center;gap:6px"><input type="radio" name="ktype" value="public" style="width:auto"> Publishable <small style="color:var(--mut)">(safe in browser code)</small></label></div>
     <input id="origins" type="text" placeholder="Allowed origins, comma separated: https://myapp.com, https://*.myapp.com, http://localhost:*" style="width:100%" hidden>
@@ -412,8 +418,8 @@ $('keyform').onsubmit = async (e) => {
   const j = await r.json(); const o = $('keyout'); o.hidden = false;
   if (!r.ok) { o.textContent = j.error; return; }
   o.textContent = type === 'public'
-    ? 'PUBLISHABLE KEY (ship it):\n' + j.key + '\n\nMANAGEMENT TOKEN (keep private, shown once):\n' + j.managementToken + '\n\nAllowed origins: ' + j.origins.join(', ') + '\n\n<img src="https://htmlcsstoimage.app/api/render?key=' + j.key + '&html=…">\n\nRevoke: curl -X DELETE https://htmlcsstoimage.app/api/keys -H "content-type: application/json" -d \'{"token":"<managementToken>"}\''
-    : 'SECRET KEY (server-side only):\n' + j.key + '\n\nSave it now: it is shown once.\ncurl -H "Authorization: Bearer ' + j.key + '" ...';
+    ? 'PUBLISHABLE KEY (ship it):\n' + j.key + '\n\nMANAGEMENT TOKEN (keep private, shown once):\n' + j.managementToken + '\n\nAllowed origins: ' + j.origins.join(', ') + '\n\n<img src="https://htmlcsstoimage.app/api/render?key=' + j.key + '&html=…">\n\nOptional: claim it on your account (history, rotate, revoke):\n' + j.claimUrl
+    : 'SECRET KEY (server-side only):\n' + j.key + '\n\nSave it now: it is shown once.\ncurl -H "Authorization: Bearer ' + j.key + '" ...\n\nOptional: claim it on your account (history, rotate, revoke):\n' + j.claimUrl;
 };
 </script>
 </body>

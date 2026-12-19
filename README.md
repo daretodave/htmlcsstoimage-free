@@ -160,6 +160,15 @@ docker build -t hcf . && docker run -p 3000:3000 -e PUBLIC_ORIGIN=https://img.ex
 
 Want limits and keys on your own deploy? Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
 
+## 🔑 Make a key with one call (claim it later)
+
+```bash
+curl -X POST https://htmlcsstoimage.app/api/keys -H 'content-type: application/json' -d '{}'
+# → { "key": "hcf_…", "claimCode": "hcf_cl_…", "claimUrl": "https://htmlcsstoimage.app/dashboard?claim=hcf_cl_…" }
+```
+
+No account or email needed; the key works immediately. Open the `claimUrl` and sign in to attach it to your account for history, rotation and revoke. Keys made through the API or the homepage form can be claimed from **Dashboard → Claim a key** with the claim code, the secret key itself, or (for publishable keys) the management token. Each key can be claimed once.
+
 ## 📊 Dashboard
 
 Sign in at [/dashboard](https://htmlcsstoimage.app/dashboard) with GitHub or Google to see render history, render-time charts (p50/p95), renders per hour, where requests come from (country and city only, never your IP), and to create, **rotate** or **revoke** keys. Self-hosting? Set `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `SESSION_SECRET`, `PUBLIC_ORIGIN` plus the Upstash vars.
