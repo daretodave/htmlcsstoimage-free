@@ -27,7 +27,7 @@ footer{text-align:center;color:var(--mut);padding:28px;border-top:1px solid var(
 <main>
 <h1>Privacy Policy</h1>
 <p class="meta">Last updated: December 19, 2026</p>
-<div class="tldr"><p><b>Short version:</b> the renderer works in memory and doesn't keep your HTML. If you create an account we store your verified email, name and profile picture. If you use an API key we keep short-lived usage history (country and city, never your IP address). We don't sell data, run ads, or use tracking or analytics cookies.</p></div>
+<div class="tldr"><p><b>Short version:</b> the renderer works in memory and doesn't keep your HTML. If you create an account we store your verified email, name and profile picture. If you use an API key we keep short-lived usage history (country and city, never your IP address). We don't sell data or run ads. The home page uses Google Analytics (via Google Tag Manager) to count visits; the dashboard, API and legal pages don't.</p></div>
 
 <p>This policy explains what <b>htmlcsstoimage.app</b> (the "Service", "we", "us") collects, why, and what choices you have. The Service is a free HTML/CSS-to-image API and playground, and its source code is public at <a href="https://github.com/daretodave/htmlcsstoimage-free">github.com/daretodave/htmlcsstoimage-free</a>. Questions: <a href="mailto:privacy@htmlcsstoimage.app">privacy@htmlcsstoimage.app</a>.</p>
 
@@ -43,17 +43,19 @@ footer{text-align:center;color:var(--mut);padding:28px;border-top:1px solid var(
 <tr><td><b>Usage history</b> for requests that carry one of your keys: time, request type, duration, image size and format, template id or the host of a link-card URL, and approximate location (country and city)</td><td>Each render with your key</td><td>To power your dashboard (history, speed charts, "where from")</td><td>Last 500 renders per key, deleted after 30 days, or immediately when you revoke the key.</td></tr>
 <tr><td><b>Aggregate service statistics</b>: render counts, timing buckets and per-country totals, with no personal identifiers</td><td>Every render</td><td>Public status and capacity planning</td><td>About 8 days.</td></tr>
 <tr><td><b>Email sent to our domain</b></td><td>If you email an address at htmlcsstoimage.app</td><td>We forward it to the operator's inbox</td><td>Handled by our email provider in transit; kept in the operator's mailbox like any email.</td></tr>
+<tr><td><b>Website analytics</b> (home page only): pages viewed, approximate location, device and browser type, referrer, and a random visitor ID stored in a cookie</td><td>When you open <code>htmlcsstoimage.app</code> in a browser</td><td>To understand how the site is used. Collected by Google Analytics 4 through Google Tag Manager; Google doesn't log or store full IP addresses for GA4 data.</td><td>Google Analytics' default retention (up to 14 months) for event-level data.</td></tr>
 <tr><td><b>Server logs</b> (IP, user agent, URL, status)</td><td>Every request</td><td>Security and debugging</td><td>Kept by our hosting provider per its own retention.</td></tr>
 </table>
 <p>Approximate location comes from our host's IP geolocation headers. We store only the resulting country and city, never the IP address, in your history.</p>
 
 <h2>2. Cookies</h2>
-<p>We use only strictly necessary cookies, and no advertising, analytics or tracking cookies:</p>
+<p>We use strictly necessary cookies for sign-in, and, on the home page only, Google Analytics cookies. We don't use advertising cookies and don't build advertising profiles:</p>
 <ul>
 <li><code>hcf_session</code>: keeps you signed in for up to 30 days. HttpOnly, Secure, SameSite=Lax, and cryptographically signed.</li>
 <li><code>hcf_oauth</code>: a random value used for 10 minutes during sign-in to prevent cross-site request forgery.</li>
+<li><code>_ga</code> and <code>_ga_*</code> (home page only): set by Google Analytics to tell visits apart, for up to 2 years. You can block them with your browser's settings or the <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out add-on</a>.</li>
 </ul>
-<p>Because these are essential to the sign-in you request, they don't need a consent banner under most laws, and you can delete them any time in your browser (which signs you out).</p>
+<p>The sign-in cookies are essential to the sign-in you request. The analytics cookies are optional: block or delete them any time in your browser. If you're in a region that requires opt-in consent for analytics, please use your browser's controls or the opt-out add-on; we may add a consent banner in the future.</p>
 
 <h2>3. Sign in with Google or GitHub</h2>
 <p>When you choose "Continue with Google" or "Continue with GitHub" we receive only the basic profile information you authorize: your <b>verified email address, name and profile picture</b> (Google scopes <code>openid email profile</code>; GitHub scopes <code>read:user user:email</code>). We use it solely to create and recognize your account on this Service. We use a one-time access token during sign-in to read that profile and don't store it afterward.</p>
@@ -71,6 +73,7 @@ footer{text-align:center;color:var(--mut);padding:28px;border-top:1px solid var(
 <h2>5. Third parties who process data for us</h2>
 <ul>
 <li><b>Vercel</b>: hosting, CDN, DNS and request logs.</li>
+<li><b>Google</b> (Analytics and Tag Manager): home-page visit statistics, as described above.</li>
 <li><b>Upstash</b>: Redis database (US East) holding rate-limit counters, keys (hashed), accounts, templates and usage history.</li>
 <li><b>Mailgun</b>: receives and forwards email sent to our domain.</li>
 <li><b>GitHub / Google</b>: only if you choose to sign in with them.</li>
