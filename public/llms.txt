@@ -30,3 +30,6 @@ Rate limits: 30 renders/min per IP anonymously; 300/min with a free API key (POS
 ## Source
 - [GitHub](https://github.com/daretodave/htmlcsstoimage-free): MIT licensed
 
+npm packages:
+- @davidkit/hcf (CLI and library): https://www.npmjs.com/package/@davidkit/hcf
+- @davidkit/sumi (the renderer, native for Node): https://www.npmjs.com/package/@davidkit/sumi

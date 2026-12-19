@@ -69,3 +69,7 @@ A Worker is one TypeScript file owned by an account: `export default async funct
 Call: `GET|POST https://htmlcsstoimage.app/w/{handle}/{name}.{png|gif|mp4|webm|svg}`. Query-string and JSON-body values become ctx.params. Auth: public workers need none (60 req/min per IP, counted against the owner); private workers need the owner's secret key (`?key=` or `Authorization: Bearer hcf_...`) or, when "Allow my publishable key" is on, the owner's hcf_pk_ key from an allowed origin.
 ctx API: params, format, render({html,css,width,height,scale,format,duration,fps,frameCount,background}) (safe-for-work check, max 3/run), claude(prompt,{system?,maxTokens?}) (Claude Haiku 5.5; 50 calls per account per UTC day shared by all the account's workers; a secret named ANTHROPIC_API_KEY on the worker uses your own key, unmetered), fetch(url,init?) (public https only), secrets.get(NAME), cache.get/set, log, now. Errors from the call: 401 private, 403 wrong key/origin, 404 unknown, 422 unsafe content, 429 rate limit or code "claude_quota" (header x-claude-remaining: 0), 504 CPU/time limit.
 Cache setting per worker: none | input (one stored result per distinct parameters) | forever (one per version). Responses: x-cache HIT|MISS|skip-large, ETag, cache-control public immutable.
+
+npm packages:
+- @davidkit/hcf (CLI and library): https://www.npmjs.com/package/@davidkit/hcf
+- @davidkit/sumi (the renderer, native for Node): https://www.npmjs.com/package/@davidkit/sumi

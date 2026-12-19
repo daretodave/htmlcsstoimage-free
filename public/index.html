@@ -376,7 +376,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NB74JD47" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header>
   <span class="brandg"><a class="logo" href="/">hcf</a><a class="pby" href="https://sumi.kit.dave.blue" title="Sumi, the open-source Rust renderer behind every image here">powered by <svg viewBox="40 8 160 200" aria-hidden="true"><defs><radialGradient id="pbi" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#8b90a6"/><stop offset=".5" stop-color="#3b3e4d"/><stop offset="1" stop-color="#1b1c24"/></radialGradient></defs><path d="M120 14C108 40 46 104 46 150a74 74 0 0 0 148 0c0-46-62-110-74-136z" fill="url(#pbi)"/><ellipse cx="96" cy="150" rx="15" ry="19" fill="#fff"/><ellipse cx="146" cy="150" rx="15" ry="19" fill="#fff"/><circle cx="100" cy="154" r="9" fill="#14151a"/><circle cx="142" cy="154" r="9" fill="#14151a"/></svg><b>Sumi</b></a></span>
-  <nav><a href="/dashboard">Dashboard</a><a href="/templates">Templates</a><a href="/dashboard#workers">Workers</a><a href="/foundry">Foundry</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
+  <nav><a href="/dashboard">Dashboard</a><a href="/templates">Templates</a><a href="/dashboard#workers">Workers</a><a href="/foundry">Foundry</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a><a href="https://www.npmjs.com/package/@davidkit/hcf">npm</a></nav>
 </header>
 
 <div class="stk">
@@ -506,7 +506,7 @@ export default async function (ctx: Ctx): Promise&lt;Result&gt; {
     <div class="way"><span class="k">HOSTED API</span><b>One HTTP call</b><p>Any language, any platform. Free, no signup.</p><code>POST /api/render</code></div>
     <div class="way"><span class="k">EDGE · INSTANT</span><b>An img tag that renders</b><p>Sumi inside a Rust Worker at Cloudflare's edge, cached per URL.</p><code>now.hcf.kit.dave.blue/?html=&lt;h1&gt;Hi&lt;/h1&gt;</code></div>
     <div class="way"><span class="k">IN THE BROWSER</span><b>No server at all</b><p>WebAssembly from a CDN, rendering on your visitor's device.</p><code>import Hcf from 'https://cdn.kit.dave.blue/hcf/latest/hcf.js'</code></div>
-    <div class="way"><span class="k">NATIVE</span><b>Inside your app</b><p>The fastest path: about 11 ms per OG card on a laptop.</p><code>npm i @davidkit/sumi\ncargo add sumi-render</code></div>
+    <div class="way"><span class="k">NATIVE</span><b>Inside your app</b><p>The fastest path: about 11 ms per OG card on a laptop. <a href="https://www.npmjs.com/package/@davidkit/sumi">npm</a> · <a href="https://crates.io/crates/sumi-render">crates.io</a></p><code>npm i @davidkit/sumi\ncargo add sumi-render</code></div>
   </div>
 </section>
 
@@ -677,7 +677,7 @@ docker build -t hcf . &amp;&amp; docker run -p 3000:3000 hcf</code></pre>
   <p>Rendering uses Sumi, a Rust layout and paint engine compiled to WebAssembly, not a browser. That makes it fast and free to run, but it means a <em>subset</em> of CSS: flexbox layout, absolute positioning, gradients, shadows, borders, border-radius, transforms, opacity, text styling, and remote <code>&lt;img&gt;</code> / <code>background-image</code> URLs. Not supported: real CSS grid, inline <code>&lt;svg&gt;</code>, list markers, <code>float</code>, <code>calc()</code>, pseudo-elements/classes, media queries, JavaScript. Selectors: tag, <code>.class</code>, <code>#id</code>, lists and descendant/child combinators. Bundled font: Inter.</p>
 </section>
 
-<footer>Made with love. Open source (MIT) · <a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></footer>
+<footer>Made with love. Open source (MIT) · <a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a> · <a href="https://www.npmjs.com/package/@davidkit/hcf">npm: @davidkit/hcf</a> · <a href="https://www.npmjs.com/package/@davidkit/sumi">npm: @davidkit/sumi</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></footer>
 
 <script>
 const $ = (id) => document.getElementById(id);
