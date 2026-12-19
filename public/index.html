@@ -632,10 +632,10 @@ export default async function (ctx: Ctx): Promise&lt;Result&gt; {
   <details class="fun">
     <summary>Even free-er: skip us entirely <small>draw an SVG by hand, in 8 languages, zero dependencies</small></summary>
     <div class="fun-body">
-      <p style="color:var(--mut);margin-top:0">An SVG is just text. Every language can print text. So here's the same card with no browser, no library, and no us. Pipe it to <code>rsvg-convert</code> or <code>resvg</code> if you need a PNG.</p>
+      <p style="color:var(--mut);margin-top:0">An SVG is just text. Every language can print text. So here's the same card with no browser, no library, and no us. Pipe it to <code>rsvg-convert</code> or <code>magick</code> if you need a PNG.</p>
       <div class="tabs" id="tabs"></div>
       <div class="fun-grid"><pre><code id="code" data-lang="auto"></code></pre><div class="fun-prev" id="prev"></div></div>
-      <p style="color:var(--mut);margin-bottom:0;font-size:13px">To get a PNG: <code>resvg card.svg card.png</code> · <code>rsvg-convert card.svg -o card.png</code> · <code>magick card.svg card.png</code></p>
+      <p style="color:var(--mut);margin-bottom:0;font-size:13px">To get a PNG: <code>rsvg-convert card.svg -o card.png</code> · <code>magick card.svg card.png</code></p>
     </div>
   </details>
 
