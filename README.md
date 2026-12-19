@@ -96,6 +96,7 @@ Max 60 frames and 1000 px. Or pass `frames: ["<html>…", …]`.
 |---|---|
 | Anonymous | **30 renders / min** per IP |
 | Free API key | **300 renders / min** (`Authorization: Bearer hcf_…`) |
+| **Publishable key** (`hcf_pk_…`) | **120 renders / min**, origin-locked, safe in browser code |
 | Cached `GET` hits | don't count |
 | **Self-hosted** | **unlimited**, see below |
 

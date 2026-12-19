@@ -13,7 +13,7 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json({ templates: Object.entries(GALLERY).map(([id, t]) => ({ id, name: t.name, description: t.description, width: t.width, height: t.height, variables: variablesOf(t), defaults: t.vars, url: `${ORIGIN}/t/${id}` })) });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'GET to list, POST to save {name, html, css, width, height}' });
-    const g = await gate(req);
+    const g = await gate(req, { secretOnly: true });
     if (!g.ok) return res.status(g.status!).json({ error: g.error });
     await issueLimit(req, 'tpl', 10);
     const id = await saveTemplate(req.body ?? {});

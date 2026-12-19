@@ -184,7 +184,14 @@ details.fun summary small{color:var(--mut);font-weight:400}
 
   <h2 id="keys">Rate limits &amp; API keys</h2>
   <p>Anonymous: <b>30 renders/min</b> per IP. Free API key: <b>300/min</b>. Identical <code>GET</code> URLs are cached at the CDN and don't count. Just an email, no password.</p>
-  <form id="keyform" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="email" type="email" required placeholder="you@example.com" style="width:260px"><button>Get free key</button></form>
+  <form id="keyform" style="display:grid;gap:10px;margin:12px 0;max-width:640px">
+    <div class="row"><input id="email" type="email" required placeholder="you@example.com" style="width:260px">
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="radio" name="ktype" value="secret" checked style="width:auto"> Secret <small style="color:var(--mut)">(server-side, 300/min)</small></label>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="radio" name="ktype" value="public" style="width:auto"> Publishable <small style="color:var(--mut)">(safe in browser code)</small></label></div>
+    <input id="origins" type="text" placeholder="Allowed origins, comma separated: https://myapp.com, https://*.myapp.com, http://localhost:*" style="width:100%" hidden>
+    <div><button>Get free key</button></div>
+  </form>
+  <p style="font-size:13px;color:var(--mut);margin-top:-4px"><b>Publishable keys</b> (<code>hcf_pk_…</code>) are meant to ship in your frontend. They only work from the origins you list, can only render images (no key or template creation), and are capped at 120/min (60/min per visitor). You also get a private <em>management token</em> to revoke the key or change its origins. Browsers send an Origin or Referer, so <code>&lt;img src="…&amp;key=hcf_pk_…"&gt;</code> works. Server-side code should use a secret key.</p>
   <pre id="keyout" hidden></pre>
   <div class="sec" id="templates">
     <h2>Templates <span class="pill">free</span></h2>
@@ -395,11 +402,18 @@ makeCard();
 
 document.getElementById('heroimg').src = '/api/render?width=640&height=360&html=' + encodeURIComponent('<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;background:linear-gradient(135deg,#7c3aed,#ff7a59);color:#fff"><div style="font-size:64px;font-weight:700">Hello, free world</div><div style="font-size:24px;opacity:.85;margin-top:8px">htmlcsstoimage.app</div></div>');
 render();
+document.querySelectorAll('input[name=ktype]').forEach((r) => r.addEventListener('change', () => { $('origins').hidden = document.querySelector('input[name=ktype]:checked').value !== 'public'; }));
 $('keyform').onsubmit = async (e) => {
   e.preventDefault();
-  const r = await fetch('/api/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('email').value }) });
+  const type = document.querySelector('input[name=ktype]:checked').value;
+  const body = { email: $('email').value, type };
+  if (type === 'public') body.origins = $('origins').value.split(',').map((x) => x.trim()).filter(Boolean);
+  const r = await fetch('/api/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json(); const o = $('keyout'); o.hidden = false;
-  o.textContent = r.ok ? j.key + '\n\nSave it now: it is shown once.\ncurl -H "Authorization: Bearer ' + j.key + '" ...' : j.error;
+  if (!r.ok) { o.textContent = j.error; return; }
+  o.textContent = type === 'public'
+    ? 'PUBLISHABLE KEY (ship it):\n' + j.key + '\n\nMANAGEMENT TOKEN (keep private, shown once):\n' + j.managementToken + '\n\nAllowed origins: ' + j.origins.join(', ') + '\n\n<img src="https://htmlcsstoimage.app/api/render?key=' + j.key + '&html=…">\n\nRevoke: curl -X DELETE https://htmlcsstoimage.app/api/keys -H "content-type: application/json" -d \'{"token":"<managementToken>"}\''
+    : 'SECRET KEY (server-side only):\n' + j.key + '\n\nSave it now: it is shown once.\ncurl -H "Authorization: Bearer ' + j.key + '" ...';
 };
 </script>
 </body>

@@ -187,6 +187,21 @@
                   "email": {
                     "type": "string",
                     "format": "email"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "secret",
+                      "public"
+                    ],
+                    "description": "public = browser-safe publishable key locked to origins"
+                  },
+                  "origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Required for type=public. e.g. https://myapp.com, https://*.myapp.com, http://localhost:*"
                   }
                 }
               }
@@ -208,6 +223,67 @@
                 }
               }
             }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "revokeKey",
+        "summary": "Revoke a publishable key with its management token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Revoked"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateKeyOrigins",
+        "summary": "Change a publishable key's allowed origins",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "origins"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated"
           }
         }
       }
