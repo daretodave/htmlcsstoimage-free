@@ -241,7 +241,22 @@ npx @davidkit/hcf worker logs card
 npx @davidkit/hcf worker types > ctx.d.ts     # editor IntelliSense for your own editor
 ```
 
-Via MCP, key holders get `worker_list` and `worker_run` (send `Authorization: Bearer hcf_…` to `/mcp`). Self-hosting needs Redis and `SESSION_SECRET`; Claude features need `ANTHROPIC_API_KEY` (optional: `WORKERS_CLAUDE_DAILY`, `WORKERS_CONCURRENCY`).
+Via MCP, anyone can call `foundry_list`, and key holders get `worker_list` and `worker_run` (send `Authorization: Bearer hcf_…` to `/mcp`). Self-hosting needs Redis and `SESSION_SECRET`; Claude features need `ANTHROPIC_API_KEY` (optional: `WORKERS_CLAUDE_DAILY`, `WORKERS_CONCURRENCY`).
+
+## 🔥 The Foundry: shared Workers
+
+[/foundry](https://hcf.kit.dave.blue/foundry) is a gallery of Workers people have shared. Each has a page with its **syntax-highlighted TypeScript source**, a live **Run it** panel (the anonymous demo sandbox, with the ms it took), likes, a fork count, and a profile page per author (`/foundry/<handle>`, `/foundry/<handle>/<name>`). Handles are GitHub logins, as for community templates.
+
+- **Share**: in the dashboard IDE press **Share to the Foundry** (title, description up to 200 characters, up to 5 tags). The exact *deployed* version is snapshotted; unsaved edits are not shared. Text goes through the same safe-for-work check as everything else. **Secrets are never shared**: only their names are shown, so a forker knows what to set. Like community templates, every submission is emailed to the site owner as a signed review link and is public only after it is approved (one submission per worker version; 6 a day). CLI: `hcf worker share <name> --title T --description D --tags a,b`.
+- **Fork**: **Fork to my account** on a page (or `hcf worker fork <handle>/<name> [--name x]`) copies the source into your workers as a private worker with `forkedFrom` attribution and opens it in the IDE. A taken name gets `-2`, `-3`... ; an explicit `--name` that is taken is an error.
+- **Like**: one per signed-in account (or per secret key; anonymous visitors once per browser).
+- **API** (all on `/api/workers`): `?action=foundry_list&sort=popular|new&tag=&q=&handle=`, `foundry_get&handle=&name=` (public), POST `foundry_like`, and, with a session or secret key, POST `foundry_share` and `foundry_fork`. MCP: `foundry_list` (no key needed).
+- **First-party entries** (hcf/stat-card, hcf/claude-poster, hcf/fetch-card) come from `npx tsx scripts/seed-foundry.ts --memory` (dry run) / `--i-mean-it` (writes to the Redis in your env). Tests: `scripts/foundry-test.ts`.
+- Redis keys (all `fd:`): `e:<id>` metadata, `src:<id>` source, `img:<id>` sample PNG, `ref:<handle>/<name>`, `ver:<workerId>:<version>`, `new` / `pop` / `pending` / `user:<handle>`, `likes:<id>`, `forkers:<id>`. Demo limits use `w:rl:demo*` and `w:dq:<ip hash>:<day>`.
+
+### The anonymous demo (home page hero)
+
+`POST /api/workers?action=demo` with `{ source, params }` runs TypeScript with **no account** in the same QuickJS sandbox, much stricter: 8 KB of source, 1.5 s CPU, 32 MB, 12 host calls, PNG only, 2 renders and 2 s of renderer time per run, 2 megapixels, no secrets, no `ctx.cache` writes, no `ctx.fetch`, at most 1 `ctx.claude` call per run and **3 per IP per UTC day** (`WORKERS_DEMO_CLAUDE_DAILY`; also counted in the shared `AI_DAILY_CAP`), 20 runs a minute and 200 a day per IP. Successful runs count in the live counters. Returns `{ok, data (base64 PNG), ms, cpuMs, logs, error, line}`.
 
 ## 🔑 Make a key with one call (claim it later)
 
@@ -271,7 +286,7 @@ Selectors in `<style>`: tag, `.class`, `#id`, `[attr]`, `:first-child`/`:last-ch
 
 ### Differences from the previous renderer
 
-The engine was Satori + resvg before; it is now Sumi everywhere (server, CLI, browser). Output is not pixel-identical: text anti-aliasing differs slightly and auto heights can differ by 1-2 px. Intentional changes: `format=svg` returns an SVG that embeds the PNG (no vector output); inline `<svg>` and SVG images are not drawn; `<ol>`/`<ul>` markers are not drawn; spaces between inline tags are kept; the full Inter font is used (arrows and other symbols render); GIF/MP4 go through the same renderer; `npm run test` compares against the old outputs in `test/baseline`.
+Sumi is the one engine everywhere (server, CLI, browser). Output is not pixel-identical: text anti-aliasing differs slightly and auto heights can differ by 1-2 px. Intentional changes: `format=svg` returns an SVG that embeds the PNG (no vector output); inline `<svg>` and SVG images are not drawn; `<ol>`/`<ul>` markers are not drawn; spaces between inline tags are kept; the full Inter font is used (arrows and other symbols render); GIF/MP4 go through the same renderer; `npm run test` compares against the old outputs in `test/baseline`.
 
 ## 🗂 Layout
 
@@ -284,6 +299,8 @@ lib/limits.ts      Upstash rate limiting + hashed API keys
 lib/workers/       Workers: sandbox.ts (QuickJS/WASM) · compile.ts · store.ts · invoke.ts · run.ts · claude.ts · types.ts (ctx .d.ts)
 api/workers.ts     Workers management + /w/<handle>/<name>.<ext> invocation
 public/workers-ide.js  dashboard IDE (lazy-loaded Monaco)
+lib/foundry.ts · lib/workers/demo.ts · lib/workers/samples.ts   Foundry (shared workers) · anonymous demo sandbox · sample workers
+public/foundry.html · public/worker-hero.js   /foundry pages · the home-page Workers hero (lazy-loaded)
 scripts/server.ts  self-host server (same handlers)
 ```
 

@@ -19,6 +19,8 @@ Rate limits: 30 renders/min per IP anonymously; 300/min with a free API key (POS
 
 ## Workers (your own TypeScript, run on request)
 - GET|POST /w/{handle}/{name}.{png|gif|mp4|webm|svg}?param=value : call a worker (public, or ?key= / Bearer secret key, or an allowed publishable key). Response headers: x-cache, x-claude-remaining.
+- The Foundry (https://hcf.kit.dave.blue/foundry): shared, hand-reviewed Workers. List: GET /api/workers?action=foundry_list&q=&tag=&sort=popular|new; one: ?action=foundry_get&handle=&name= (includes the TypeScript source, which is public once approved). Fork into your account: `hcf worker fork <handle>/<name>` or POST {"action":"foundry_fork","handle","name"}. MCP tool foundry_list needs no key.
+- Anonymous demo: POST /api/workers?action=demo {source, params} runs a small worker without an account (8 KB, 1.5 s CPU, PNG only, no secrets/fetch, 3 ctx.claude calls per IP per day, 20 runs/min).
 - Workers are written in the dashboard (Workers tab) or with `npx @davidkit/hcf worker deploy file.ts`; `ctx.claude()` has 50 calls per account per UTC day. MCP tools for key holders: worker_list, worker_run.
 
 ## Quick example

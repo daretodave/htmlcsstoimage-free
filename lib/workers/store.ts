@@ -6,7 +6,7 @@ import { compileWorker } from './compile.js';
 import { LIMITS } from './types.js';
 
 export type Settings = { cache: 'none' | 'input' | 'forever'; public: boolean; publicKeyAllowed: boolean };
-export type Meta = { id: string; name: string; owner: string; handle: string; version: number; created: number; updated: number; bytes: number; settings: Settings };
+export type Meta = { id: string; name: string; owner: string; handle: string; version: number; created: number; updated: number; bytes: number; settings: Settings; forkedFrom?: string };
 export type Code = { source: string; js: string };
 export type VersionInfo = { version: number; at: number; bytes: number; note?: string };
 
@@ -66,7 +66,7 @@ export async function listVersions(id: string): Promise<VersionInfo[]> { return 
 
 // ---------- deploy ----------
 /** Create or update (a new version) a worker. Throws CompileError (with line numbers) for bad source. */
-export async function deploy(who: { sub: string; handle: string }, input: { name: string; source: string; settings?: any; note?: string }): Promise<{ meta: Meta; created: boolean; js: string }> {
+export async function deploy(who: { sub: string; handle: string }, input: { name: string; source: string; settings?: any; note?: string; forkedFrom?: string }): Promise<{ meta: Meta; created: boolean; js: string }> {
   const r = R();
   const name = String(input.name ?? '').toLowerCase();
   if (!NAME_RE.test(name)) throw bad('Name: 1-39 characters, lowercase letters, digits and dashes, starting with a letter or digit.');
@@ -91,7 +91,7 @@ export async function deploy(who: { sub: string; handle: string }, input: { name
   if ((await r.hlen(`w:own:${who.sub}`)) >= LIMITS.maxWorkers) throw bad(`Worker limit reached (${LIMITS.maxWorkers}). Delete one first.`, 403);
   const id = randomBytes(8).toString('hex').slice(0, 12);
   if ((await r.hsetnx(`w:own:${who.sub}`, name, id)) !== 1) throw bad('That name is taken. Try again.', 409);
-  const meta: Meta = { id, name, owner: who.sub, handle: who.handle, version: 1, created: now, updated: now, bytes, settings: cleanSettings(input.settings) };
+  const meta: Meta = { id, name, owner: who.sub, handle: who.handle, version: 1, created: now, updated: now, bytes, settings: cleanSettings(input.settings), ...(input.forkedFrom ? { forkedFrom: input.forkedFrom } : {}) };
   const p = r.pipeline();
   p.set(`w:code:${id}:1`, code); p.set(`w:id:${id}`, meta); p.set(`w:ref:${who.handle}/${name}`, meta);
   p.lpush(`w:vers:${id}`, { version: 1, at: now, bytes, note: String(input.note ?? '').slice(0, 80) || 'created' });
@@ -242,3 +242,13 @@ export async function recordTokens(usage: any) {
   if (!usage) return; const r = R(), k = `ai:tok:${dayStamp()}`, p = r.pipeline();
   p.hincrby(k, 'in', usage.input_tokens ?? 0); p.hincrby(k, 'out', usage.output_tokens ?? 0); p.hincrby(k, 'calls', 1); p.expire(k, 30 * DAY); await p.exec();
 }
+
+// ---------- anonymous demo (home-page hero): per-IP Claude allowance and a per-IP daily run budget ----------
+export async function demoClaudeConsume(ipHash: string, perDay: number): Promise<number> {
+  const r = R(), k = `w:dq:${ipHash}:${dayStamp()}`;
+  const n = Number(await r.incr(k));
+  if (n === 1) await r.expire(k, 2 * DAY);
+  if (n > perDay) { await r.decr(k); return -1; }
+  return perDay - n;
+}
+export async function demoClaudeRefund(ipHash: string) { await R().decr(`w:dq:${ipHash}:${dayStamp()}`); }

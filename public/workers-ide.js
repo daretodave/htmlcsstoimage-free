@@ -29,6 +29,11 @@ const CSS = `
 .wk table td,.wk table th{white-space:normal}.wk tr.lr{cursor:pointer}.wk tr.lr:hover td{background:#1a1c24}
 .wk .ok{color:var(--ok)}.wk .bad{color:var(--bad)}.wk .quota{font-size:13px;color:var(--mut)}.wk .quota b{color:var(--fg)}
 .wk textarea{width:100%;min-height:90px;background:#0b0c10;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:14px}
+.fd-back{position:fixed;inset:0;background:rgba(5,6,10,.78);z-index:200;display:grid;place-items:center;padding:16px;overflow:auto}
+.fd-modal{width:min(560px,100%);background:#14161d;border:1px solid #2b2e3c;border-radius:16px;padding:20px;box-shadow:0 40px 120px #000c;max-height:94vh;overflow:auto}
+.fd-modal h2{margin:0 0 4px;font-size:22px}.fd-modal label{display:block;margin:12px 0 4px;font-size:13px;color:var(--mut)}.fd-modal input,.fd-modal textarea{width:100%}
+.fd-modal .fd-secrets{margin:12px 0;padding:10px 12px;border:1px dashed #4b3b8f;border-radius:10px;font-size:13px;color:#c4b5fd}.fd-modal .fd-secrets code{background:#0b0c10;padding:1px 6px;border-radius:5px;margin:0 3px;color:#fff}
+.fd-modal .fd-cnt{float:right;font-size:12px}.fd-modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .wk h3{margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600}
 `;
 
@@ -130,10 +135,39 @@ export async function mount(root, { origin }) {
   function toolbar() {
     const c = S.cur; if (!c) { $('#tb').innerHTML = '<span class="note">Pick a worker or create one →</span>'; return; }
     $('#tb').innerHTML = `<input id="nm" value="${esc(c.name)}" ${c.draft ? '' : 'disabled'} maxlength="39" title="lowercase letters, digits, dashes" aria-label="Worker name"><span class="dirty" id="dot" ${dirty() ? '' : 'hidden'}>● unsaved</span><span class="pill">${c.draft ? 'not deployed' : 'v' + c.version}</span>
-      <button id="dep">Deploy <small style="opacity:.8">Ctrl+S</small></button><button class="ghost" id="runb">Run ▶</button>${c.draft ? '' : '<button class="danger sm" id="del">Delete</button>'}`;
+      <button id="dep">Deploy <small style="opacity:.8">Ctrl+S</small></button><button class="ghost" id="runb">Run ▶</button>${c.draft ? '' : '<button class="ghost" id="share" title="Share this version in the Foundry gallery">Share to the Foundry</button><button class="danger sm" id="del">Delete</button>'}`;
+    $('#share')?.addEventListener('click', shareModal);
     $('#nm').oninput = (e) => { c.name = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); e.target.value = c.name; if (S.tab === 'settings' || S.tab === 'test') panel(); };
     $('#dep').onclick = deploy; $('#runb').onclick = () => { S.tab = 'test'; panel(); runTest(); };
     $('#del')?.addEventListener('click', async () => { if (!confirm(`Delete "${c.name}" with its secrets, versions and logs? Its URL stops working.`)) return; try { await call('delete', { name: c.name }); S.workers = S.workers.filter((w) => w.name !== c.name); S.cur = null; editor.setValue(''); side(); toolbar(); $('#panel').innerHTML = '<p class="note">Deleted.</p>'; } catch (e) { flash(e.message, true); } });
+  }
+  // ---- Share to the Foundry: snapshot of the DEPLOYED version, reviewed by hand, secrets never included (names only) ----
+  async function shareModal() {
+    const c = S.cur; if (!c || c.draft) return;
+    let names = new Set([...editor.getValue().matchAll(/secrets\s*\.\s*(?:get|has)\s*\(\s*['"]([A-Z][A-Z0-9_]{0,39})['"]/g)].map((m) => m[1]));
+    try { (await call('secrets', undefined, '&name=' + encodeURIComponent(c.name))).secrets.forEach((x) => names.add(x.name)); } catch {}
+    const back = document.createElement('div'); back.className = 'fd-back';
+    const pretty = c.name.replace(/-/g, ' ').replace(/^./, (x) => x.toUpperCase());
+    back.innerHTML = `<div class="fd-modal" role="dialog" aria-modal="true" aria-label="Share to the Foundry"><h2>Share to the Foundry</h2>
+      <p class="note" style="margin:0">Shares <b>${esc(c.name)} v${c.version}</b> (the deployed version${dirty() ? ', not your unsaved edits' : ''}) as a public page where anyone can run it, read the source and fork it. <b>Every submission is reviewed by hand</b> before it is listed, and the source becomes public once approved. Safe for work only.</p>
+      <label for="fd-t">Title</label><input id="fd-t" maxlength="60" value="${esc(pretty)}" autocomplete="off">
+      <label for="fd-d">Description <span class="fd-cnt" id="fd-c">0 / 200</span></label><textarea id="fd-d" maxlength="200" placeholder="What does it make, and which parameters does it read?"></textarea>
+      <label for="fd-g">Tags (up to 5, comma separated)</label><input id="fd-g" placeholder="card, claude, og-image" autocomplete="off">
+      <div class="fd-secrets">${names.size ? 'This worker expects these secrets: ' + [...names].sort().map((n) => '<code>' + esc(n) + '</code>').join('') + '<br>Their <b>values are never shared</b>. Whoever forks it sets their own.' : 'This worker uses no secrets.'}</div>
+      <p class="note" style="margin:0">The Run panel on its page uses your current test parameters (${S.params.filter((p) => p.k).map((p) => '<code>' + esc(p.k) + '</code>').join(' ') || 'none'}) as the defaults.</p>
+      <div id="fd-m" class="note"></div><div class="row"><button class="ghost" id="fd-x">Cancel</button><button id="fd-go">Submit for review</button></div></div>`;
+    document.body.append(back);
+    const close = () => back.remove(); $('#fd-x', back).onclick = close; back.addEventListener('mousedown', (e) => { if (e.target === back) close(); });
+    $('#fd-d', back).oninput = (e) => { $('#fd-c', back).textContent = e.target.value.length + ' / 200'; };
+    $('#fd-go', back).onclick = async () => {
+      const btn = $('#fd-go', back), msg = $('#fd-m', back); btn.disabled = true; msg.className = 'note'; msg.textContent = 'Submitting…';
+      try {
+        const sampleParams = {}; for (const p of S.params) if (p.k && p.v) sampleParams[p.k] = p.v;
+        const r = await call('foundry_share', { name: c.name, version: c.version, title: $('#fd-t', back).value, description: $('#fd-d', back).value, tags: $('#fd-g', back).value, sampleParams });
+        msg.className = 'note ok'; msg.textContent = r.note || 'Submitted.'; btn.hidden = true; $('#fd-x', back).textContent = 'Close';
+      } catch (e) { msg.className = 'note bad'; msg.textContent = e.message; btn.disabled = false; }
+    };
+    $('#fd-t', back).focus();
   }
   editor.onDidChangeModelContent(() => { const d = $('#dot'); if (d) d.hidden = !dirty(); });
 
@@ -285,6 +319,8 @@ export async function mount(root, { origin }) {
 
   side(); toolbar(); quota();
   $('#panel').innerHTML = '<p class="note">Select a worker on the left, or press <b>+ New</b> to start from a template (try <b>Claude one-shot</b>).</p>';
-  if (!S.workers.length) newMenu();
+  const wanted = new URLSearchParams(location.search).get('open'); // /dashboard?open=<name>#workers: where a fork from the Foundry lands
+  if (wanted && S.workers.some((w) => w.name === wanted)) { history.replaceState(null, '', location.pathname + location.hash); await openWorker(wanted); }
+  else if (!S.workers.length) newMenu();
   return { editor, monaco, state: S, openDraft, openWorker };
 }

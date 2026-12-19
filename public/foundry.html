@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Foundry: shared TypeScript workers that make images · htmlcsstoimage.app</title>
+<meta name="description" content="The Foundry is a gallery of free, hand-reviewed TypeScript Workers that turn a URL into an image, GIF or video. Run one in your browser, read its source, fork it into your account.">
+<link rel="canonical" href="https://hcf.kit.dave.blue/foundry">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e0f13">
+<meta property="og:title" content="The Foundry · shared Workers · htmlcsstoimage.app">
+<meta property="og:description" content="Free TypeScript workers that make images. Run, read, fork.">
+<meta property="og:image" content="https://hcf.kit.dave.blue/og-live.png">
+<style>
+:root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--fg:#e8e9ee;--mut:#8b90a0;--acc:#ff7a59;--acc2:#7c3aed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:-.02em;color:var(--fg);text-decoration:none}.logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mut);text-decoration:none;margin-left:18px;font-size:14px}nav a:hover{color:var(--fg)}
+main{max-width:1240px;margin:0 auto;padding:34px 22px 70px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+h1{margin:0 0 6px;font-size:clamp(30px,4.4vw,52px);letter-spacing:-.04em;line-height:1.02}.sub{margin:0;color:var(--mut);max-width:620px}
+.prof{display:flex;align-items:center;gap:16px}.prof img,.prof .av{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;object-fit:cover}
+.prof .stats{color:var(--mut);margin-top:4px}
+button,.btn{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:10px;padding:10px 16px;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}button.sm{padding:6px 11px;font-size:12.5px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 20px}
+input,select{background:#0b0c10;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}input{flex:1;min-width:200px;max-width:380px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;animation:in .5s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card .th{aspect-ratio:16/9;background:#101118;position:relative;overflow:hidden}.card .th img{width:100%;height:100%;object-fit:cover;display:block}
+.card .b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}.card h3{margin:0;font-size:16px;letter-spacing:-.01em}.card .d{margin:0;color:var(--mut);font-size:13px;flex:1}
+.by{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);text-decoration:none}.by:hover{color:var(--fg)}.by img,.by .av{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));object-fit:cover;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.like{display:inline-flex;align-items:center;gap:6px}.like.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.tag{font-size:11px;color:#c4b5fd;border:1px solid #4b3b8f;border-radius:999px;padding:1px 8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 10px;border:1px dashed var(--line);border-radius:14px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:34px 0 0}.how div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--mut);font-size:14px}.how b{display:block;color:var(--fg);margin-bottom:4px}
+footer{text-align:center;color:var(--mut);padding:26px;border-top:1px solid var(--line);font-size:14px}footer a{color:var(--mut);margin:0 8px}
+@media(max-width:760px){header{flex-direction:column;align-items:flex-start;gap:6px;padding:12px 16px}nav{display:flex;flex-wrap:wrap;gap:2px 16px}nav a{margin:0}main{padding:24px 16px 56px}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+.brandg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-size:20px;font-weight:800;color:var(--fg,#e9ecf3);text-decoration:none}.pby{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut,#9aa3b5);border:1px solid var(--line,#262a35);border-radius:99px;padding:4px 11px 4px 10px;text-decoration:none;transition:border-color .2s,color .2s}.pby b{color:var(--fg,#e9ecf3);font-weight:700}.pby:hover{border-color:var(--acc,#ff7a59);color:var(--fg,#e9ecf3)}.pby svg{width:15px;height:15px;flex:none}
+main{max-width:1240px;margin:0 auto;padding:22px 22px 70px}
+.fh{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid var(--line)}
+.fh::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(50% 90% at 82% 0%,rgba(255,122,89,.28),transparent 64%),radial-gradient(45% 80% at 5% 100%,rgba(124,58,237,.34),transparent 62%),#08090d}
+.fh::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),var(--acc2),transparent);opacity:.7}
+.fh-in{max-width:1240px;margin:0 auto;padding:52px 22px 40px}
+.fh .eyebrow{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.22em;color:var(--acc);text-transform:uppercase;margin:0 0 12px}
+.fh h1{margin:0 0 10px;font-size:clamp(40px,7vw,92px);letter-spacing:-.055em;line-height:.95}
+.fh h1 span{background:linear-gradient(95deg,var(--acc),#d04bd0 50%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.fh .lede{margin:0 0 20px;color:#b4b8c6;max-width:660px;font-size:clamp(16px,1.8vw,20px)}
+.fh .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.fh .prof{display:flex;align-items:center;gap:18px}.fh .prof img,.fh .prof .av{width:84px;height:84px;font-size:34px}
+.av{border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;color:#fff;object-fit:cover}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:26px 0 12px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}.tags button{background:#0b0c10;border:1px solid var(--line);color:var(--mut);padding:4px 11px;font-size:12.5px;border-radius:999px;font-weight:500;cursor:pointer}.tags button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.card .th{aspect-ratio:1200/630}
+.card .th .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;letter-spacing:-.04em;color:#ffffff22;background:linear-gradient(135deg,#171923,#0d0e14)}
+.card h3 a{color:var(--fg);text-decoration:none}.card h3 a:hover{color:var(--acc)}
+.card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stat{font-size:12px;color:var(--mut)}
+.bc{margin:22px 0 14px;font-size:14px;color:var(--mut)}.bc a{color:var(--mut)}.bc a:hover{color:var(--fg)}
+.dg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:980px){.dg{grid-template-columns:minmax(0,1fr)}}
+.pane{background:linear-gradient(180deg,#12131b,#0c0d12);border:1px solid #2b2e3c;border-radius:16px;padding:14px;min-width:0;box-shadow:0 20px 60px #0008}
+.pane h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+pre.src{margin:0;background:#08090d;border:1px solid #20222d;border-radius:12px;padding:14px 16px;font:12.5px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c9cfe0;overflow:auto;max-height:560px;white-space:pre;tab-size:2}
+.tk-tag{color:#ff8f6b}.tk-attr{color:#e9c46a}.tk-str{color:#9be37f}.tk-pun{color:#6f7690}.tk-com{color:#5d647c;font-style:italic}.tk-sel{color:#c4a1ff}.tk-prop{color:#7dd3fc}.tk-num{color:#f6a8ff}.tk-fn{color:#82aaff}.tk-kw{color:#ff79c6}.tk-type{color:#f0abfc}
+.dtitle{margin:0 0 6px;font-size:clamp(30px,4.6vw,54px);letter-spacing:-.045em;line-height:1}
+.dby{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.dby .by img,.dby .by .av{width:26px;height:26px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.actions button,.actions .btn{padding:10px 16px}
+.cmd{display:flex;gap:8px;align-items:center;margin:10px 0}.cmd code{flex:1;min-width:0;overflow:auto;white-space:nowrap;background:#08090d;border:1px solid #20222d;border-radius:9px;padding:9px 12px;font:12.5px ui-monospace,Consolas,monospace;color:#c9cfe0}
+.sec-list{margin:10px 0 0;padding:10px 12px;border:1px dashed #4b3b8f;border-radius:10px;font-size:13px;color:#c4b5fd}.sec-list code{background:#0b0c10;padding:1px 6px;border-radius:5px;margin:0 3px;color:#fff}
+.kvs{display:grid;gap:6px;margin:8px 0}.kvs label{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;font-size:12.5px;color:#7dd3fc;font-family:ui-monospace,Consolas,monospace}.kvs input{width:100%;min-width:0}
+.run{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.ms{display:flex;flex-direction:column;margin:6px 0 10px}.ms .k{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.18em;color:var(--mut)}.ms .n{font-size:clamp(40px,5vw,64px);font-weight:900;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(95deg,#34d399,#60a5fa 55%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}.ms .d{font-size:12.5px;color:var(--mut)}.ms .d b{color:#a5b4fc;font-weight:600}
+.stage{position:relative;aspect-ratio:1200/630;background:repeating-conic-gradient(#1b1d25 0 25%,#14161c 0 50%) 0 0/20px 20px;border-radius:12px;overflow:hidden;border:1px solid #20222d;display:grid;place-items:center}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.stage .ph{color:#5d647c;font-size:13px;padding:0 14px;text-align:center}
+.err{margin:10px 0 0;padding:10px 12px;border:1px solid #5a2a31;background:#1c1014;border-radius:10px;color:#ffb4b4;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.hint{font-size:12.5px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:#1a1c26;border:1px solid #3a3f50;border-radius:12px;padding:12px 18px;z-index:50;transition:.3s;max-width:92vw;box-shadow:0 20px 60px #000a}.toast.show{opacity:1;transform:translateX(-50%)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 10px;border:1px dashed var(--line);border-radius:14px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:34px 0 0}.how div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--mut);font-size:14px}.how b{display:block;color:var(--fg);margin-bottom:4px}
+@media(max-width:760px){.fh-in{padding:34px 16px 28px}main{padding:0 16px 56px}.kvs label{grid-template-columns:78px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><span class="brandg"><a class="logo" href="/">hcf</a><a class="pby" href="https://sumi.kit.dave.blue" title="Sumi, the open-source Rust renderer behind every image here">powered by <svg viewBox="40 8 160 200" aria-hidden="true"><defs><radialGradient id="pbi" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#8b90a6"/><stop offset=".5" stop-color="#3b3e4d"/><stop offset="1" stop-color="#1b1c24"/></radialGradient></defs><path d="M120 14C108 40 46 104 46 150a74 74 0 0 0 148 0c0-46-62-110-74-136z" fill="url(#pbi)"/><ellipse cx="96" cy="150" rx="15" ry="19" fill="#fff"/><ellipse cx="146" cy="150" rx="15" ry="19" fill="#fff"/><circle cx="100" cy="154" r="9" fill="#14151a"/><circle cx="142" cy="154" r="9" fill="#14151a"/></svg><b>Sumi</b></a></span><nav><a href="/">Home</a><a href="/templates">Templates</a><a href="/foundry">Foundry</a><a href="/dashboard">Dashboard</a><a href="/#api">API</a></nav></header>
+<div class="fh"><div class="fh-in" id="top"></div></div>
+<main id="main">
+  <div id="view"></div>
+</main>
+<footer><a href="/">Home</a> · <a href="/foundry">Foundry</a> · <a href="/templates">Templates</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const path = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean).slice(1).map((x) => decodeURIComponent(x).toLowerCase());
+const [pHandle, pName] = path;
+let vid = localStorage.getItem('hcf_vid'); if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem('hcf_vid', vid); }
+const kb = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB');
+const ago = (t) => { const s = Math.max(1, Math.round((Date.now() - t) / 1000)); return s < 90 ? s + 's ago' : s < 5400 ? Math.round(s / 60) + 'm ago' : s < 129600 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
+const dur = (ms) => { if (ms < 1000) return Math.round(ms) + ' ms'; const s = ms / 1000; if (s < 60) return s.toFixed(1) + ' s'; return Math.floor(s / 60) + ' min ' + Math.floor(s % 60) + ' s'; };
+const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3200); };
+const api = async (action, body, qs = '') => {
+  const r = body === undefined ? await fetch('/api/workers?action=' + action + qs, { credentials: 'same-origin' }) : await fetch('/api/workers', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...body }) });
+  const j = await r.json().catch(() => ({ error: 'Unexpected response (' + r.status + ')' }));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Request failed'), j, { status: r.status });
+  return j;
+};
+const avatar = (h) => (/^(user|anon)-/.test(h) || h === 'hcf' ? '<span class="av">' + esc((h === 'hcf' ? 'h' : h.replace(/^(anon|user)-/, '') || '?')[0].toUpperCase()) + '</span>' : '<img src="https://github.com/' + esc(h) + '.png?size=64" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=av>' + esc(h[0].toUpperCase()) + '</span>\'">');
+const byline = (e) => '<a class="by" href="/foundry/' + encodeURIComponent(e.handle) + '">' + avatar(e.handle) + '<span>@' + esc(e.handle) + '</span>' + (e.kind === 'first-party' ? '<span class="tag">official</span>' : '') + '</a>';
+let liked = new Set(), signedIn = false;
+async function loadLiked(ids) { try { const j = await api('foundry_liked', undefined, '&ids=' + ids.join(',') + '&vid=' + encodeURIComponent(vid)); liked = new Set(j.liked); signedIn = j.signedIn; } catch {} }
+async function like(id, btn) {
+  btn.disabled = true;
+  try { const j = await api('foundry_like', { id, vid }); btn.querySelector('span').textContent = j.likes; btn.classList.toggle('on', j.liked); btn.setAttribute('aria-pressed', j.liked); j.liked ? liked.add(id) : liked.delete(id); }
+  catch (e) { toast(e.message); }
+  btn.disabled = false;
+}
+const likeBtn = (e) => '<button class="ghost sm like' + (liked.has(e.id) ? ' on' : '') + '" data-id="' + e.id + '" aria-pressed="' + liked.has(e.id) + '" title="Thumbs up">&#128077; <span>' + e.likes + '</span></button>';
+
+// ---------------- gallery + profile ----------------
+function card(e, i) {
+  const el = document.createElement('article'); el.className = 'card'; el.style.animationDelay = Math.min(i, 12) * 40 + 'ms';
+  const href = '/foundry/' + encodeURIComponent(e.handle) + '/' + encodeURIComponent(e.name);
+  el.innerHTML = '<a class="th" href="' + href + '" aria-label="' + esc(e.title) + '">' + (e.image ? '<img loading="lazy" alt="' + esc(e.title) + '" src="' + esc(e.image) + '">' : '<span class="ph">' + esc(e.title[0]) + '</span>') + '</a><div class="b"><h3><a href="' + href + '">' + esc(e.title) + '</a></h3><p class="d">' + (esc(e.desc) || '&nbsp;') + '</p>' +
+    '<div class="meta">' + e.tags.map((t) => '<span class="tag">' + esc(t) + '</span>').join('') + (e.claude ? '<span class="tag">claude</span>' : '') + '</div>' + byline(e) +
+    '<div class="row">' + likeBtn(e) + '<span class="stat" title="Forked into this many accounts">&#9095; ' + e.forks + ' fork' + (e.forks === 1 ? '' : 's') + '</span><a class="btn sm" style="padding:6px 11px;font-size:12.5px;margin-left:auto" href="' + href + '">Run it</a></div></div>';
+  return el;
+}
+let all = [], tag = '';
+function drawGrid() {
+  const grid = $('grid'); grid.innerHTML = '';
+  const items = tag ? all.filter((e) => e.tags.includes(tag)) : all;
+  if (!items.length) grid.innerHTML = '<div class="empty">' + (pHandle ? '@' + esc(pHandle) + ' has not shared a worker yet.' : $('q').value ? 'Nothing matches that search.' : 'The forge is warming up. Be the first: build a worker in the dashboard and press "Share to the Foundry".') + '</div>';
+  items.forEach((e, i) => grid.append(card(e, i)));
+}
+async function loadList() {
+  const q = $('q').value.trim(), sort = $('sort').value;
+  $('grid').innerHTML = '<div class="empty">Loading...</div>';
+  let data; try { data = await api('foundry_list', undefined, '&sort=' + sort + '&q=' + encodeURIComponent(q) + (pHandle ? '&handle=' + encodeURIComponent(pHandle) : '')); } catch (e) { $('grid').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; return; }
+  all = data.items || []; await loadLiked(all.map((e) => e.id));
+  const tags = [...new Set(all.flatMap((e) => e.tags))].sort();
+  $('tags').innerHTML = tags.length ? '<button class="' + (tag ? '' : 'on') + '" data-t="">all</button>' + tags.map((t) => '<button class="' + (t === tag ? 'on' : '') + '" data-t="' + esc(t) + '">' + esc(t) + '</button>').join('') : '';
+  drawGrid();
+  if (pHandle) $('pstats').textContent = all.length + ' shared worker' + (all.length === 1 ? '' : 's') + ' · ' + (data.totalLikes || 0) + ' thumbs up · ' + all.reduce((a, e) => a + e.forks, 0) + ' forks';
+}
+function viewList() {
+  if (pHandle) {
+    document.title = '@' + pHandle + ' · The Foundry · htmlcsstoimage.app';
+    $('top').innerHTML = '<p class="eyebrow"><a href="/foundry" style="color:inherit;text-decoration:none">The Foundry</a></p><div class="prof">' + avatar(pHandle).replace('class="av"', 'class="av"') + '<div><h1 style="font-size:clamp(30px,5vw,56px)">@' + esc(pHandle) + '</h1><div class="hint" id="pstats">Loading...</div></div></div>';
+  } else {
+    $('top').innerHTML = '<p class="eyebrow">Shared workers</p><h1>The <span>Foundry</span></h1><p class="lede">TypeScript workers that turn one URL into an image, GIF or video. Run them right here, read the source, fork one into your account in one click. Every worker is reviewed by hand.</p><div class="ctas"><a class="btn" href="/dashboard#workers">Build and share yours</a><a class="btn ghost" href="/#wh">How workers work</a></div>';
+  }
+  $('view').innerHTML = '<div class="tools"><input id="q" type="search" placeholder="Search workers, tags, people..." aria-label="Search"><select id="sort" aria-label="Sort"><option value="popular">Most liked</option><option value="new">Newest</option></select></div><div class="tags" id="tags"></div><section class="grid" id="grid" aria-live="polite"></section>' +
+    (pHandle ? '' : '<section class="how"><div><b>1. Build it</b>Write a worker in the dashboard editor and test it with real parameters.</div><div><b>2. Share it</b>Press "Share to the Foundry": pick a title and tags. Secrets are never shared, only their names.</div><div><b>3. I review it</b>Every submission is read by hand before it is public. Approved workers get a page, a sample image, likes and forks.</div></section>');
+  let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(loadList, 250); }); $('sort').addEventListener('change', loadList);
+  $('tags').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; tag = b.dataset.t; for (const x of $('tags').children) x.classList.toggle('on', x === b); drawGrid(); });
+  $('grid').addEventListener('click', (ev) => { const b = ev.target.closest('button.like'); if (b) like(b.dataset.id, b); });
+  loadList();
+}
+
+// ---------------- detail ----------------
+async function viewDetail() {
+  let e; try { e = await api('foundry_get', undefined, '&handle=' + encodeURIComponent(pHandle) + '&name=' + encodeURIComponent(pName)); }
+  catch (er) { $('top').innerHTML = '<p class="eyebrow"><a href="/foundry" style="color:inherit;text-decoration:none">The Foundry</a></p><h1>Not <span>found</span></h1><p class="lede">' + esc(er.message) + '</p>'; return; }
+  document.title = e.title + ' by @' + e.handle + ' · The Foundry · htmlcsstoimage.app';
+  const meta = document.querySelector('meta[name=description]'); if (meta) meta.content = (e.desc || e.title) + ' A shared TypeScript worker on htmlcsstoimage.app.';
+  await loadLiked([e.id]);
+  $('top').innerHTML = '<p class="eyebrow"><a href="/foundry" style="color:inherit;text-decoration:none">The Foundry</a> / <a href="/foundry/' + encodeURIComponent(e.handle) + '" style="color:inherit;text-decoration:none">@' + esc(e.handle) + '</a></p><h1 class="dtitle">' + esc(e.title) + '</h1><p class="lede" style="margin-bottom:10px">' + esc(e.desc) + '</p><div class="dby">' + byline(e) + e.tags.map((t) => '<span class="tag">' + esc(t) + '</span>').join('') + '<span class="stat">v' + e.version + ' &middot; ' + kb(e.bytes) + ' &middot; ' + ago(e.created) + '</span></div>';
+  const names = Object.keys(e.params); const found = [...new Set([...(e.source.matchAll(/ctx\.params\.([A-Za-z_]\w*)/g))].map((m) => m[1]))];
+  const pk = [...new Set([...names, ...found])].slice(0, 8);
+  $('view').innerHTML = '<div class="dg"><div class="pane"><h2>Source <span class="hint">TypeScript &middot; <button class="ghost sm" id="cpsrc">Copy</button></span></h2><pre class="src" id="src" data-lang="ts"></pre></div>' +
+    '<div class="pane"><h2>Run it <span class="hint">no account needed</span></h2><div class="ms"><span class="k" id="msk">RENDERED IN</span><span class="n" id="msn">&mdash;</span><span class="d" id="msd">Press Run to time it.</span></div>' +
+    '<div class="stage" id="stage">' + (e.image ? '<img alt="Sample output" src="' + esc(e.image) + '">' : '<span class="ph">Press Run.</span>') + '</div><div class="err" id="err" hidden></div>' +
+    '<div class="kvs" id="kvs">' + pk.map((k) => '<label>' + esc(k) + '<input data-k="' + esc(k) + '" value="' + esc(e.params[k] ?? '') + '" maxlength="200" autocomplete="off" spellcheck="false"></label>').join('') + '</div>' +
+    '<div class="run"><button id="run">Run &#9654;</button><span class="hint" id="runnote">' + (e.fetches ? 'This worker uses ctx.fetch, which is off in the demo: fork it to run it for real.' : e.claude ? 'Uses Claude: the demo gives you 3 Claude calls a day.' : 'Runs in the same sandbox as real workers, with stricter limits.') + '</span></div>' +
+    '<div class="actions"><button id="fork">Fork to my account</button>' + likeBtn(e).replace('class="ghost sm like', 'class="ghost like') + '<button class="ghost" id="share">Share link</button></div>' +
+    '<div class="cmd"><code id="cmd">' + esc(e.forkCommand) + '</code><button class="ghost sm" id="cpcmd">Copy</button></div>' +
+    '<p class="hint" style="margin:6px 0 0"><b>' + e.forks + '</b> fork' + (e.forks === 1 ? '' : 's') + ' &middot; the CLI needs <code>hcf login</code> first</p>' +
+    (e.secrets.length ? '<div class="sec-list">Expects secrets: ' + e.secrets.map((s) => '<code>' + esc(s) + '</code>').join('') + ' Their values are never shared: set your own after forking (Secrets tab).</div>' : '') + '</div></div>';
+  $('src').textContent = e.source; if (window.sumiHL) window.sumiHL.paint($('src')); else addEventListener('load', () => window.sumiHL && window.sumiHL.paint($('src')));
+  $('cpsrc').onclick = async () => { await navigator.clipboard.writeText(e.source); toast('Source copied'); };
+  $('cpcmd').onclick = async () => { await navigator.clipboard.writeText(e.forkCommand); toast('Copied: ' + e.forkCommand); };
+  $('share').onclick = async () => { const u = e.page; try { if (navigator.share) await navigator.share({ title: e.title, url: u }); else { await navigator.clipboard.writeText(u); toast('Link copied'); } } catch {} };
+  document.querySelector('button.like').onclick = (ev) => like(e.id, ev.currentTarget);
+  $('fork').onclick = async () => {
+    const b = $('fork'); b.disabled = true;
+    try { const j = await api('foundry_fork', { handle: e.handle, name: e.name }); toast('Forked as ' + j.name + '. Opening the editor...'); setTimeout(() => (location.href = j.ide), 700); }
+    catch (er) {
+      b.disabled = false;
+      if (er.status === 401) { $('err').hidden = false; $('err').innerHTML = 'Sign in to fork it into your account: <a href="/api/auth/github/login">Continue with GitHub</a> &middot; <a href="/dashboard">other options</a>. Then come back and press Fork.'; sessionStorage.setItem('hcf_back', location.pathname); }
+      else toast(er.message);
+    }
+  };
+  let busy = false;
+  $('run').onclick = async () => {
+    if (busy) return; busy = true; const go = $('run'); go.disabled = true; $('err').hidden = true;
+    const params = {}; document.querySelectorAll('#kvs input').forEach((i) => { if (i.value) params[i.dataset.k] = i.value; });
+    const t0 = performance.now(); $('msk').textContent = e.claude ? 'CLAUDE IS DESIGNING' : 'RUNNING'; const tick = setInterval(() => ($('msn').textContent = dur(performance.now() - t0)), 50);
+    try {
+      const j = await api('demo', { source: e.source, params });
+      const rt = Math.round(performance.now() - t0); clearInterval(tick);
+      if (j.ok === false) { $('msk').textContent = 'STOPPED AFTER'; $('msn').textContent = dur(rt); $('msd').textContent = ''; $('err').hidden = false; $('err').textContent = j.error + (j.line ? '  (line ' + j.line + ')' : ''); }
+      else { $('stage').innerHTML = '<img alt="Output" src="data:' + j.type + ';base64,' + j.data + '">'; $('msk').textContent = 'RENDERED IN'; $('msn').textContent = dur(rt); $('msd').innerHTML = 'server <b>' + dur(j.ms) + '</b> &middot; sandbox CPU <b>' + dur(j.cpuMs) + '</b> &middot; ' + kb(j.bytes); }
+    } catch (er) { clearInterval(tick); $('msk').textContent = 'STOPPED'; $('msn').textContent = '\u2014'; $('err').hidden = false; $('err').textContent = er.message; }
+    go.disabled = false; busy = false;
+  };
+}
+if (pHandle && pName) viewDetail(); else viewList();
+</script>
+<script src="/hl.js" defer></script>
+</body>
+</html>

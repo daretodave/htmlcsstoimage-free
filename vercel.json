@@ -88,6 +88,18 @@
     {
       "source": "/u/:handle",
       "destination": "/templates.html"
+    },
+    {
+      "source": "/foundry",
+      "destination": "/foundry.html"
+    },
+    {
+      "source": "/foundry/:handle",
+      "destination": "/foundry.html"
+    },
+    {
+      "source": "/foundry/:handle/:name",
+      "destination": "/foundry.html"
     }
   ],
   "headers": [

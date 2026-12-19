@@ -288,15 +288,92 @@ details.fun summary small{color:var(--mut);font-weight:400}
 
 .sbx-sub{margin-top:12px;padding:12px;border:1px solid #2b2e3c;border-radius:12px;background:#0b0c10;display:grid;gap:8px}.sbx-sub p{margin:0;color:var(--mut);font-size:13px}.sbx-sub input{width:100%}
 .brandg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-size:20px;font-weight:800;color:var(--fg,#e9ecf3);text-decoration:none}.pby{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut,#9aa3b5);border:1px solid var(--line,#262a35);border-radius:99px;padding:4px 11px 4px 10px;text-decoration:none;transition:border-color .2s,color .2s}.pby b{color:var(--fg,#e9ecf3);font-weight:700}.pby:hover{border-color:var(--acc,#ff7a59);color:var(--fg,#e9ecf3)}.pby svg{width:15px;height:15px;flex:none}
+
+/* ---- second hero: Workers (the editor + runner JS is lazy-loaded from /worker-hero.js when this scrolls near) ---- */
+.stk{display:flex;flex-direction:column}.stk>*{width:100%;min-width:0}
+@media(min-width:2212px){.stk .fe{order:1}.stk .wh{order:2}}
+.wh{position:relative;overflow:hidden;isolation:isolate;border-top:1px solid #1d2030}
+.wh-bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(55% 60% at 88% 8%,rgba(255,122,89,.20),transparent 62%),radial-gradient(60% 70% at 8% 92%,rgba(124,58,237,.34),transparent 62%),radial-gradient(40% 40% at 45% 40%,rgba(52,211,153,.07),transparent 70%),#07080c}
+.wh-bg::after{content:"";position:absolute;inset:0;opacity:.07;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(80% 80% at 60% 40%,#000,transparent);mask-image:radial-gradient(80% 80% at 60% 40%,#000,transparent)}
+.wh-in{max-width:1300px;margin:0 auto;padding:84px 22px 90px;min-width:0}
+.wh-copy{max-width:980px}
+.wh .eyebrow{display:flex;align-items:center;gap:10px}
+.wh .eyebrow::before{content:"";width:34px;height:2px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.wh-h{font-size:clamp(40px,7.4vw,112px);line-height:.93;letter-spacing:-.055em;margin:0 0 20px;font-weight:800}
+.wh-h .wl{display:inline-block;margin-right:.16em;opacity:0;transform:translateY(34px) rotate(1.2deg)}
+.wh-h .acc{background:linear-gradient(95deg,#34d399 0%,#60a5fa 38%,#c084fc 70%,var(--acc) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.wh.in .wh-h .wl{animation:whrise .75s cubic-bezier(.2,.9,.2,1) forwards;animation-delay:calc(var(--i) * .12s)}
+.wh.in .wh-h .acc{animation:whrise .75s cubic-bezier(.2,.9,.2,1) forwards,whshim 6s 1s linear infinite;animation-delay:calc(var(--i) * .12s),1s}
+@keyframes whrise{to{opacity:1;transform:none}}
+@keyframes whshim{to{background-position:-200% 0}}
+.wh-sub{font-size:clamp(17px,1.9vw,23px);color:#b4b8c6;max-width:640px;margin:0 0 26px;opacity:0;transform:translateY(14px)}
+.wh-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:46px;opacity:0;transform:translateY(14px)}
+.wh-cta .btn{padding:14px 22px;font-size:16px}
+.wh.in .wh-sub,.wh.in .wh-cta{animation:whrise .7s .5s cubic-bezier(.2,.9,.2,1) forwards}.wh.in .wh-cta{animation-delay:.62s}
+.wh-lab{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:stretch;opacity:0;transform:translateY(40px) scale(.985)}
+.wh.in .wh-lab{animation:whrise .9s .45s cubic-bezier(.2,.9,.2,1) forwards}
+.wh-pane{position:relative;min-width:0;background:linear-gradient(180deg,#12131b,#0b0c11);border:1px solid #2b2e3c;border-radius:18px;padding:14px;box-shadow:0 30px 90px #000b,0 0 0 1px #ffffff08 inset}
+.wh-pane::before{content:"";position:absolute;inset:-1px;border-radius:19px;padding:1px;background:conic-gradient(from var(--a,0deg),transparent 0 60%,rgba(52,211,153,.8) 75%,rgba(124,58,237,.9) 88%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.0;transition:opacity .6s}
+.wh.in .wh-pane::before{opacity:.9;animation:whspin 7s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes whspin{to{--a:360deg}}
+.wh-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.wh-tabs{display:inline-flex;background:#0b0c10;border:1px solid var(--line);border-radius:10px;padding:3px}
+.wh-tabs button{background:transparent;border:0;color:var(--mut);padding:6px 13px;font-size:13px;border-radius:7px;font-weight:600;cursor:pointer}
+.wh-tabs button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.wh-file{margin-left:auto;font:12px ui-monospace,Consolas,monospace;color:#6f7487;white-space:nowrap}
+.ed{position:relative;height:var(--edh,330px);background:#08090d;border:1px solid #20222d;border-radius:12px;overflow:hidden;min-width:0}
+.ed:focus-within{border-color:#4b3b8f}
+.ed .ed-hl,.ed textarea{position:absolute;inset:0;margin:0;width:100%;height:100%;padding:14px 16px 40px;border:0;border-radius:0;font:12.5px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:0;white-space:pre;tab-size:2;overflow:auto;box-sizing:border-box;resize:none;outline:none;display:block}
+.ed .ed-hl{color:#c9cfe0;pointer-events:none;overflow:hidden}
+.ed textarea{background:transparent;color:transparent;caret-color:#fff;z-index:1;-webkit-text-fill-color:transparent}
+.ed textarea::selection{background:#7c3aed66;-webkit-text-fill-color:transparent}
+.ed.typing::after{content:"";position:absolute;right:12px;bottom:12px;width:9px;height:17px;background:#34d399;animation:whblink .8s steps(1) infinite;z-index:2}
+@keyframes whblink{50%{opacity:0}}
+.wh-params{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.wh-params .kv{display:flex;flex-direction:row;align-items:center;gap:0;border:1px solid var(--line);border-radius:9px;background:#0b0c10;min-width:0;max-width:100%;overflow:hidden}
+.wh-params .kv span{padding:6px 8px 6px 10px;font:12px ui-monospace,Consolas,monospace;color:#7dd3fc;white-space:nowrap}
+.wh-params .kv input{width:132px;max-width:42vw;border:0;border-left:1px solid var(--line);border-radius:0;background:transparent;padding:6px 9px;font-size:13px}
+.wh-params .kv input:focus{outline:none;background:#101119}
+.wh-params .add{background:transparent;border:1px dashed var(--line);color:var(--mut);font-size:12px;padding:5px 10px}
+.wh-run{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.wh-run .go{padding:11px 22px;font-size:15px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 10px 30px #7c3aed55}
+.wh-run .go:disabled{opacity:.6;cursor:progress}
+.wh-run kbd{font:11px ui-monospace,Consolas,monospace;color:#8b90a0;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#0b0c10}
+.wh-note{font-size:12.5px;color:var(--mut)}
+.wh-ms{display:flex;flex-direction:column;gap:2px;margin:2px 0 12px}
+.wh-ms .k{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.2em;color:var(--mut);display:flex;align-items:center;gap:8px}
+.wh-ms .k i{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 #34d39988}
+.wh-ms.busy .k i{background:#c084fc;animation:livep 1s infinite}
+.wh-ms .n{font-size:clamp(52px,7.2vw,92px);font-weight:900;letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums;background:linear-gradient(95deg,#34d399,#60a5fa 55%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(52,211,153,.35));white-space:nowrap;min-height:.95em}
+.wh-ms.busy .n{background-image:linear-gradient(95deg,#c084fc,#ff7a59);filter:drop-shadow(0 0 26px rgba(192,132,252,.45))}
+.wh-ms.pop .n{animation:whpop .5s cubic-bezier(.2,.9,.2,1)}
+@keyframes whpop{0%{transform:scale(.94)}45%{transform:scale(1.05)}100%{transform:none}}
+.wh-ms .d{font-size:13px;color:var(--mut);min-height:1.4em}
+.wh-ms .d b{color:#a5b4fc;font-weight:600}
+.wh-stage{position:relative;aspect-ratio:1200/630;background:repeating-conic-gradient(#1b1d25 0 25%,#14161c 0 50%) 0 0/20px 20px;border-radius:12px;overflow:hidden;display:grid;place-items:center;border:1px solid #20222d}
+.wh-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;animation:whimg .5s cubic-bezier(.2,.9,.2,1)}
+@keyframes whimg{from{opacity:0;transform:scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.wh-stage .ph{color:#5d647c;font-size:13px;padding:0 16px;text-align:center}
+.wh-stage .spin{position:absolute}
+.wh-stage.busy::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(192,132,252,.16) 50%,transparent 70%);background-size:250% 100%;animation:sh 1.4s linear infinite}
+.wh-req{margin:10px 0 0;font:12px/1.5 ui-monospace,Consolas,monospace;color:#8b90a0;white-space:pre-wrap;word-break:break-all}
+.wh-req .m{color:#ff79c6}.wh-req .ok{color:#34d399}.wh-req .bad{color:#ff6b6b}
+.wh-err{margin:10px 0 0;padding:10px 12px;border:1px solid #5a2a31;background:#1c1014;border-radius:10px;color:#ffb4b4;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.wh-logs{margin:8px 0 0;max-height:84px;overflow:auto;font:11.5px/1.5 ui-monospace,Consolas,monospace;color:#7d8499;white-space:pre-wrap;word-break:break-word}
+@media(max-width:980px){.wh-lab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.wh-in{padding:56px 16px 64px}.ed{--edh:270px}.wh-pane{padding:10px;border-radius:16px}.wh-cta{margin-bottom:30px}.wh-file{display:none}.wh-params .kv input{width:104px}}
+@media(prefers-reduced-motion:reduce){.wh-h .wl,.wh-sub,.wh-cta,.wh-lab{opacity:1;transform:none;animation:none!important}.wh.in .wh-h .acc,.wh.in .wh-pane::before,.wh-ms.busy .k i,.wh-ms.pop .n,.wh-stage img,.wh-stage.busy::after,.ed.typing::after{animation:none!important}}
 </style>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NB74JD47" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header>
   <span class="brandg"><a class="logo" href="/">hcf</a><a class="pby" href="https://sumi.kit.dave.blue" title="Sumi, the open-source Rust renderer behind every image here">powered by <svg viewBox="40 8 160 200" aria-hidden="true"><defs><radialGradient id="pbi" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#8b90a6"/><stop offset=".5" stop-color="#3b3e4d"/><stop offset="1" stop-color="#1b1c24"/></radialGradient></defs><path d="M120 14C108 40 46 104 46 150a74 74 0 0 0 148 0c0-46-62-110-74-136z" fill="url(#pbi)"/><ellipse cx="96" cy="150" rx="15" ry="19" fill="#fff"/><ellipse cx="146" cy="150" rx="15" ry="19" fill="#fff"/><circle cx="100" cy="154" r="9" fill="#14151a"/><circle cx="142" cy="154" r="9" fill="#14151a"/></svg><b>Sumi</b></a></span>
-  <nav><a href="/dashboard">Dashboard</a><a href="/templates">Templates</a><a href="/dashboard#workers">Workers</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
+  <nav><a href="/dashboard">Dashboard</a><a href="/templates">Templates</a><a href="/dashboard#workers">Workers</a><a href="/foundry">Foundry</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
 </header>
 
+<div class="stk">
 <section class="vh" id="top">
   <div class="vh-bg" aria-hidden="true"></div>
   <div class="vh-in">
@@ -362,6 +439,36 @@ details.fun summary small{color:var(--mut);font-weight:400}
   </div>
 </section>
 
+<section class="wh" id="wh" aria-labelledby="whh">
+  <div class="wh-bg" aria-hidden="true"></div>
+  <div class="wh-in">
+    <div class="wh-copy">
+      <p class="eyebrow">Workers</p>
+      <h2 class="wh-h" id="whh"><span class="wl" style="--i:0">Run code,</span> <span class="wl" style="--i:1">get an image.</span> <span class="wl acc" style="--i:2">Under a second.</span></h2>
+      <p class="wh-sub">TypeScript workers, secrets, Claude built in, one URL.</p>
+      <div class="wh-cta"><a class="btn" href="/dashboard#workers">Open the editor</a><a class="btn ghost" href="/foundry">See shared workers</a></div>
+    </div>
+    <div class="wh-lab" id="whlab">
+      <div class="wh-pane">
+        <div class="wh-bar"><div class="wh-tabs" id="whtabs" role="tablist" aria-label="Sample worker"><button type="button" role="tab" class="on" data-id="stat-card">Stat card</button><button type="button" role="tab" data-id="claude-poster">Claude poster</button></div><span class="wh-file" id="whfile">stat-card.ts</span></div>
+        <div class="ed-slot"><textarea id="whsrc" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Worker source (TypeScript)" placeholder="Loading the editor...">// The editor loads as you scroll here.
+export default async function (ctx: Ctx): Promise&lt;Result&gt; {
+  return ctx.render({ html: '&lt;h1&gt;Hello&lt;/h1&gt;', width: 600, height: 300 });
+}</textarea></div>
+        <div class="wh-params" id="whparams" aria-label="Parameters (ctx.params)"></div>
+        <div class="wh-run"><button type="button" class="go" id="whgo">Run <span aria-hidden="true">&#9654;</span></button><kbd id="whkbd">Ctrl</kbd><span class="wh-note" id="whnote">Runs on our server with no account. Edit anything.</span></div>
+      </div>
+      <div class="wh-pane">
+        <div class="wh-ms" id="whms" aria-live="polite"><span class="k"><i></i><span id="whk">RENDERED IN</span></span><span class="n" id="whn">&mdash;</span><span class="d" id="whd">Press Run to time it.</span></div>
+        <div class="wh-stage" id="whstage"><span class="ph" id="whph">Your image shows up here.</span></div>
+        <div class="wh-req" id="whreq">POST /api/workers?action=demo</div>
+        <div class="wh-err" id="wherr" hidden></div>
+        <pre class="wh-logs" id="whlogs" hidden></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="fe" id="frontend" aria-labelledby="feh">
   <div class="fe-card">
     <div class="fe-top"><span class="fe-eyebrow">FRONTEND ONLY</span><span class="fe-src" id="fesrc">sample</span></div>
@@ -382,6 +489,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
     <p class="fe-foot">No server calls, no key. <a href="/lib/hcf/">Playground</a> · about 0.7 MB of code once (Brotli), plus the fonts you use, then cached.</p>
   </div>
 </section>
+</div>
 
 <section class="ways" id="ways" aria-labelledby="wayh">
   <div class="ways-h">
@@ -939,6 +1047,7 @@ $('keyform').onsubmit = async (e) => {
       if (d < 365) return Math.floor(d / 30) + ' mo ' + (d % 30) + ' d';
       return Math.floor(d / 365) + ' y ' + Math.floor((d % 365) / 30) + ' mo';
     };
+    window.hcfDur = dur;
     const showMs = (v) => { rtime.innerHTML = '<b>' + dur(v) + '</b> spent rendering'; };
     function rollMs(to) {
       cancelAnimationFrame(msRaf);
@@ -1240,6 +1349,16 @@ window.hcfHL = (() => {
     $s('sbxshort').onclick = () => makeUrl(true);
   }
 }
+</script>
+<script>
+// Workers hero: markup and CSS are inline; the editor/runner script (worker-hero.js, ~9 KB) loads only when the section is near the viewport.
+(() => {
+  const el = document.getElementById('wh'); if (!el) return;
+  let started = false;
+  const go = () => { if (started) return; started = true; import('/worker-hero.js').catch(() => { el.classList.add('in'); }); };
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '500px 0px' }); io.observe(el); }
+  else go();
+})();
 </script>
 <script src="/hl.js" defer></script>
 </body>

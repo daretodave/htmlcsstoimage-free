@@ -58,6 +58,7 @@ const TOOLS = [
   { name: 'worker_list', description: 'List your Workers: TypeScript functions on htmlcsstoimage.app that render an image, GIF or video when their URL is called (made in the dashboard or with the hcf CLI). Needs your secret key (Authorization: Bearer hcf_...) that is attached to your account.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
   { name: 'worker_run', description: 'Run one of your Workers and return the image it makes. Pass its name and any parameters it reads from ctx.params. Needs your secret key (Authorization: Bearer hcf_...). Results use the worker cache settings; a Claude-powered worker spends from your 50 Claude calls a day.',
     inputSchema: { type: 'object', required: ['name'], properties: { name: { type: 'string', description: 'Worker name, e.g. "oneshot".' }, params: { type: 'object', additionalProperties: { type: 'string' }, description: 'Parameters, e.g. {"prompt":"a neon sunrise poster"}' }, format: { type: 'string', enum: ['png', 'gif', 'mp4', 'webm', 'svg'], description: 'Default png.' } } }, annotations: { readOnlyHint: false, openWorldHint: true } },
+  { name: 'foundry_list', description: 'Browse The Foundry: free, hand-reviewed TypeScript Workers shared by the community (each turns a URL into an image, GIF or video). Optional search text or tag. No key needed. Returns title, author, tags, the page URL and the CLI command to fork it (hcf worker fork <handle>/<name>).', inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Search text.' }, tag: { type: 'string' }, sort: { type: 'string', enum: ['popular', 'new'] } } }, annotations: { readOnlyHint: true, openWorldHint: false } },
   { name: 'css_support', description: 'Cheat sheet of which CSS/HTML features work. Read before writing custom markup.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
 ];
 
@@ -75,6 +76,11 @@ const img = (body: Buffer, mimeType: string, text: string) => ({ content: [{ typ
 
 async function callTool(name: string, a: any, req?: any) {
   a = a ?? {};
+  if (name === 'foundry_list') {
+    const { list, publicView } = await import('../lib/foundry.js');
+    const items = (await list({ sort: a.sort === 'new' ? 'new' : 'popular', q: String(a.query ?? ''), tag: String(a.tag ?? ''), limit: 20 })).map(publicView);
+    return { content: [{ type: 'text', text: items.length ? items.map((e) => `${e.title} by @${e.handle} (${e.likes} likes, ${e.forks} forks)${e.tags.length ? ' [' + e.tags.join(', ') + ']' : ''}: ${e.desc}\n  ${e.page}\n  fork: ${e.forkCommand}${e.secrets.length ? '  (needs secrets: ' + e.secrets.join(', ') + ')' : ''}`).join('\n') : 'Nothing in the Foundry matches that yet.' }] };
+  }
   if (name === 'worker_list' || name === 'worker_run') {
     if (!workerStore.workersEnabled()) throw new Error('Workers need Redis on this deployment.');
     let who; try { who = await manager(req); } catch (e: any) { throw new Error(e.message + ' (MCP: add the header Authorization: Bearer hcf_... to the server config)'); }
@@ -147,7 +153,7 @@ async function handle(m: any, req: any): Promise<any | null> {
         try { return ok(getPrompt(params?.name, params?.arguments)); } catch (e: any) { return err(e.rpc ?? -32603, e.message); }
       case 'tools/call':
         { const t0 = performance.now(); const tool = String(params?.name);
-        try { const out: any = await callTool(params?.name, params?.arguments, req); if (tool !== 'css_support' && tool !== 'list_templates' && tool !== 'worker_list' && tool !== 'worker_run') await record(req, { route: 'mcp:' + tool, ms: performance.now() - t0, status: 200, format: out?.content?.[0]?.mimeType?.split('/')[1] ?? '' }); return ok(out); }
+        try { const out: any = await callTool(params?.name, params?.arguments, req); if (tool !== 'css_support' && tool !== 'list_templates' && tool !== 'worker_list' && tool !== 'worker_run' && tool !== 'foundry_list') await record(req, { route: 'mcp:' + tool, ms: performance.now() - t0, status: 200, format: out?.content?.[0]?.mimeType?.split('/')[1] ?? '' }); return ok(out); }
         catch (e: any) { if (e.rpc) return err(e.rpc, e.message); await record(req, { route: 'mcp:' + tool, ms: 0, status: 422 }); return ok({ isError: true, content: [{ type: 'text', text: String(e?.message ?? e) }] }); }
         }
       default: return err(-32601, `Method not found: ${method}`);

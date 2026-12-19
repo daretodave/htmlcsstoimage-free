@@ -32,6 +32,12 @@ export class FakeRedis {
   async ltrim(k: string, a: number, b: number) { const l = this.l(k); if (l) l.splice(b + 1); void a; return 'OK'; }
   async lrange(k: string, a: number, b: number) { return (this.l(k) ?? []).slice(a, b + 1).map((v) => this.dec(v)); }
   async hmget() { return []; }
+  async incrby(k: string, n: number) { const e = this.live(k); const v = Number(e?.v ?? 0) + n; this.m.set(k, { v: String(v), x: e?.x }); return v; }
+  private z(k: string, make = false): Map<string, number> | undefined { let e = this.live(k); if (!e && make) { e = { v: new Map<string, number>() }; this.m.set(k, e); } return e?.v instanceof Map ? e.v : undefined; }
+  async zadd(k: string, ...items: { score: number; member: string }[]) { const z = this.z(k, true)!; let n = 0; for (const i of items) { if (!z.has(i.member)) n++; z.set(i.member, i.score); } return n; }
+  async zrem(k: string, ...ms: string[]) { const z = this.z(k); let n = 0; for (const m of ms) if (z?.delete(m)) n++; return n; }
+  async zscore(k: string, m: string) { const v = this.z(k)?.get(m); return v === undefined ? null : v; }
+  async zrange(k: string, a: number, b: number, o?: { rev?: boolean }) { const l = [...(this.z(k) ?? [])].sort((x, y) => (o?.rev ? y[1] - x[1] : x[1] - y[1])).map(([m]) => m); return l.slice(a, b < 0 ? undefined : b + 1); }
   pipeline() {
     const ops: (() => Promise<any>)[] = []; const self = this;
     const p: any = new Proxy({}, { get: (_, name: string) => name === 'exec' ? async () => { const out = []; for (const o of ops) out.push(await o()); return out; } : (...a: any[]) => { ops.push(() => (self as any)[name](...a)); return p; } });

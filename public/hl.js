@@ -1,4 +1,4 @@
-/* Tiny syntax highlighter: html, css, js, sh, rust, http, url, tree, generic. No dependencies.
+/* Tiny syntax highlighter: html, css, js, ts, sh, rust, http, url, tree, generic. No dependencies.
    - <pre|code data-lang="js|html|css|sh|rust|http|url|tree|generic|auto">  (auto splits on blank lines and detects each part)
    - <div class="ed"><textarea data-lang="html"></textarea></div>  becomes a live-highlighted editor
    - pre elements whose text is filled in later by script are re-highlighted automatically. */
@@ -6,6 +6,9 @@
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const sp = (c, s) => '<span class="tk-' + c + '">' + esc(s) + '</span>';
   const KW_JS = new Set('import export from default const let var function return if else for while of in new await async try catch throw class extends typeof instanceof void null undefined true false this switch case break continue yield'.split(' '));
+  // TypeScript = JavaScript plus these (only used by data-lang="ts"), and the builtin type names get the type colour
+  const KW_TS = new Set([...KW_JS, ...'interface type enum implements readonly as satisfies keyof declare abstract public private protected static is infer namespace'.split(' ')]);
+  const TS_TYPES = new Set('string number boolean any unknown never object bigint symbol Promise Record Partial Array Map Set Ctx Result RenderOptions Format'.split(' '));
   const KW_RS = new Set('use let mut fn pub struct enum impl trait mod crate self Self match if else for while loop return as ref const static move async await dyn where type unsafe true false'.split(' '));
 
   const css = (src) => {
@@ -46,7 +49,8 @@
     return out;
   };
 
-  const js = (src) => {
+  const js = (src, ts) => {
+    const KW = ts ? KW_TS : KW_JS;
     let out = '', m;
     const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\[\s\S]|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(\b\d[\d_]*\.?\d*\b)|([A-Za-z_$][\w$]*)(?=\s*\()|([A-Za-z_$][\w$]*)|([{}()\[\];,.=<>:+\-*/!&|?]+)|([\s\S])/g;
     let prev = '';
@@ -54,8 +58,8 @@
       if (m[1]) out += sp('com', m[1]);
       else if (m[2]) out += sp('str', m[2]);
       else if (m[3]) out += sp('num', m[3]);
-      else if (m[4]) out += KW_JS.has(m[4]) ? sp('kw', m[4]) : sp('fn', m[4]);
-      else if (m[5]) out += KW_JS.has(m[5]) ? sp('kw', m[5]) : /^[A-Z]/.test(m[5]) ? sp('type', m[5]) : prev === '.' ? sp('prop', m[5]) : esc(m[5]);
+      else if (m[4]) out += KW.has(m[4]) ? sp('kw', m[4]) : sp('fn', m[4]);
+      else if (m[5]) out += KW.has(m[5]) ? sp('kw', m[5]) : (ts && TS_TYPES.has(m[5])) || /^[A-Z]/.test(m[5]) ? sp('type', m[5]) : prev === '.' ? sp('prop', m[5]) : esc(m[5]);
       else if (m[6]) out += sp('pun', m[6]);
       else out += esc(m[0]);
       if (m[0].trim()) prev = m[0].slice(-1);
@@ -131,7 +135,7 @@
     if (/[{;]\s*$/m.test(t) && /:\s*[^;]+;/.test(t)) return 'css';
     return 'generic';
   };
-  const LANG = { html, css, js, rust, sh, tree, url, http, generic };
+  const LANG = { html, css, js, ts: (src) => js(src, true), rust, sh, tree, url, http, generic };
   const render = (src, lang) => {
     if (lang === 'auto') return src.split(/\n{2,}/).map((part) => render(part, detect(part))).join('\n\n');
     const f = LANG[lang];

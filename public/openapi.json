@@ -547,7 +547,7 @@
     "/api/workers": {
       "get": {
         "operationId": "workersManage",
-        "summary": "Manage Workers (session cookie or secret key): ?action=list|get|logs|secrets|whoami|types|templates&name=",
+        "summary": "Workers: ?action=list|get|logs|secrets|whoami (session cookie or secret key), types|templates|samples (public), foundry_list|foundry_get (public: the shared-workers gallery), foundry_img&id=",
         "responses": {
           "200": {
             "description": "JSON"
@@ -556,8 +556,8 @@
       },
       "post": {
         "operationId": "workersManagePost",
-        "summary": "Manage Workers: {\"action\":\"deploy|settings|rollback|delete|secret_set|secret_delete|run|assist\", name, ...}",
-        "description": "deploy {name, source, settings:{cache:none|input|forever, public, publicKeyAllowed}}; run {name, source?, params, format} returns {ok, data(base64), logs, ms}; assist streams NDJSON (Ask Claude, 1 of 50 daily calls).",
+        "summary": "Manage Workers: {\"action\":\"deploy|settings|rollback|delete|secret_set|secret_delete|run|assist|foundry_share|foundry_fork|foundry_like|demo\", name, ...}",
+        "description": "deploy {name, source, settings:{cache:none|input|forever, public, publicKeyAllowed}}; run {name, source?, params, format} returns {ok, data(base64), logs, ms}; assist streams NDJSON (Ask Claude, 1 of 50 daily calls). foundry_share {name, version?, title, description<=200, tags, sampleParams} submits a version for hand review (secrets never shared); foundry_fork {handle, name, as?} copies a shared worker into your account; foundry_like {id, vid?} toggles a thumbs-up (public); demo {source<=8KB, params} runs a worker with NO account: 1.5 s CPU, PNG only, no secrets/fetch, 3 ctx.claude calls per IP per day, 20 runs/min per IP, returns {ok, data(base64), ms, cpuMs, logs, error, line}.",
         "responses": {
           "200": {
             "description": "JSON"
