@@ -30,7 +30,7 @@
     <text x="780" y="104" font-family="ui-monospace,Consolas,monospace" font-size="15" letter-spacing="5" font-weight="700" fill="#ff7a59">FREE IN. FREE OUT.</text>
     <text x="780" y="170" font-size="58" font-weight="800" fill="#fff" letter-spacing="-2">htmlcsstoimage</text>
     <text x="780" y="232" font-size="58" font-weight="800" fill="url(#ac)" letter-spacing="-2">-free</text>
-    <text x="780" y="278" font-size="19" fill="#b4b8c6">HTML &amp; CSS → PNG / SVG · powered by Satori · made with ♥</text>
+    <text x="780" y="278" font-size="19" fill="#b4b8c6">HTML &amp; CSS → PNG / SVG · powered by Sumi · made with ♥</text>
   </g>
   <g transform="translate(1086 26) rotate(6)"><rect width="150" height="68" rx="14" fill="#fff"/><text x="75" y="50" font-family="'Segoe UI',system-ui,sans-serif" font-size="44" font-weight="900" fill="#7c3aed" text-anchor="middle" letter-spacing="-2">Free</text></g>
 </svg>

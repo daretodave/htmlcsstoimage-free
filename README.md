@@ -21,7 +21,7 @@
   <a href="https://codespaces.new/daretodave/htmlcsstoimage-free"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg"></a>
 </p>
 
-<h3 align="center">HTML + CSS in, PNG / SVG out. No signup. No watermark. No headless browser.</h3>
+<h3 align="center">HTML + CSS in, PNG / GIF / MP4 out. No signup. No watermark. No headless browser.</h3>
 
 <p align="center">
   <a href="https://htmlcsstoimage.app">Playground</a> ·
@@ -76,7 +76,7 @@ import Hcf from 'https://www.dave.blue/lib/hcf/hcf.js';
 const url = await Hcf.toDataURL('<h1>Hi</h1>', { width: 600 });   // data:image/png;base64,...
 ```
 
-The same pipeline runs on the page via WebAssembly (Satori + resvg-wasm): `render`, `toSvg`, `toBlob`, `toDataURL`, `toCanvas`, `template`, `fromQuery`, `<img data-hcf>`, `<hcf-img>`. Package: `@davidkit/hcf-browser` (`browser/`), build: `npm run build:browser` -> `dist-cdn/hcf/` (upload that folder to any static host with CORS), parity check: `npm run test:browser`. Frontend-only demo with an in-browser tab and a hosted-API tab: [`examples/frontend-only/index.html`](examples/frontend-only/index.html) (`?lib=<url to hcf.js>` points it at a local build). Details: [browser-src/README.md](browser-src/README.md).
+The same engine (Sumi, Rust compiled to WebAssembly) runs on the page: `render`, `toSvg`, `toBlob`, `toDataURL`, `toCanvas`, `toVideo` (MP4 encoded in the tab with WebCodecs), `videoSupported`, `template`, `fromQuery`, `<img data-hcf>`, `<hcf-img>`. Package: `@davidkit/hcf-browser` (`browser/`), build: `npm run build:browser` -> `dist-cdn/hcf/` (upload that folder to any static host with CORS), parity check: `npm run test:browser`. Frontend-only demo with an in-browser tab and a hosted-API tab: [`examples/frontend-only/index.html`](examples/frontend-only/index.html) (`?lib=<url to hcf.js>` points it at a local build). Details: [browser-src/README.md](browser-src/README.md).
 
 ### Node: data URLs
 
@@ -108,7 +108,7 @@ npx @davidkit/hcf setup --domain img.example.com      # prints systemd + Caddy/n
 | `css` | none | Extra stylesheet |
 | `width` / `height` | `1200` / auto | 16–4000 px |
 | `scale` | `1` | PNG pixel ratio, 0.25–4 |
-| `format` | `png` | `png` or `svg` |
+| `format` | `png` | `png` or `svg` (the SVG wraps the rendered PNG as an embedded image; it is not vector) |
 | `background` | transparent | Any CSS color |
 
 `GET` and `POST /api/render` · `POST /api/keys {"email"}` for a free key · [OpenAPI spec](https://htmlcsstoimage.app/openapi.json)
@@ -199,16 +199,20 @@ Sign in at [/dashboard](https://htmlcsstoimage.app/dashboard) with GitHub or Goo
 
 ## 🎨 What CSS works
 
-Rendering is done by a lightweight engine, not a browser. That's why it's fast and free, and why it supports a *subset*:
+Rendering is done by [Sumi](https://github.com/daretodave/sumi), a Rust HTML/CSS renderer compiled to WebAssembly, not a browser. That's why it's fast and free, and why it supports a *subset*:
 
 | ✅ Works | ❌ Doesn't |
 |---|---|
-| flexbox, absolute positioning | CSS grid, `float` |
-| gradients, shadows, borders, radius | `calc()`, pseudo-elements/classes |
-| transforms, opacity, text styling | media queries, JavaScript |
-| remote `<img>` / `background-image`, inline `<svg>` | custom web fonts (Inter 400/700 bundled) |
+| flexbox, absolute positioning | real CSS grid (falls back to flex), `float` |
+| gradients, shadows, borders, radius | `calc()`, `::before`/`:hover`-style pseudo-elements and classes |
+| transforms, opacity, text styling, ellipsis | media queries, JavaScript, filters |
+| remote `<img>` / `background-image` (PNG, JPEG, WebP, GIF) | inline `<svg>` and SVG images, list markers, custom web fonts (Inter 400/700 bundled) |
 
-Selectors in `<style>`: tag, `.class`, `#id`, lists, descendant and child combinators.
+Selectors in `<style>`: tag, `.class`, `#id`, `[attr]`, `:first-child`/`:last-child`, lists, descendant, child and sibling combinators.
+
+### Differences from the previous renderer
+
+The engine was Satori + resvg before; it is now Sumi everywhere (server, CLI, browser). Output is not pixel-identical: text anti-aliasing differs slightly and auto heights can differ by 1-2 px. Intentional changes: `format=svg` returns an SVG that embeds the PNG (no vector output); inline `<svg>` and SVG images are not drawn; `<ol>`/`<ul>` markers are not drawn; spaces between inline tags are kept; the full Inter font is used (arrows and other symbols render); GIF/MP4 go through the same renderer; `npm run test` compares against the old outputs in `test/baseline`.
 
 ## 🗂 Layout
 
@@ -216,7 +220,7 @@ Selectors in `<style>`: tag, `.class`, `#id`, lists, descendant and child combin
 public/            static site (playground, llms.txt, openapi.json, og.png)
 api/               render · t (templates) · templates · url · keys · mcp  (Vercel functions)
 lib/               render.js · gif.js · linkcard.js · net.js (SSRF-safe fetch) · templates.ts · limits.ts
-lib/render.js      HTML+CSS → layout → paint → image pipeline
+lib/render.js      HTML+CSS → image via the Sumi wasm (lib/sumi.js loads vendor/sumi once per process)
 lib/limits.ts      Upstash rate limiting + hashed API keys
 scripts/server.ts  self-host server (same handlers)
 ```

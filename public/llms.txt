@@ -1,6 +1,6 @@
 # htmlcsstoimage.app
 
-> Free HTML & CSS to image API and playground. Send HTML (and optional CSS), get a PNG or SVG back. No signup, no watermark, open source (MIT). Rendered by a lightweight engine (not a headless browser), so it supports a CSS subset (flexbox, gradients, shadows, borders, transforms, text styling; no grid/float/calc/media queries).
+> Free HTML & CSS to image API and playground. Send HTML (and optional CSS), get a PNG, GIF, MP4 or SVG (a PNG wrapped in SVG) back. No signup, no watermark, open source (MIT). Rendered by Sumi, a Rust engine compiled to WebAssembly (not a headless browser), so it supports a CSS subset (flexbox, gradients, shadows, borders, transforms, text styling; no real grid/float/calc/media queries/inline svg).
 
 Base URL: https://htmlcsstoimage.app
 Rate limits: 30 renders/min per IP anonymously; 300/min with a free API key (POST /api/keys {"email"}). Identical GET URLs are CDN-cached and do not count.

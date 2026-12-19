@@ -46,7 +46,7 @@ let tab = 'engine', dataUrl = '', engine;
 const OPTS = { width: 800, height: 400 };
 
 const blurbs = {
-  engine: 'Runs Satori + resvg (WebAssembly) on this page. No network request to render; the first render downloads ~4 MB of wasm once, then it is cached.',
+  engine: 'Runs Sumi (Rust compiled to WebAssembly) on this page. No network request to render; the first render downloads ~2.5 MB (wasm + fonts) once, then it is cached.',
   api: 'POSTs to the hosted API (CORS allows any origin), then turns the PNG blob into a data URL with FileReader.',
 };
 function select(t) {

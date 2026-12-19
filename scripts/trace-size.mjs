@@ -4,7 +4,7 @@ import { statSync, readFileSync } from 'node:fs';
 import { globSync } from 'node:fs';
 const entry = process.argv[2] ?? 'api/render.ts';
 const { fileList } = await nodeFileTrace([entry], { base: process.cwd(), processCwd: process.cwd() });
-const files = new Set(fileList.map((f) => f.replace(/\\/g, '/')));
+const files = new Set([...fileList].map((f) => f.replace(/\\/g, '/')));
 const inc = JSON.parse(readFileSync('vercel.json', 'utf8')).functions?.[entry]?.includeFiles;
 if (inc) for (const g of String(inc).replace(/^\{|\}$/g, '').split(',')) for (const f of globSync(g)) if (statSync(f).isFile()) files.add(f.replace(/\\/g, '/'));
 let total = 0; const by = {};

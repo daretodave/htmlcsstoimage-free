@@ -17,15 +17,15 @@ OTHER RECIPES
 - Social/OG card for a blog post or page: render_template "og-card" (title, subtitle, site).
 - Quote card: "quote". Big number for a dashboard or changelog: "stat". Call list_templates to see all variables.
 - Preview of a web page: url_card (a styled browser-window card built from the page's title, description and og:image. It is not a pixel screenshot).
-- Custom design: write HTML+CSS yourself and call render_image (PNG) or render_svg. Call css_support first, because this is not a browser: flexbox yes, grid/float/calc no.
+- Custom design: write HTML+CSS yourself and call render_image (PNG) or render_svg. Call css_support first, because this is not a browser: flexbox yes, real grid/float/calc no.
 - Animation: render_gif with {{t}} (0..1 progress), {{i}}, {{n}} placeholders and math like {{ t*360 }} or {{ sin(t*6.283)*20 }}. Keep it to about 24 frames.
 - When you only need a link (README, email, markdown), use get_image_url or the URL from a render tool. Do not paste base64.
 
 TIPS: set width/height (1200x630 for OG/PR, 1080x1080 for social squares). Give every multi-child element display:flex. Always show the user the rendered image and the URL.`;
 
 const CSS_SUPPORT = `The renderer supports a CSS subset (it is not a browser).
-WORKS: flexbox (display:flex, flex-direction, justify-content, align-items, gap, flex-wrap), position relative/absolute, width/height/padding/margin, linear/radial gradients, box-shadow, border, border-radius, transform, opacity, overflow:hidden, font-size/weight/style, line-height, letter-spacing, text-align, text-shadow, text-overflow, remote <img src> and background-image URLs, inline <svg>.
-DOES NOT WORK: CSS grid, float, calc(), pseudo-elements/classes (:hover, ::before), media queries, JavaScript, custom web fonts (Inter 400/700 is bundled), emoji glyphs.
+WORKS: flexbox (display:flex, flex-direction, justify-content, align-items, gap, flex-wrap), position relative/absolute, width/height/padding/margin, linear/radial gradients, box-shadow, border, border-radius, transform, opacity, overflow:hidden, font-size/weight/style, line-height, letter-spacing, text-align, text-shadow, text-overflow, remote <img src> and background-image URLs (PNG, JPEG, WebP, GIF).
+DOES NOT WORK: real CSS grid (falls back to flex), float, calc(), ::before/::after and :hover, media queries, JavaScript, inline <svg> and SVG images, list markers, custom web fonts (Inter 400/700 is bundled), emoji glyphs.
 RULES: elements with several children need display:flex (block elements default to flex column); set height:100% on a root element to fill a fixed height; selectors in <style>/css: tag, .class, #id, lists, descendant and child combinators.
 GIF: {{t}} (0..1), {{i}}, {{n}} placeholders plus math: + - * / % ( ) sin cos abs round floor ceil sqrt min max pi.`;
 
@@ -47,7 +47,7 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { ...props, frames: { type: 'array', items: { type: 'string' }, description: 'Explicit HTML per frame (alternative to {{t}}).' }, frameCount: { type: 'integer', minimum: 2, maximum: 60, description: 'Default 24.' }, fps: { type: 'integer', minimum: 1, maximum: 30, description: 'Default 12.' }, background: { type: 'string', description: 'GIF has no alpha; default #ffffff.' } } }, annotations: RO },
   { name: 'url_card', description: 'Make a browser-window preview card of any public web page from its title, description and og:image. Not a pixel screenshot. Returns the image plus a URL.',
     inputSchema: { type: 'object', required: ['url'], properties: { url: { type: 'string' }, theme: { type: 'string', enum: ['dark', 'light'] } } }, annotations: { readOnlyHint: true, openWorldHint: true } },
-  { name: 'render_svg', description: 'Render HTML/CSS to SVG markup (text converted to paths). Returns the SVG source as text.',
+  { name: 'render_svg', description: 'Render HTML/CSS to SVG markup: a valid SVG that embeds the rendered PNG as an <image> (not vector, text is not selectable). Returns the SVG source as text.',
     inputSchema: { type: 'object', required: ['html'], properties: props }, annotations: RO },
   { name: 'get_image_url', description: 'Build a cacheable GET URL that renders this HTML on request, for <img src>, og:image, emails or markdown. Does not render.',
     inputSchema: { type: 'object', required: ['html'], properties: { ...props, format: { type: 'string', enum: ['png', 'svg'] } } }, annotations: RO },

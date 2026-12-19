@@ -33,7 +33,7 @@ IMAGE OPTIONS (convert, card, template)
       --width <px>      Default 1200 (card/template use their own defaults)
       --height <px>
       --scale <n>       Pixel ratio, PNG only (default 1)
-      --format <fmt>    png | svg | gif (default: from the -o extension, else png)
+      --format <fmt>    png | svg | gif | mp4 | webm (svg = PNG embedded in an SVG; default: from the -o extension, else png)
       --css <file>      Extra stylesheet (convert)
       --bg <color>      Background color
       --theme <t>       dark | light (card)
@@ -59,13 +59,13 @@ const opts = {
 const die = (m: string): never => { console.error('error: ' + m); process.exit(1); };
 
 async function output(body: Buffer, type: string, a: any, fallbackExt: string) {
-  const ext = type.includes('svg') ? 'svg' : type.includes('gif') ? 'gif' : 'png';
+  const ext = type.includes('svg') ? 'svg' : type.includes('gif') ? 'gif' : type.includes('mp4') ? 'mp4' : type.includes('webm') ? 'webm' : 'png';
   const out = a.out ?? `out.${ext || fallbackExt}`;
   if (out === '-') { process.stdout.write(body); return; }
   writeFileSync(out, body);
   console.error(`wrote ${out} (${(body.length / 1024).toFixed(1)} KB, ${type})`);
 }
-const formatOf = (a: any): string => a.format ?? (a.out?.match(/\.(svg|gif|png)$/i)?.[1]?.toLowerCase() ?? 'png');
+const formatOf = (a: any): string => a.format ?? (a.out?.match(/\.(svg|gif|png|mp4|webm)$/i)?.[1]?.toLowerCase() ?? 'png');
 const num = (v?: string) => (v ? Number(v) : undefined);
 
 async function main() {

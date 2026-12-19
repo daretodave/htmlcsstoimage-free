@@ -1,4 +1,4 @@
-// Fidelity of the current renderer against the reference corpus rendered by the previous Satori + resvg pipeline
+// Fidelity of the current renderer against the reference corpus rendered by the previous (Satori-based) renderer
 // (test/baseline). Usage: npx tsx scripts/fidelity.mjs [--max <percent>]   Writes side-by-side diffs to out/fidelity/.
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,7 +9,7 @@ import { renderLinkCard, linkCardSource } from '../lib/linkcard.js';
 import { pngCases, LINK_INFO, GIF_CASE } from './fidelity-corpus.mjs';
 import { comparePng, diffImage } from './png.mjs';
 
-// Differences that are intentional (see README, "Differences from the Satori pipeline"); they are listed but not gated.
+// Differences that are intentional (see README, "Differences from the previous renderer"); they are listed but not gated.
 const EXPECTED = { entities: 'full Inter coverage (arrow glyph) + 1px auto-height rounding', 'ua-defaults-scale2': 'no list markers, auto-height rounding', images: 'SVG data-URI images are not rendered', 'inline-spans': 'old pipeline dropped spaces between inline tags' };
 const max = Number(process.argv[process.argv.indexOf('--max') + 1]) || null;
 mkdirSync('out/fidelity', { recursive: true });
