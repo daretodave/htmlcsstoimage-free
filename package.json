@@ -1,6 +1,6 @@
 {
   "name": "@davidkit/hcf",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Free HTML & CSS to image: CLI, self-hostable API, MCP server and dashboard. Powered by Sumi (Rust + WebAssembly). No headless browser.",
   "scripts": {
     "start": "tsx cli/cli.ts serve",
