@@ -1,7 +1,7 @@
 name: release
 # Tag a version (git tag v0.1.0 && git push --tags) to test and build it. It publishes @davidkit/hcf to npm ONLY when the repo variable
-# PUBLISH_NPM is "true" and the secret NPM_TOKEN is set (an npm automation token with publish rights to the @davidkit scope); otherwise the
-# publish step is skipped and the run still goes green.
+# PUBLISH_NPM is "true". Auth is either npm Trusted Publishing (OIDC: no token; configure it on the package page, workflow file release.yml) or,
+# for the very first publish that creates the package, a repo secret NPM_TOKEN. With neither enabled the publish step is skipped and the run stays green.
 on:
   push:
     tags: ['v*']
@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, registry-url: 'https://registry.npmjs.org' }
+        with: { node-version: 24, registry-url: 'https://registry.npmjs.org' }
       - run: npm ci
       - run: npx tsc -p .
       - run: npm test
