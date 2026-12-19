@@ -1,0 +1,3 @@
+{
+  "functions": { "api/render.js": { "includeFiles": "fonts/**", "maxDuration": 30 } }
+}

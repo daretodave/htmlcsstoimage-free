@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>htmlcsstoimage.app — free HTML & CSS to image</title>
+<meta name="description" content="Turn HTML and CSS into PNG or SVG images. Free, no signup, powered by Satori. Open source, made with love.">
+<meta property="og:title" content="htmlcsstoimage.app — free HTML & CSS to image">
+<meta property="og:description" content="Free HTML/CSS to image API and playground. No signup. Powered by Satori.">
+<style>
+:root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--fg:#e8e9ee;--mut:#8b90a0;--acc:#ff7a59;--acc2:#7c3aed}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:-.02em}.logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mut);text-decoration:none;margin-left:18px;font-size:14px}nav a:hover{color:var(--fg)}
+.hero{padding:34px 22px 10px;max-width:1300px;margin:auto}
+.hero h1{font-size:clamp(26px,4vw,40px);margin:0 0 6px;letter-spacing:-.03em}
+.hero p{margin:0;color:var(--mut)}
+.app{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1.2fr);gap:16px;padding:18px 22px;max-width:1300px;margin:auto}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card h3{margin:0;padding:10px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+textarea{width:100%;display:block;background:transparent;color:var(--fg);border:0;padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical;outline:none;tab-size:2}
+#html{height:260px}#css{height:130px;border-top:1px solid var(--line)}
+.opts{display:flex;flex-wrap:wrap;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:4px}
+input,select{background:#0b0c10;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;width:96px}
+button,.btn{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:8px;padding:9px 16px;font:600 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.stage{padding:16px;display:grid;place-items:center;min-height:300px;background:repeating-conic-gradient(#1b1d25 0 25%,#14161c 0 50%) 0 0/20px 20px}
+.stage img{max-width:100%;height:auto;border-radius:4px;box-shadow:0 10px 40px #0008}
+#msg{color:var(--mut);font-size:12px}#msg.err{color:#ff6b6b}
+.docs{max-width:1300px;margin:8px auto 60px;padding:0 22px}
+.docs h2{margin-top:36px;letter-spacing:-.02em}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
+code{font-family:ui-monospace,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:5px}pre code{padding:0;background:none}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500}
+footer{text-align:center;color:var(--mut);padding:30px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">htmlcsstoimage<span>.app</span></div>
+  <nav><a href="#api">API</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
+</header>
+
+<section class="hero">
+  <h1>HTML &amp; CSS → image. Free.</h1>
+  <p>No signup, no watermark. Paste markup, get a PNG or SVG — in the browser or over a plain URL.</p>
+</section>
+
+<main class="app">
+  <div class="card">
+    <h3>Markup <span id="msg"></span></h3>
+    <textarea id="html" spellcheck="false"></textarea>
+    <textarea id="css" spellcheck="false" placeholder="/* optional CSS */"></textarea>
+    <div class="opts">
+      <label>Width<input id="width" type="number" value="1200" min="16" max="4000"></label>
+      <label>Height<input id="height" type="number" placeholder="auto" min="16" max="4000"></label>
+      <label>Scale<select id="scale"><option>1</option><option>2</option><option>3</option></select></label>
+      <label>Format<select id="format"><option value="png">PNG</option><option value="svg">SVG</option></select></label>
+      <button id="go">Render</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Preview <span><a class="btn ghost" id="dl" download="image.png" style="padding:4px 10px;font-size:12px">Download</a> <button class="ghost" id="copy" style="padding:4px 10px;font-size:12px">Copy URL</button></span></h3>
+    <div class="stage"><img id="out" alt="Rendered preview"></div>
+  </div>
+</main>
+
+<section class="docs">
+  <h2 id="api">API</h2>
+  <p>Same engine as the playground. <code>GET</code> returns an image you can drop straight into an <code>&lt;img&gt;</code> tag or an <code>og:image</code> meta tag; responses are cached forever per unique input.</p>
+<pre><code>curl -X POST https://htmlcsstoimage.app/api/render \
+  -H 'content-type: application/json' \
+  -d '{"html":"&lt;h1&gt;Hello&lt;/h1&gt;","css":"h1{color:tomato}","width":1200,"height":630}' \
+  -o hello.png
+
+&lt;img src="https://htmlcsstoimage.app/api/render?width=600&amp;html=%3Ch1%3EHi%3C%2Fh1%3E"&gt;</code></pre>
+  <table>
+    <tr><th>Param</th><th>Default</th><th></th></tr>
+    <tr><td><code>html</code></td><td>required</td><td>Markup. <code>&lt;style&gt;</code> blocks are honored.</td></tr>
+    <tr><td><code>css</code></td><td>—</td><td>Extra stylesheet.</td></tr>
+    <tr><td><code>width</code> / <code>height</code></td><td>1200 / auto</td><td>Pixels, 16–4000.</td></tr>
+    <tr><td><code>scale</code></td><td>1</td><td>PNG pixel ratio, 0.25–4.</td></tr>
+    <tr><td><code>format</code></td><td>png</td><td><code>png</code> or <code>svg</code>.</td></tr>
+    <tr><td><code>background</code></td><td>transparent</td><td>Any CSS color.</td></tr>
+  </table>
+
+  <h2 id="limits">What's supported</h2>
+  <p>Rendering uses <a href="https://github.com/vercel/satori">Satori</a>, not a browser. That makes it fast and free to run, but it means a <em>subset</em> of CSS: flexbox layout, absolute positioning, gradients, shadows, borders, border-radius, transforms, opacity, text styling, and remote <code>&lt;img&gt;</code> / <code>background-image</code> URLs. Not supported: CSS grid, <code>float</code>, <code>calc()</code>, pseudo-elements/classes, media queries, JavaScript. Selectors: tag, <code>.class</code>, <code>#id</code>, lists and descendant/child combinators. Bundled font: Inter.</p>
+</section>
+
+<footer>Made with love. Open source (MIT) · powered by <a href="https://github.com/vercel/satori">Satori</a> · <a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+$('html').value = `<div class="card">
+  <div class="badge">NEW</div>
+  <h1>Ship pretty images,<br>not headless browsers.</h1>
+  <p>Social cards, receipts, certificates — straight from HTML.</p>
+</div>`;
+$('css').value = `.card{height:100%;padding:72px;justify-content:center;color:#fff;
+  background:linear-gradient(135deg,#ff7a59,#7c3aed)}
+.badge{align-self:flex-start;background:#fff;color:#7c3aed;font-weight:700;
+  padding:6px 14px;border-radius:999px;font-size:22px}
+h1{font-size:68px;line-height:1.05;margin:24px 0 8px}
+p{font-size:28px;opacity:.9;margin:0}`;
+$('height').value = 630;
+
+let timer, lastUrl;
+function params() {
+  return { html: $('html').value, css: $('css').value, width: $('width').value, height: $('height').value || undefined, scale: $('scale').value, format: $('format').value };
+}
+async function render() {
+  const msg = $('msg'); msg.className = ''; msg.textContent = 'rendering…';
+  const t = performance.now();
+  try {
+    const r = await fetch('/api/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(params()) });
+    if (!r.ok) throw new Error((await r.json()).error || r.statusText);
+    const blob = await r.blob();
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    $('out').src = lastUrl; $('dl').href = lastUrl; $('dl').download = 'image.' + $('format').value;
+    msg.textContent = Math.round(performance.now() - t) + ' ms';
+  } catch (e) { msg.className = 'err'; msg.textContent = e.message; }
+}
+function queue() { clearTimeout(timer); timer = setTimeout(render, 500); }
+for (const id of ['html', 'css', 'width', 'height', 'scale', 'format']) $(id).addEventListener('input', queue);
+$('go').onclick = render;
+$('copy').onclick = async () => {
+  const q = new URLSearchParams(Object.fromEntries(Object.entries(params()).filter(([, v]) => v !== undefined && v !== '')));
+  await navigator.clipboard.writeText(location.origin + '/api/render?' + q);
+  $('copy').textContent = 'Copied!'; setTimeout(() => ($('copy').textContent = 'Copy URL'), 1200);
+};
+render();
+</script>
+</body>
+</html>
