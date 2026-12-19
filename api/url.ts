@@ -16,7 +16,7 @@ export default async function handler(req: any, res: any) {
     if (!p.url) return res.status(400).json({ error: 'Missing "url". Example: /api/url?url=https://example.com' });
     const target = /^https?:\/\//i.test(p.url) ? p.url : 'https://' + p.url;
     const t0 = performance.now();
-    const { body, type, info } = await renderLinkCard(target, { width: Number(p.width) || 1200, height: Number(p.height) || 630, theme: p.theme, format: p.format === 'svg' ? 'svg' : 'png', scale: Number(p.scale) || 1 });
+    const { body, type, info } = await renderLinkCard(target, { width: Number(p.width) || 1200, height: Number(p.height) || 630, theme: p.theme, layout: p.layout, format: p.format === 'svg' ? 'svg' : 'png', scale: Number(p.scale) || 1 });
     const ms = performance.now() - t0;
     res.setHeader('Server-Timing', `render;dur=${Math.round(ms)}`);
     await record(req, { route: 'url', ms, bytes: body.length, format: p.format ?? 'png', status: 200, label: info.host });

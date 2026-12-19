@@ -49,11 +49,13 @@ const SRC = `// shared worker\nexport default async function (ctx: Ctx): Promise
 section('demo endpoint (anonymous)');
 const demo = (source: string, params: any = {}, ip = freshIp()) => post(null, { action: 'demo', source, params }, ip);
 const stat = SAMPLES.find((s) => s.id === 'stat-card')!;
-const before = Number((await fake.get('total:renders')) ?? 0);
+const before = Number((await fake.get('total:renders')) ?? 0), msBefore = Number((await fake.get('total:ms')) ?? 0);
+const hourKey = 'stat:h:' + new Date().toISOString().slice(0, 13).replace(/\D/g, ''), histBefore = Number(((await fake.hgetall(hourKey)) as any)?.n ?? 0);
 let r = await demo(stat.source, stat.params);
 ok('stat card runs for an anonymous visitor', r.status === 200 && r.json.ok && r.json.type === 'image/png' && r.json.bytes > 1000 && Buffer.from(r.json.data, 'base64').readUInt32BE(16) === 1200, r.json);
 ok('response carries ms, cpuMs, logs', typeof r.json.ms === 'number' && typeof r.json.cpuMs === 'number' && Array.isArray(r.json.logs), r.json);
-ok('successful demo run counts toward the global counters', Number(await fake.get('total:renders')) === before + 1 && Number(await fake.get('total:ms')) > 0);
+ok('a successful demo run counts as one render on the live counter but adds no render time (it is not a renderer measurement)', Number(await fake.get('total:renders')) === before + 1 && Number((await fake.get('total:ms')) ?? 0) === msBefore);
+ok('demo runs stay out of the hourly speed histogram (so dashboard render times are not polluted)', Number(((await fake.hgetall(hourKey)) as any)?.n ?? 0) === histBefore);
 
 r = await demo(`export default async function (ctx: Ctx) { while (true) {} }`);
 ok('CPU loop is interrupted (about 1.5 s)', r.json.ok === false && /CPU/i.test(r.json.error) && r.json.cpuMs >= 1400 && r.json.ms < 4000, r.json);

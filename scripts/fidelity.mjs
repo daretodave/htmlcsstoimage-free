@@ -10,7 +10,7 @@ import { pngCases, LINK_INFO, GIF_CASE } from './fidelity-corpus.mjs';
 import { comparePng, diffImage } from './png.mjs';
 
 // Differences that are intentional (see README, "Differences from the previous renderer"); they are listed but not gated.
-const EXPECTED = { entities: 'full Inter coverage (arrow glyph) + 1px auto-height rounding', 'ua-defaults-scale2': 'no list markers, auto-height rounding', images: 'SVG data-URI images are not rendered', 'inline-spans': 'old pipeline dropped spaces between inline tags' };
+const EXPECTED = { linkcard: 'URL card redesigned on purpose (split layout, themes); no longer comparable to the old baseline', entities: 'full Inter coverage (arrow glyph) + 1px auto-height rounding', 'ua-defaults-scale2': 'no list markers, auto-height rounding', images: 'SVG data-URI images are not rendered', 'inline-spans': 'old pipeline dropped spaces between inline tags' };
 const max = Number(process.argv[process.argv.indexOf('--max') + 1]) || null;
 mkdirSync('out/fidelity', { recursive: true });
 const rows = [];

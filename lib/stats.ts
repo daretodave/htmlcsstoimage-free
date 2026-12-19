@@ -15,12 +15,17 @@ export async function record(req: any, e: { route: string; ms: number; bytes?: n
   try {
     const now = new Date(), hh = hourKey(now), dd = hh.slice(0, 8), g = geoOf(req), ms = Math.round(e.ms);
     const p = redis.pipeline();
-    const hk = `stat:h:${hh}`;
-    p.hincrby(hk, 'n', 1); p.hincrby(hk, 'ms', ms); p.hincrby(hk, 'b' + bucketOf(ms), 1); if (e.status >= 400) p.hincrby(hk, 'err', 1); p.expire(hk, 8 * 86400);
-    if (e.status < 400) { p.incr('total:renders'); p.incrby('total:ms', Math.max(0, ms)); } // all-time counters shown live on the home page
-    const ck = `stat:c:${dd}`; p.hincrby(ck, g.cc, 1); p.expire(ck, 8 * 86400);
+    // A Worker run is timed end to end (sandbox, network, sometimes Claude), so it is NOT a render time: it stays out of the speed histogram, the
+    // per-key history and the dashboard. It still counts as one render on the home-page counter, but adds no "time spent rendering".
+    const worker = e.route === 'worker' || e.route === 'demo';
+    if (!worker) {
+      const hk = `stat:h:${hh}`;
+      p.hincrby(hk, 'n', 1); p.hincrby(hk, 'ms', ms); p.hincrby(hk, 'b' + bucketOf(ms), 1); if (e.status >= 400) p.hincrby(hk, 'err', 1); p.expire(hk, 8 * 86400);
+    }
+    if (e.status < 400) { p.incr('total:renders'); if (!worker) p.incrby('total:ms', Math.max(0, ms)); } // all-time counters shown live on the home page
+    if (!worker) { const ck = `stat:c:${dd}`; p.hincrby(ck, g.cc, 1); p.expire(ck, 8 * 86400); }
     const key = extractKey(req);
-    if (key && e.status < 400) {
+    if (key && e.status < 400 && !worker) {
       const hl = `hist:${hash(key)}`;
       p.lpush(hl, JSON.stringify({ t: now.getTime(), route: e.route, ms, bytes: e.bytes ?? 0, fmt: e.format ?? '', cc: g.cc, city: g.city, label: (e.label ?? '').slice(0, 60) }));
       p.ltrim(hl, 0, 499); p.expire(hl, 30 * 86400);

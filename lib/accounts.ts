@@ -96,7 +96,7 @@ export async function dashboard(acct: string) {
     const m = out[i * 2] ?? {}; if (!m.type) return;
     const origins = m.origins ? (Array.isArray(m.origins) ? m.origins : JSON.parse(m.origins)) : undefined;
     keys.push({ id, name: m.name, type: m.type, hint: m.hint, created: Number(m.created), rotated: m.rotated ? Number(m.rotated) : undefined, origins });
-    for (const e of (out[i * 2 + 1] ?? []) as any[]) { const ev = typeof e === 'string' ? JSON.parse(e) : e; events.push({ ...ev, keyId: id }); }
+    for (const e of (out[i * 2 + 1] ?? []) as any[]) { const ev = typeof e === 'string' ? JSON.parse(e) : e; if (ev.route === 'worker' || ev.route === 'demo') continue; /* Worker runs are not render times */ events.push({ ...ev, keyId: id }); }
   });
   events.sort((a, b) => b.t - a.t);
   return { keys: keys.sort((a, b) => b.created - a.created), events: events.slice(0, 500) };

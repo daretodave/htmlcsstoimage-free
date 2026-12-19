@@ -246,7 +246,13 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .fe-tabs .fe-copy{margin-left:auto;background:transparent}
 .fe-code{margin:0;background:#08090d;border:1px solid #20222d;border-radius:12px;padding:14px 16px;font:12.5px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c9cfe0;overflow:auto;max-height:330px;white-space:pre;tab-size:2;min-height:150px}
 .tk-tag{color:#ff8f6b}.tk-attr{color:#e9c46a}.tk-str{color:#9be37f}.tk-pun{color:#6f7690}.tk-com{color:#5d647c;font-style:italic}
-.tk-sel{color:#c4a1ff}.tk-prop{color:#7dd3fc}.tk-num{color:#f6a8ff}.tk-fn{color:#82aaff}.tk-kw{color:#ff79c6}.tk-type{color:#f0abfc}.ed{position:relative;display:block;width:100%}.ed>textarea{position:relative;display:block;background:transparent!important;color:transparent!important;caret-color:#e9ecf3;overflow:auto;white-space:pre;resize:vertical}.ed>textarea::selection{background:#ff7a5955;color:transparent}.ed>textarea::placeholder{color:#5d647c}.ed>pre.ed-hl{position:absolute;margin:0;overflow:hidden;pointer-events:none;white-space:pre;border:0;color:var(--fg,#e9ecf3)}.tk-expr{color:#34d399;background:#34d39914;border-radius:4px;padding:0 2px}
+.tk-sel{color:#c4a1ff}.tk-prop{color:#7dd3fc}.tk-num{color:#f6a8ff}.tk-fn{color:#82aaff}.tk-kw{color:#ff79c6}.tk-type{color:#f0abfc}
+.uc2{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:22px;align-items:start}.uc-side{display:grid;gap:12px;min-width:0}.uc-form{display:grid;gap:10px}.uc-l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.uc-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut)}.uc-chips button{background:#0e0f15;border:1px solid var(--line);color:var(--fg);border-radius:99px;padding:5px 11px;font-size:13px}.uc-chips button:hover{border-color:var(--acc)}
+.uc-seg{display:flex;flex-wrap:wrap;gap:6px}.uc-seg button{background:#0e0f15;border:1px solid var(--line);color:var(--mut);border-radius:9px;padding:8px 12px;font-size:14px}.uc-seg button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.uc-req pre{margin:0;white-space:pre-wrap;word-break:break-all;overflow:visible;max-height:none}.uc-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.uc-dl{text-decoration:none;display:inline-flex;align-items:center;padding:9px 14px;border:1px solid var(--line);border-radius:9px;color:var(--fg);font-size:14px}.uc-st{font-size:13px;color:var(--mut)}
+.uc-stage{position:relative;border-radius:16px;overflow:hidden;background:repeating-conic-gradient(#14161d 0 25%,#0f1117 0 50%) 0 0/20px 20px;border:1px solid var(--line);min-height:220px;display:flex;align-items:center;justify-content:center}.uc-stage img{display:block;width:100%;height:auto;transition:opacity .25s}.uc-busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;background:rgba(8,9,13,.6);color:#fff;font-weight:600}.uc-busy i{width:22px;height:22px;border-radius:50%;border:3px solid #ffffff2a;border-top-color:var(--acc);animation:sp .8s linear infinite}
+@media(max-width:860px){.uc2{grid-template-columns:minmax(0,1fr)}}.ed{position:relative;display:block;width:100%}.ed>textarea{position:relative;display:block;background:transparent!important;color:transparent!important;caret-color:#e9ecf3;overflow:auto;white-space:pre;resize:vertical}.ed>textarea::selection{background:#ff7a5955;color:transparent}.ed>textarea::placeholder{color:#5d647c}.ed>pre.ed-hl{position:absolute;margin:0;overflow:hidden;pointer-events:none;white-space:pre;border:0;color:var(--fg,#e9ecf3)}.tk-expr{color:#34d399;background:#34d39914;border-radius:4px;padding:0 2px}
 .fe-run{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fe-run button{padding:7px 13px;font-size:13px}.fe-ms{font-size:12px;color:var(--mut)}
 .fe-out{flex-basis:100%}.fe-out img{display:block;width:100%;max-width:420px;border-radius:10px;border:1px solid var(--line);animation:tilein .4s both}
@@ -595,13 +601,22 @@ export default async function (ctx: Ctx): Promise&lt;Result&gt; {
 
   <div class="sec" id="urlcard">
     <h2>URL → image card <span class="pill">new</span></h2>
-    <p>Paste any public link and get a browser-window card built from its title, description and og:image. Same engine, zero browsers. <em>Honest note: this is a link-preview card, not a pixel screenshot, because we don't run a browser.</em></p>
-    <div class="urlbox">
-      <div>
-        <form id="uform" class="row"><input id="uurl" type="text" value="https://github.com/daretodave/htmlcsstoimage-free" placeholder="https://…" style="flex:1;min-width:200px;width:auto"><select id="utheme" style="width:90px"><option>dark</option><option>light</option></select><button>Make card</button></form>
-        <pre style="margin-top:12px"><code id="ucode" data-lang="http"></code></pre>
+    <p>Paste any public link and get a designed preview card from its title, description and social image: cleaned-up text, a colour taken from the site, four themes. Same engine, zero browsers. <em>Honest note: it's a link-preview card, not a pixel screenshot, because we don't run a browser.</em></p>
+    <div class="urlbox uc2">
+      <div class="uc-side">
+        <form id="uform" class="uc-form">
+          <label class="uc-l" for="uurl">Any public link</label>
+          <div class="row"><input id="uurl" type="text" value="https://github.com/daretodave/htmlcsstoimage-free" placeholder="https://…" style="flex:1;min-width:180px;width:auto" autocomplete="off" spellcheck="false"><button id="ugo">Make card</button></div>
+          <div class="uc-chips" id="uchips" aria-label="Examples"><span>Try:</span><button type="button" data-u="https://github.com/daretodave/htmlcsstoimage-free">GitHub repo</button><button type="button" data-u="https://vercel.com">Vercel</button><button type="button" data-u="https://en.wikipedia.org/wiki/Aurora">Wikipedia</button><button type="button" data-u="https://example.com">example.com</button></div>
+          <div class="uc-l">Theme</div>
+          <div class="uc-seg" id="utheme" role="radiogroup" aria-label="Theme"><button type="button" role="radio" aria-checked="true" data-v="dark" class="on">Dark</button><button type="button" role="radio" aria-checked="false" data-v="light">Light</button><button type="button" role="radio" aria-checked="false" data-v="midnight">Midnight</button><button type="button" role="radio" aria-checked="false" data-v="aurora">Aurora</button></div>
+          <div class="uc-l">Size</div>
+          <div class="uc-seg" id="usize" role="radiogroup" aria-label="Size"><button type="button" role="radio" aria-checked="true" data-v="1200x630" class="on">Social 1200×630</button><button type="button" role="radio" aria-checked="false" data-v="1080x1080">Square</button><button type="button" role="radio" aria-checked="false" data-v="1080x1350">Portrait</button></div>
+        </form>
+        <div class="uc-req"><pre><code id="ucode" data-lang="http"></code></pre></div>
+        <div class="uc-act"><button type="button" class="ghost" id="ucopy">Copy URL</button><button type="button" class="ghost" id="ushort" title="A short go.kit.dave.blue link">Short link</button><a class="ghost uc-dl" id="udl" download="link-card.png" href="#">Download</a><span class="uc-st" id="ust" aria-live="polite"></span></div>
       </div>
-      <div class="stage" style="border-radius:12px;min-height:200px"><img id="uimg" alt="URL card preview"></div>
+      <div class="uc-stage" id="ustage"><img id="uimg" alt="URL card preview"><div class="uc-busy" id="ubusy" hidden><i></i>Building the card…</div></div>
     </div>
   </div>
 
@@ -786,13 +801,29 @@ lazyOnce(document.getElementById('gallery'), () => fetch('/api/templates').then(
   $('gallery').onclick = async (e) => { const u = e.target.dataset?.url; if (u) { await navigator.clipboard.writeText(u); e.target.textContent = 'Copied!'; setTimeout(() => (e.target.textContent = 'Copy URL'), 1200); } };
 }));
 // URL card
+const UC = { theme: 'dark', size: '1200x630', lastUrl: '' };
+function ucQuery() { const [w, h] = UC.size.split('x'); return new URLSearchParams({ url: $('uurl').value.trim(), theme: UC.theme, width: w, height: h }); }
 function makeCard() {
-  const q = new URLSearchParams({ url: $('uurl').value.trim(), theme: $('utheme').value });
+  const q = ucQuery(), full = 'https://hcf.kit.dave.blue/api/url?' + q;
+  UC.lastUrl = full; $('ubusy').hidden = false; $('ust').textContent = ''; $('uimg').style.opacity = '.35';
   $('uimg').src = '/api/url?' + q;
-  $('ucode').textContent = 'GET https://hcf.kit.dave.blue/api/url?' + q;
+  $('ucode').textContent = 'GET ' + full;
 }
+$('uimg').onload = () => { $('ubusy').hidden = true; $('uimg').style.opacity = '1'; $('udl').href = $('uimg').src; $('ust').textContent = 'Done. Save it, copy the URL, or make a short link.'; if (window.hcfCounterBump) window.hcfCounterBump(); };
+$('uimg').onerror = () => { $('ubusy').hidden = true; $('uimg').style.opacity = '1'; fetch($('uimg').src).then((r) => r.json()).then((j) => { $('ust').textContent = 'Could not build that card: ' + j.error; }).catch(() => { $('ust').textContent = 'Could not build that card.'; }); };
 $('uform').onsubmit = (e) => { e.preventDefault(); makeCard(); };
-$('uimg').onerror = () => { fetch($('uimg').src).then((r) => r.json()).then((j) => ($('ucode').textContent = 'Error: ' + j.error)).catch(() => {}); };
+for (const [gid, key] of [['utheme', 'theme'], ['usize', 'size']]) $(gid).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; UC[key] = b.dataset.v; $(gid).querySelectorAll('button').forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); makeCard(); });
+$('uchips').addEventListener('click', (e) => { const b = e.target.closest('button[data-u]'); if (!b) return; $('uurl').value = b.dataset.u; makeCard(); });
+$('ucopy').onclick = async () => { try { await navigator.clipboard.writeText(UC.lastUrl); $('ust').textContent = 'URL copied.'; } catch { $('ust').textContent = 'Copy failed: select the request above.'; } };
+$('ushort').onclick = async () => {
+  $('ust').textContent = 'Shortening…';
+  try {
+    const r = await fetch('https://go.kit.dave.blue/api/links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: UC.lastUrl }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.message || j.error);
+    try { await navigator.clipboard.writeText(j.short); } catch {}
+    $('ust').innerHTML = 'Short link copied: <b></b>'; $('ust').querySelector('b').textContent = j.short;
+  } catch (e) { $('ust').textContent = 'Could not shorten: ' + e.message; }
+};
 lazyOnce(document.getElementById('urlcard'), makeCard);
 
 lazyOnce(document.getElementById('app'), () => render());
