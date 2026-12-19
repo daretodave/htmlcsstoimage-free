@@ -108,7 +108,7 @@ export async function* assist(o: { owner: string; request: string; source?: stri
 }
 
 /** The anonymous demo's Claude call: metered per IP per UTC day (WORKERS_DEMO_CLAUDE_DAILY, default 3) on top of the shared global AI_DAILY_CAP. */
-export async function callClaudeDemo(o: { ipHash: string; prompt: string; system?: string; maxTokens?: number }): Promise<{ text: string; remaining: number }> {
+export async function callClaudeDemo(o: { ipHash: string; prompt: string; system?: string; maxTokens?: number }): Promise<{ text: string; remaining: number; cached?: boolean }> {
   const prompt = String(o.prompt ?? '');
   if (prompt.trim().length < 1) throw new ClaudeError('ctx.claude needs a prompt.', 'bad_prompt', 400);
   if (prompt.length > 1500) throw new ClaudeError('In the demo, prompts are limited to 1500 characters.', 'bad_prompt', 400);
