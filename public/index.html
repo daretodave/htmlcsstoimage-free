@@ -241,7 +241,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .fe-tabs .fe-copy{margin-left:auto;background:transparent}
 .fe-code{margin:0;background:#08090d;border:1px solid #20222d;border-radius:12px;padding:14px 16px;font:12.5px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c9cfe0;overflow:auto;max-height:330px;white-space:pre;tab-size:2;min-height:150px}
 .tk-tag{color:#ff8f6b}.tk-attr{color:#e9c46a}.tk-str{color:#9be37f}.tk-pun{color:#6f7690}.tk-com{color:#5d647c;font-style:italic}
-.tk-sel{color:#c4a1ff}.tk-prop{color:#7dd3fc}.tk-num{color:#f6a8ff}.tk-fn{color:#82aaff}.tk-kw{color:#ff79c6}.tk-expr{color:#34d399;background:#34d39914;border-radius:4px;padding:0 2px}
+.tk-sel{color:#c4a1ff}.tk-prop{color:#7dd3fc}.tk-num{color:#f6a8ff}.tk-fn{color:#82aaff}.tk-kw{color:#ff79c6}.tk-type{color:#f0abfc}.tk-expr{color:#34d399;background:#34d39914;border-radius:4px;padding:0 2px}
 .fe-run{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fe-run button{padding:7px 13px;font-size:13px}.fe-ms{font-size:12px;color:var(--mut)}
 .fe-out{flex-basis:100%}.fe-out img{display:block;width:100%;max-width:420px;border-radius:10px;border:1px solid var(--line);animation:tilein .4s both}
@@ -324,7 +324,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
           <div class="sbx-tabs"><div class="seg2" id="sbxmode"><button type="button" class="on" data-m="image">Image</button><button type="button" data-m="video">Video</button></div><div class="seg2" id="sbxtab"><button type="button" class="on" data-t="html">HTML</button><button type="button" data-t="css">CSS</button></div></div>
           <textarea id="sbxhtml" class="sbx-code" spellcheck="false" aria-label="HTML"></textarea>
           <textarea id="sbxcss" class="sbx-code" spellcheck="false" aria-label="CSS" hidden></textarea>
-          <div class="sbx-actions"><button type="button" id="sbxrender">Render</button><button type="button" class="ghost" id="sbxurl">Get a URL</button><button type="button" class="ghost" id="sbxsub">Submit to gallery</button><span id="sbxstat" class="sbx-stat" aria-live="polite"></span></div>
+          <div class="sbx-actions"><button type="button" id="sbxrender">Render</button><button type="button" class="ghost" id="sbxurl">Get a URL</button><button type="button" class="ghost" id="sbxshort" title="A short go.kit.dave.blue link to this render">Short link</button><button type="button" class="ghost" id="sbxsub">Submit to gallery</button><span id="sbxstat" class="sbx-stat" aria-live="polite"></span></div>
           <div class="sbx-sub" id="sbxsubf" hidden>
             <b>Share it with everyone</b>
             <p>Reviewed by hand before it is listed on <a href="/templates">/templates</a>. Shown as <b id="sbxwho">…</b>. Safe for work only.</p>
@@ -334,7 +334,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
         </div>
         <div class="sbx-right">
           <div class="sbx-stage"><img id="sbximg" alt="Rendered result"><video id="sbxvid" muted loop playsinline autoplay hidden></video><div class="sbx-busy" id="sbxbusy" hidden><div class="spin"></div></div></div>
-          <pre class="sbx-out" id="sbxout" hidden></pre>
+          <pre class="sbx-out" id="sbxout" data-lang="auto" hidden></pre>
         </div>
       </div>
     </div>
@@ -417,7 +417,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <div class="two"><label>Size<select id="tsize"><option value="480x270">480 × 270</option><option value="640x360" selected>640 × 360</option><option value="960x540">960 × 540</option></select></label><label>Format<select id="tfmt"><option value="mp4">MP4</option><option value="webm">WebM</option><option value="gif">GIF</option></select></label></div>
       <div class="row"><button type="button" id="trender">Render clip</button><button type="button" class="ghost" id="tdice">Surprise me</button></div>
       <p class="note" id="tstat" aria-live="polite">Nothing rendered yet.</p>
-      <details class="treq"><summary>Show the request</summary><pre id="treq"></pre></details>
+      <details class="treq"><summary>Show the request</summary><pre id="treq" data-lang="auto"></pre></details>
     </div>
   </div>
 </div>
@@ -446,7 +446,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
 <section class="docs">
   <h2 id="api">API</h2>
   <p>Same engine as the playground. <code>GET</code> returns an image you can drop straight into an <code>&lt;img&gt;</code> tag or an <code>og:image</code> meta tag; responses are cached forever per unique input.</p>
-<pre><code>curl -X POST https://hcf.kit.dave.blue/api/render \
+<pre><code data-lang="sh">curl -X POST https://hcf.kit.dave.blue/api/render \
   -H 'content-type: application/json' \
   -d '{"html":"&lt;h1&gt;Hello&lt;/h1&gt;","css":"h1{color:tomato}","width":1200,"height":630}' \
   -o hello.png
@@ -485,7 +485,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
     <div class="urlbox">
       <div>
         <form id="uform" class="row"><input id="uurl" type="text" value="https://github.com/daretodave/htmlcsstoimage-free" placeholder="https://…" style="flex:1;min-width:200px;width:auto"><select id="utheme" style="width:90px"><option>dark</option><option>light</option></select><button>Make card</button></form>
-        <pre style="margin-top:12px"><code id="ucode"></code></pre>
+        <pre style="margin-top:12px"><code id="ucode" data-lang="http"></code></pre>
       </div>
       <div class="stage" style="border-radius:12px;min-height:200px"><img id="uimg" alt="URL card preview"></div>
     </div>
@@ -494,7 +494,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
   <div class="sec" id="gif">
     <h2>Animated GIFs <span class="pill">new</span></h2>
     <p>Use <code>{{t}}</code> (0 → 1 progress), <code>{{i}}</code>, <code>{{n}}</code> and math in your HTML/CSS, then ask for <code>format=gif</code>. Pick GIF in the playground above for a live example.</p>
-<pre><code>curl -X POST https://hcf.kit.dave.blue/api/render -H 'content-type: application/json' -d '{
+<pre><code data-lang="sh">curl -X POST https://hcf.kit.dave.blue/api/render -H 'content-type: application/json' -d '{
   "format": "gif", "width": 300, "height": 200, "fps": 15, "frameCount": 24, "background": "#0e0f13",
   "html": "&lt;div style=\"display:flex;width:100%;height:100%;align-items:center;justify-content:center\"&gt;&lt;div style=\"display:flex;width:80px;height:80px;background:#ff7a59;border-radius:{{ 10+t*30 }}px;transform:rotate({{ t*360 }}deg)\"&gt;&lt;/div&gt;&lt;/div&gt;"
 }' -o spin.gif</code></pre>
@@ -505,10 +505,10 @@ details.fun summary small{color:var(--mut);font-weight:400}
     <h2>Add us to Claude for epic PR images <span class="pill">MCP</span></h2>
     <p>Our MCP server lets Claude (or Cursor, or any MCP client) generate header images for your pull requests, releases and posts, then drop a permanent URL into the description. No uploads, no keys.</p>
     <div class="steps" style="margin-top:22px">
-      <div class="step"><b>Claude Code</b><pre><code>claude mcp add --transport http \
+      <div class="step"><b>Claude Code</b><pre><code data-lang="sh">claude mcp add --transport http \
   htmlcsstoimage https://hcf.kit.dave.blue/mcp</code></pre></div>
       <div class="step"><b>Claude Desktop / claude.ai</b><br><small style="color:var(--mut)">Settings → Connectors → Add custom connector →</small><pre><code>https://hcf.kit.dave.blue/mcp</code></pre></div>
-      <div class="step"><b>Cursor, Windsurf &amp; others</b><pre><code>{ "mcpServers": { "htmlcsstoimage": {
+      <div class="step"><b>Cursor, Windsurf &amp; others</b><pre><code data-lang="js">{ "mcpServers": { "htmlcsstoimage": {
   "url": "https://hcf.kit.dave.blue/mcp" } } }</code></pre></div>
     </div>
     <p style="margin-top:18px"><b>Then just say:</b> <code>make an epic PR image for this pull request</code> or use the built-in prompt <code>/mcp__htmlcsstoimage__pr_image</code>. Claude calls <code>render_template("pr-banner")</code> and embeds the URL as <code>![](url)</code>.</p>
@@ -520,7 +520,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
     <div class="fun-body">
       <p style="color:var(--mut);margin-top:0">An SVG is just text. Every language can print text. So here's the same card with no browser, no library, and no us. Pipe it to <code>rsvg-convert</code> or <code>resvg</code> if you need a PNG.</p>
       <div class="tabs" id="tabs"></div>
-      <div class="fun-grid"><pre><code id="code"></code></pre><div class="fun-prev" id="prev"></div></div>
+      <div class="fun-grid"><pre><code id="code" data-lang="auto"></code></pre><div class="fun-prev" id="prev"></div></div>
       <p style="color:var(--mut);margin-bottom:0;font-size:13px">To get a PNG: <code>resvg card.svg card.png</code> · <code>rsvg-convert card.svg -o card.png</code> · <code>magick card.svg card.png</code></p>
     </div>
   </details>
@@ -533,14 +533,14 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <a class="btn ghost" href="https://codespaces.new/daretodave/htmlcsstoimage-free">Open in Codespaces</a>
       <a class="btn ghost" href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a>
     </div>
-<pre style="margin:0"><code>git clone https://github.com/daretodave/htmlcsstoimage-free && cd htmlcsstoimage-free
+<pre style="margin:0"><code data-lang="sh">git clone https://github.com/daretodave/htmlcsstoimage-free && cd htmlcsstoimage-free
 npm install &amp;&amp; npm start        # http://localhost:3000, unlimited
 docker build -t hcf . &amp;&amp; docker run -p 3000:3000 hcf</code></pre>
   </div>
 
   <h2 id="mcp">MCP server for AI agents</h2>
   <p>Let Claude, Cursor or any MCP client draw images for you. Remote, stateless, free: <code>https://hcf.kit.dave.blue/mcp</code>. Tools: <code>render_image</code>, <code>render_svg</code>, <code>get_image_url</code>, <code>css_support</code>. Docs for models: <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/openapi.json">OpenAPI</a>.</p>
-<pre><code>claude mcp add --transport http htmlcsstoimage https://hcf.kit.dave.blue/mcp
+<pre><code data-lang="sh">claude mcp add --transport http htmlcsstoimage https://hcf.kit.dave.blue/mcp
 
 { "mcpServers": { "htmlcsstoimage": { "url": "https://hcf.kit.dave.blue/mcp" } } }</code></pre>
 
@@ -1213,19 +1213,28 @@ window.hcfHL = (() => {
       else if (qs.get('sandbox')) openSbx(); }
 
     // ----- permanent short URL for what is on screen (uses the token; safe-for-work enforced server side) -----
-    $s('sbxurl').onclick = async () => {
+    const makeUrl = async (short) => {
       await ensureKey(); stat('Saving…');
       try {
         const q = reqNow();
         const r = await fetch('/api/templates', { method: 'POST', headers: authH(), body: JSON.stringify({ name: 'Sandbox', html: q.html, css: q.css, width: q.width, height: q.height, format: q.format === 'mp4' ? 'mp4' : 'png', duration: q.duration, fps: q.fps }) });
         const j = await r.json(); if (!r.ok) throw new Error(j.error);
-        const out = $s('sbxout'); out.hidden = false; out.textContent = j.url + '\n\n<img src="' + j.url + '">   or   curl -o out.' + (q.format === 'mp4' ? 'mp4' : 'png') + ' ' + j.url;
-        try { await navigator.clipboard.writeText(j.url); } catch {}
-        stat('URL copied. It renders on demand and is cached.');
-      } catch (e) { stat('Could not save: ' + e.message); }
+        let url = j.url;
+        if (short) {
+          const sr = await fetch('https://go.kit.dave.blue/api/links', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: j.url }) });
+          const sj = await sr.json(); if (!sr.ok) throw new Error(sj.message || sj.error);
+          url = sj.short;
+        }
+        const out = $s('sbxout'); out.hidden = false; out.textContent = url + '\n\n<img src="' + url + '">   or   curl -L -o out.' + (q.format === 'mp4' ? 'mp4' : 'png') + ' ' + url;
+        try { await navigator.clipboard.writeText(url); } catch {}
+        stat((short ? 'Short link' : 'URL') + ' copied. It renders on demand and is cached.');
+      } catch (e) { stat('Could not ' + (short ? 'shorten' : 'save') + ': ' + e.message); }
     };
+    $s('sbxurl').onclick = () => makeUrl(false);
+    $s('sbxshort').onclick = () => makeUrl(true);
   }
 }
 </script>
+<script src="/hl.js" defer></script>
 </body>
 </html>
