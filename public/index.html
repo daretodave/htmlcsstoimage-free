@@ -181,6 +181,14 @@ details.fun summary small{color:var(--mut);font-weight:400}
     </div>
   </details>
 
+  <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0">
+    <b>Need no limits? Clone us.</b> Rate limits only exist when Redis is configured, so your own copy renders as much as your server can take.
+    <div style="margin:12px 0"><a class="btn" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free">▲ Deploy to Vercel</a> <a class="btn ghost" href="https://github.com/daretodave/htmlcsstoimage-free">View on GitHub</a></div>
+<pre style="margin:0"><code>git clone https://github.com/daretodave/htmlcsstoimage-free && cd htmlcsstoimage-free
+npm install &amp;&amp; npm start        # http://localhost:3000, unlimited
+docker build -t hcf . &amp;&amp; docker run -p 3000:3000 hcf</code></pre>
+  </div>
+
   <h2 id="mcp">MCP server for AI agents</h2>
   <p>Let Claude, Cursor or any MCP client draw images for you. Remote, stateless, free: <code>https://htmlcsstoimage.app/mcp</code>. Tools: <code>render_image</code>, <code>render_svg</code>, <code>get_image_url</code>, <code>css_support</code>. Docs for models: <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/openapi.json">OpenAPI</a>.</p>
 <pre><code>claude mcp add --transport http htmlcsstoimage https://htmlcsstoimage.app/mcp

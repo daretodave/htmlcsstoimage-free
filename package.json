@@ -4,7 +4,8 @@
   "description": "Free HTML/CSS to image, powered by Satori",
   "scripts": {
     "dev": "vercel dev",
-    "test": "node scripts/smoke.js"
+    "test": "node scripts/smoke.js",
+    "start": "tsx scripts/server.ts"
   },
   "keywords": [],
   "author": "",
@@ -16,7 +17,8 @@
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "satori": "^0.67.1",
-    "satori-html": "^0.3.2"
+    "satori-html": "^0.3.2",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@vercel/node": "^42.0.0",
