@@ -1,7 +1,7 @@
 // Runs the BUILT browser bundle (dist-cdn/hcf/hcf.js) in Node with wasm bytes injected, and compares with the native Node pipeline.
 // Usage: npx tsx scripts/browser-parity.mjs   (run `node scripts/build-browser.mjs` first)
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
+import { decodePng } from './png.mjs';
 import { cases } from './browser-corpus.mjs';
 import { renderImage } from '../lib/render.js';
 
@@ -9,34 +9,12 @@ const D = 'dist-cdn/hcf/';
 const Hcf = (await import('../' + D + 'hcf.js')).default;
 const bytes = (p) => new Uint8Array(readFileSync(D + p));
 
-function decodePng(buf) {
-  let o = 8, w, h, bd, ct; const idat = [];
-  while (o < buf.length) {
-    const len = buf.readUInt32BE(o), type = buf.toString('latin1', o + 4, o + 8), d = buf.subarray(o + 8, o + 8 + len);
-    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); bd = d[8]; ct = d[9]; }
-    if (type === 'IDAT') idat.push(d);
-    o += 12 + len;
-  }
-  if (bd !== 8 || ct !== 6) throw new Error('expected 8-bit RGBA, got ' + bd + '/' + ct);
-  const raw = inflateSync(Buffer.concat(idat)), bpp = 4, stride = w * bpp, out = Buffer.alloc(h * stride);
-  for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)], src = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    for (let x = 0; x < stride; x++) {
-      const a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y ? out[(y - 1) * stride + x] : 0, c = x >= bpp && y ? out[(y - 1) * stride + x - bpp] : 0;
-      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
-      const pred = f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
-      out[y * stride + x] = (src[x] + pred) & 255;
-    }
-  }
-  return { w, h, px: out };
-}
-
 const t0 = performance.now();
 await Hcf.init({
-  satoriWasm: bytes('layout.wasm'), resvgWasm: bytes('resvg.wasm'),
+  wasm: bytes('sumi_bg.wasm'),
   fonts: [
-    { name: 'Inter', weight: 400, data: bytes('fonts/inter-latin-400-normal.woff') },
-    { name: 'Inter', weight: 700, data: bytes('fonts/inter-latin-700-normal.woff') },
+    { name: 'Inter', weight: 400, data: bytes('fonts/Inter-400.ttf') },
+    { name: 'Inter', weight: 700, data: bytes('fonts/Inter-700.ttf') },
   ],
 });
 const initMs = performance.now() - t0;
@@ -85,5 +63,6 @@ console.log('fromQuery html ok:', q.startsWith('data:image/png;base64,'));
 const tq = await Hcf.fromQuery('?template=pr-banner&title=Hi&repo=a/b');
 console.log('fromQuery template ok:', tq.startsWith('data:image/png;base64,'));
 const sv = await Hcf.toSvg('<b>x</b>', { width: 100 });
-console.log('toSvg ok:', sv.startsWith('<svg'));
+console.log('toSvg ok:', sv.startsWith('<svg') && sv.includes('<image'));
+console.log('videoSupported (Node has no WebCodecs):', Hcf.videoSupported());
 process.exit(worst > 1 ? 1 : 0);

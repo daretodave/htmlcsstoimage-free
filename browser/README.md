@@ -12,7 +12,7 @@ jsDelivr (this package):
 <script type="module" src="https://cdn.jsdelivr.net/npm/@davidkit/hcf-browser/hcf.js"></script>
 ```
 
-npm: `npm i @davidkit/hcf-browser` then `import Hcf from '@davidkit/hcf-browser'` (your bundler must copy `layout.wasm`, `resvg.wasm` and `fonts/` next to the output, or pass URLs to `Hcf.init({ base })`).
+npm: `npm i @davidkit/hcf-browser` then `import Hcf from '@davidkit/hcf-browser'` (your bundler must copy `sumi_bg.wasm` and `fonts/` next to the output, or pass URLs to `Hcf.init({ base })`). Includes `Hcf.toVideo()` for in-browser MP4.
 
 ## One script tag
 
@@ -34,8 +34,14 @@ import Hcf from 'https://www.dave.blue/lib/hcf/hcf.js';   // jsDelivr: https://c
 const url  = await Hcf.toDataURL('<h1>Hi</h1>', { width: 600, height: 300, css: 'h1{color:tomato}' }); // data:image/png;base64,...
 const png  = await Hcf.render(html, opts);          // Uint8Array
 const blob = await Hcf.toBlob(html, opts);
-const svg  = await Hcf.toSvg(html, opts);
+const svg  = await Hcf.toSvg(html, opts);          // valid SVG that embeds the PNG (not vector)
 await Hcf.toCanvas('myCanvas', html, opts);
+
+// MP4 in the page: frames use the same {{t}} templating as GIFs, H.264 via WebCodecs, muxed with mp4-muxer
+if (Hcf.videoSupported()) {
+  const mp4 = await Hcf.toVideo(html, { css, width: 640, height: 360, duration: 2, fps: 30, bitrate: 2_000_000, onProgress: (p) => console.log(p) }); // Blob (video/mp4)
+  video.src = URL.createObjectURL(mp4);
+}
 await Hcf.template('pr-banner', { title: 'Hi', repo: 'a/b' });          // pr-banner | og-card | quote | stat
 const u2   = await Hcf.fromQuery('?html=<h1>Hi</h1>&width=600&scale=2');  // data URL; add &format=svg for SVG
 ```
@@ -44,9 +50,11 @@ Options: `css`, `width` (16-4000, default 1200), `height` (default auto), `scale
 
 ## Assets and overrides
 
-`hcf.js` loads `layout.wasm` (Satori layout, 1.2 MB), `resvg.wasm` (2.5 MB) and `fonts/inter-latin-{400,700}-normal.woff` lazily on first render, relative to its own URL. The host must serve them with CORS (`Access-Control-Allow-Origin: *`) if the page is on another origin. Override with `Hcf.init({ base, satoriWasm, resvgWasm, fonts })`.
+`hcf.js` loads `sumi_bg.wasm` (2.2 MB, 0.67 MB brotli) and `fonts/Inter-{400,700}.ttf` (340 KB each) lazily on first render, relative to its own URL. The host must serve them with CORS (`Access-Control-Allow-Origin: *`) if the page is on another origin, and `.wasm` as `application/wasm`. Override with `Hcf.init({ base, wasm, fonts })`.
 
-Remote `<img src>` / `background-image: url()` are fetched with `fetch` and inlined as data URIs; they need CORS, and failures become a transparent pixel. Fonts are Inter only (Satori reads TTF/OTF/WOFF, not WOFF2); pass `fonts` to `init` for others. Inter is under the SIL OFL 1.1 (`fonts/LICENSE-Inter-OFL.txt`).
+`toVideo(html, { css, width, height, duration, fps, bitrate, background, onProgress })` renders `{{t}}` (0..1, seamless: i/n), `{{i}}`, `{{n}}`, `{{s}}` frames, encodes H.264 baseline (`avc1.42001f`, level 4.x for frames above 720p) with `VideoEncoder`, keyframe every `fps` frames, and muxes an MP4 with [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) (`fastStart: 'in-memory'`). Width/height are rounded down to even numbers. `videoSupported()` is `true` when the browser has WebCodecs; `toVideo` rejects if it cannot encode H.264 at that size. Nothing is uploaded.
+
+Remote `<img src>` / `background-image: url()` are fetched with `fetch` and inlined as data URIs; they need CORS, and failures become a transparent pixel. The engine decodes PNG and GIF only, so JPEG, WebP and SVG images are re-encoded to PNG with the browser's own decoder first. Fonts are Inter by default (TTF/OTF, not WOFF2); pass `fonts` to `init` for others. Inter is under the SIL OFL 1.1 (`fonts/OFL.txt`); Sumi is MIT (`LICENSE-Sumi.txt`). `toSvg` returns a valid SVG that wraps the rendered PNG (Sumi has no vector output).
 
 ## Playground
 

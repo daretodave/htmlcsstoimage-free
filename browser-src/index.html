@@ -43,7 +43,7 @@
 <body>
 <header>
   <h1><b>hcf</b> in the browser</h1>
-  <p>HTML &amp; CSS to PNG with Satori + resvg-wasm. Everything renders on this page, nothing is uploaded.</p>
+  <p>HTML &amp; CSS to PNG or MP4 with Sumi (Rust + WebAssembly). Everything renders on this page, nothing is uploaded.</p>
 </header>
 <main>
   <section class="card">
@@ -70,6 +70,7 @@
       <button class="btn" id="copy-url">Copy data URL</button>
       <button class="btn" id="copy-link">Copy permalink</button>
       <button class="btn" id="dl">Download PNG</button>
+      <button class="btn" id="mp4" title="Renders {{t}} frames, encodes H.264 with WebCodecs and muxes an MP4, all in this tab">Render MP4 (2 s)</button>
     </div>
   </section>
   <section class="card">
@@ -77,6 +78,7 @@
     <div class="stage"><img id="out" alt="Rendered output" hidden><span id="ph" style="color:var(--mut)">Loading engine...</span></div>
     <div class="stats"><span>Render <b id="ms">-</b></span><span>PNG <b id="bytes">-</b></span><span>Image <b id="dim">-</b></span><span id="cold"></span></div>
     <div class="err" id="err"></div>
+    <div id="vid" hidden><h2 style="margin-top:18px">MP4 (<span id="vinfo"></span>)</h2><video id="vout" controls loop muted playsinline style="max-width:100%;border-radius:8px"></video><div class="actions"><a class="btn" id="vdl" download="hcf.mp4">Download MP4</a></div></div>
     <h2 style="margin-top:18px">Bundle (served as static files)</h2>
     <table id="sizes"><tr><th>File</th><th>Raw</th><th>gzip</th><th>brotli</th></tr></table>
     <h2 style="margin-top:18px">Use it on any page</h2>
@@ -158,6 +160,19 @@ $('go').onclick = go;
 const flash = (b, t) => { const o = b.textContent; b.textContent = t; setTimeout(() => (b.textContent = o), 1200); };
 $('copy-url').onclick = async () => { await navigator.clipboard.writeText(lastUrl); flash($('copy-url'), 'Copied'); };
 $('copy-link').onclick = async () => { await navigator.clipboard.writeText(location.origin + location.pathname + query()); flash($('copy-link'), 'Copied'); };
+$('mp4').hidden = !Hcf.videoSupported();
+$('mp4').onclick = async () => {
+  const b = $('mp4'), label = b.textContent; b.disabled = true; $('err').textContent = '';
+  try {
+    const t0 = performance.now();
+    const html = mode === 'tpl' ? Hcf.templateParts($('tpl').value, Object.fromEntries([...document.querySelectorAll('[data-var]')].map((i) => [i.dataset.var, i.value]))) : { html: $('html').value, css: $('css').value };
+    const blob = await Hcf.toVideo(html.html, { css: html.css, width: Math.min(+$('width').value || 640, 1280), height: +$('height').value || undefined, duration: 2, fps: 30, background: $('bg').value || '#ffffff', onProgress: (p) => (b.textContent = Math.round(p * 100) + '%') });
+    const url = URL.createObjectURL(blob);
+    $('vout').src = url; $('vdl').href = url; $('vid').hidden = false; $('vout').play().catch(() => {});
+    $('vinfo').textContent = kb(blob.size) + ', ' + ((performance.now() - t0) / 1000).toFixed(1) + ' s to render + encode';
+  } catch (e) { $('err').textContent = String(e?.message || e); }
+  b.disabled = false; b.textContent = label;
+};
 $('dl').onclick = () => { const a = document.createElement('a'); a.href = lastUrl; a.download = 'hcf.png'; a.click(); };
 
 try {

@@ -1,4 +1,4 @@
-// Builds the CDN / npm browser bundle: dist-cdn/hcf/hcf.js + wasm + fonts, and mirrors it into browser/.
+// Builds the CDN / npm browser bundle: dist-cdn/hcf/hcf.js + Sumi wasm + fonts, mirrors it into browser/ (npm) and public/lib/hcf (hosted copy).
 import { build } from 'esbuild';
 import { rmSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, cpSync, existsSync } from 'node:fs';
 import { gzipSync, brotliCompressSync } from 'node:zlib';
@@ -12,22 +12,29 @@ await build({
   platform: 'browser', format: 'esm', target: 'es2022', legalComments: 'none', logLevel: 'warning',
 });
 
-copyFileSync('node_modules/satori/layout.wasm', out + '/layout.wasm');
-copyFileSync('node_modules/@resvg/resvg-wasm/index_bg.wasm', out + '/resvg.wasm');
-for (const f of ['inter-latin-400-normal.woff', 'inter-latin-700-normal.woff']) copyFileSync('fonts/' + f, out + '/fonts/' + f);
-copyFileSync('node_modules/@fontsource/inter/LICENSE', out + '/fonts/LICENSE-Inter-OFL.txt');
-writeFileSync(out + '/fonts/README.txt', 'Inter (latin 400/700, WOFF) from @fontsource/inter. Copyright The Inter Project Authors. SIL Open Font License 1.1, see LICENSE-Inter-OFL.txt.\nSatori reads TTF/OTF/WOFF (not WOFF2).\n');
+// The small (no JPEG/WebP decoders) wasm; JPEG/WebP/SVG images are re-encoded to PNG by the browser before rendering.
+copyFileSync('vendor/sumi-web/sumi_bg.wasm', out + '/sumi_bg.wasm');
+for (const f of ['Inter-400.ttf', 'Inter-700.ttf', 'OFL.txt']) copyFileSync('vendor/sumi/fonts/' + f, out + '/fonts/' + f);
+writeFileSync(out + '/fonts/README.txt', 'Inter 400/700 (TTF). Copyright The Inter Project Authors. SIL Open Font License 1.1, see OFL.txt.\n');
 copyFileSync('browser-src/hcf.d.ts', out + '/hcf.d.ts');
 for (const f of ['index.html', 'README.md']) if (existsSync('browser-src/' + f)) copyFileSync('browser-src/' + f, out + '/' + f);
 copyFileSync('LICENSE', out + '/LICENSE');
+copyFileSync('vendor/sumi/LICENSE', out + '/LICENSE-Sumi.txt');
 
 // npm package folder: same files + package.json (kept in git), no playground
-const npmFiles = ['hcf.js', 'hcf.js.map', 'hcf.d.ts', 'layout.wasm', 'resvg.wasm', 'LICENSE'];
+const npmFiles = ['hcf.js', 'hcf.js.map', 'hcf.d.ts', 'sumi_bg.wasm', 'LICENSE', 'LICENSE-Sumi.txt'];
+rmSync('browser/fonts', { recursive: true, force: true });
 for (const f of npmFiles) copyFileSync(out + '/' + f, 'browser/' + f);
 cpSync(out + '/fonts', 'browser/fonts', { recursive: true });
 
+// hosted copy served at /lib/hcf/ (committed)
+rmSync('public/lib/hcf', { recursive: true, force: true });
+cpSync(out, 'public/lib/hcf', { recursive: true });
+rmSync('public/lib/hcf/hcf.js.map', { force: true });
+rmSync('public/lib/hcf/sizes.json', { force: true });
+
 const sizes = {};
-for (const f of ['hcf.js', 'layout.wasm', 'resvg.wasm', 'fonts/inter-latin-400-normal.woff', 'fonts/inter-latin-700-normal.woff']) {
+for (const f of ['hcf.js', 'sumi_bg.wasm', 'fonts/Inter-400.ttf', 'fonts/Inter-700.ttf']) {
   const b = readFileSync(out + '/' + f);
   sizes[f] = { raw: b.length, gzip: gzipSync(b, { level: 9 }).length, br: brotliCompressSync(b).length };
 }

@@ -1,53 +1,39 @@
-// hcf-browser: the htmlcsstoimage-free pipeline running entirely in the browser (Satori + resvg-wasm).
-// Shares lib/prepare.js, lib/expr.js and lib/gallery.ts with the Node build, so output matches the server.
-import satori, { init as initSatori } from 'satori/standalone';
-import { initWasm, Resvg } from '@resvg/resvg-wasm';
-import { buildTree, inlineImagesWith, TRANSPARENT } from '../lib/prepare.js';
+// hcf-browser: the htmlcsstoimage-free pipeline running entirely in the browser, powered by Sumi (Rust compiled to WebAssembly).
+// Shares lib/images.js, lib/options.js, lib/expr.js and lib/gallery.ts with the Node build.
+import './no-auto.js';
+import Sumi from '../vendor/sumi/sumi.js';
+import './restore-auto.js';
+import { inlineImages } from '../lib/images.js';
+import { normalizeOptions, svgFromPng } from '../lib/options.js';
 import { GALLERY, fillTemplate } from '../lib/gallery.js';
 import { fillFrame } from '../lib/expr.js';
+import { encodeVideo, videoSupported } from './video.js';
 
 const DEFAULT_BASE = new URL('./', import.meta.url).href;
 const DEFAULT_FONTS = [
-  { name: 'Inter', url: 'fonts/inter-latin-400-normal.woff', weight: 400, style: 'normal' },
-  { name: 'Inter', url: 'fonts/inter-latin-700-normal.woff', weight: 700, style: 'normal' },
+  { name: 'Inter', url: 'fonts/Inter-400.ttf', weight: 400 },
+  { name: 'Inter', url: 'fonts/Inter-700.ttf', weight: 700 },
 ];
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 let cfg = {};
 let readyP = null;
-let fontList = null;
-
-const isUrlish = (x) => typeof x === 'string' || x instanceof URL;
-async function bytesOf(src, what) {
-  if (isUrlish(src)) {
-    const res = await fetch(src);
-    if (!res.ok) throw new Error(`hcf: could not load ${what} (${res.status} ${res.url || src})`);
-    return res.arrayBuffer();
-  }
-  if (src && typeof src.then === 'function') return bytesOf(await src, what);
-  if (typeof Response !== 'undefined' && src instanceof Response) return src.arrayBuffer();
-  return src; // ArrayBuffer | TypedArray | WebAssembly.Module
-}
 
 /**
  * Optional. Called automatically on first render. Pass options to override where assets load from.
- * { base, satoriWasm, resvgWasm, fonts }  (wasm: URL string | bytes | WebAssembly.Module; fonts: [{name, weight, style, url|data}])
+ * { base, wasm, fonts }  (wasm: URL string | bytes | WebAssembly.Module; fonts: [{name, weight, italic, url|data}], or false for none)
  */
 export function init(opts = {}) {
   if (readyP) return readyP;
   cfg = opts;
   const base = new URL(opts.base ?? DEFAULT_BASE, typeof location !== 'undefined' ? location.href : undefined).href;
   const at = (p) => new URL(p, base).href;
-  readyP = (async () => {
-    const fonts = (opts.fonts ?? DEFAULT_FONTS).map((f) => ({ name: f.name, weight: f.weight ?? 400, style: f.style ?? 'normal', src: f.data ?? (isUrlish(f.url) && /^[a-z]+:/i.test(String(f.url)) ? f.url : at(f.url)) }));
-    const [layout, resvg, ...fontData] = await Promise.all([
-      bytesOf(opts.satoriWasm ?? at('layout.wasm'), 'layout.wasm'),
-      bytesOf(opts.resvgWasm ?? at('resvg.wasm'), 'resvg.wasm'),
-      ...fonts.map((f) => bytesOf(f.src, `font ${f.name} ${f.weight}`)),
-    ]);
-    await Promise.all([initSatori(layout), initWasm(resvg)]);
-    fontList = fonts.map((f, i) => ({ name: f.name, weight: f.weight, style: f.style, data: fontData[i] }));
-  })();
+  const wasm = opts.wasm ?? opts.sumiWasm;
+  const fonts = opts.fonts === false ? false : (opts.fonts ?? DEFAULT_FONTS).map((f) => ({ name: f.name, weight: f.weight ?? 400, italic: !!(f.italic ?? f.style === 'italic'), ...(f.data || f.bytes ? { bytes: f.data ?? f.bytes } : { url: /^[a-z]+:/i.test(String(f.url)) ? String(f.url) : at(f.url) }) }));
+  readyP = Sumi.init({
+    ...(wasm && typeof wasm !== 'string' && !(wasm instanceof URL) ? { wasmBytes: wasm } : { wasmUrl: String(wasm ?? at('sumi_bg.wasm')) }),
+    fonts, eager: true,
+  }).then(() => undefined);
   readyP.catch(() => { readyP = null; }); // allow retry after a failed load
   return readyP;
 }
@@ -68,35 +54,66 @@ function b64(u8) {
   for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
   return btoa(s);
 }
+// The small wasm only decodes PNG and GIF. JPEG, WebP, SVG ... are re-encoded to PNG with the browser's own decoder.
+async function toPngDataUri(bytes, type) {
+  if (typeof document === 'undefined' && typeof OffscreenCanvas === 'undefined') return `data:${type};base64,${b64(bytes)}`; // no canvas (Node): leave as is
+  const blob = new Blob([bytes], { type });
+  let bmp;
+  try { bmp = await createImageBitmap(blob); } catch {
+    if (typeof Image === 'undefined') throw new Error('image decode failed');
+    const url = URL.createObjectURL(blob);
+    try { const img = new Image(); img.src = url; await img.decode(); bmp = img; } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+  }
+  const w = bmp.width || bmp.naturalWidth || 300, h = bmp.height || bmp.naturalHeight || 150;
+  const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
+  canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  const out = canvas.convertToBlob ? await canvas.convertToBlob({ type: 'image/png' }) : await new Promise((ok) => canvas.toBlob(ok, 'image/png'));
+  return 'data:image/png;base64,' + b64(new Uint8Array(await out.arrayBuffer()));
+}
+const NATIVE = /^image\/(png|gif)$/;
 // fetch + inline as a data URI. CORS must allow it; failures reject and become a transparent pixel upstream.
 async function imageDataUri(url) {
+  if (/^data:/i.test(url)) {
+    const m = url.match(/^data:([^;,]*)(;base64)?,/i);
+    if (!m || NATIVE.test(m[1].toLowerCase()) || !m[2]) return url; // PNG/GIF (or non-base64 text) go straight through
+    const bin = atob(url.slice(m[0].length));
+    return toPngDataUri(Uint8Array.from(bin, (c) => c.charCodeAt(0)), m[1]);
+  }
   const res = await fetch(url, { credentials: 'omit' });
   if (!res.ok) throw new Error('image ' + res.status);
   const buf = new Uint8Array(await res.arrayBuffer());
   if (buf.length > MAX_IMAGE_BYTES) throw new Error('image too large');
   const type = sniff(buf) ?? (res.headers.get('content-type') || '').split(';')[0];
   if (!/^image\//.test(type)) throw new Error('not an image');
-  return `data:${type};base64,${b64(buf)}`;
+  return NATIVE.test(type) ? `data:${type};base64,${b64(buf)}` : toPngDataUri(buf, type);
 }
 
 // ---- core -------------------------------------------------------------------------------------------------
-async function svgOf(html, o) {
+async function prepared(html, o) {
   await init(cfg);
-  const { tree, width, height, scale } = buildTree({ html, css: o.css, width: o.width, height: o.height, scale: o.scale, background: o.background ?? o.bg });
-  await inlineImagesWith(tree, o.imageFetcher ?? imageDataUri);
-  const svg = await satori(tree, { width, ...(height ? { height } : {}), fonts: fontList });
-  return { svg, scale, width, height };
+  const fetcher = o.imageFetcher ?? imageDataUri;
+  if (!o.imageFetcher) fetcher.data = true;
+  const src = await inlineImages(String(html), String(o.css ?? ''), fetcher);
+  return { ...src, opts: normalizeOptions(o) };
+}
+async function pngOf(html, o) {
+  const p = await prepared(html, o);
+  const bytes = await Sumi.render(p.html, { ...p.opts, css: p.css });
+  return { bytes, scale: p.opts.scale };
 }
 
-/** HTML -> SVG string. */
-export async function toSvg(html, opts = {}) { return (await svgOf(html, opts)).svg; }
-
 /** HTML -> PNG bytes. */
-export async function render(html, opts = {}) {
-  const { svg, scale } = await svgOf(html, opts);
-  const r = new Resvg(svg, { fitTo: { mode: 'zoom', value: scale }, background: undefined });
-  const out = r.render();
-  try { return out.asPng(); } finally { out.free(); r.free(); }
+export async function render(html, opts = {}) { return (await pngOf(html, opts)).bytes; }
+
+/**
+ * HTML -> SVG string. Sumi has no vector output, so this is a valid SVG that embeds the rendered PNG as an <image>
+ * (it scales, but it is not vector and its text is not selectable).
+ */
+export async function toSvg(html, opts = {}) {
+  const { bytes, scale } = await pngOf(html, opts);
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return svgFromPng(b64(bytes), dv.getUint32(16), dv.getUint32(20), scale);
 }
 
 /** HTML -> PNG Blob. */
@@ -115,6 +132,16 @@ export async function toCanvas(canvas, html, opts = {}) {
   bmp.close?.();
   return el;
 }
+
+/**
+ * HTML -> MP4 (H.264) Blob, encoded in the page with WebCodecs. {{t}} (0..1), {{i}}, {{n}}, {{s}} and math are evaluated per frame.
+ * opts: { css, width (640), height, duration (3 s), fps (30), bitrate, background ('#ffffff'), onProgress(0..1) }
+ */
+export async function toVideo(html, opts = {}) {
+  await init(cfg);
+  return encodeVideo(async (h, c, ro) => (await pngOf(h, { ...ro, css: c, imageFetcher: opts.imageFetcher })).bytes, html, opts);
+}
+export { videoSupported };
 
 // ---- templates --------------------------------------------------------------------------------------------
 export const templates = Object.fromEntries(Object.entries(GALLERY).map(([id, t]) => [id, { id, name: t.name, description: t.description, width: t.width, height: t.height, vars: { ...t.vars } }]));
@@ -232,6 +259,6 @@ if (typeof document !== 'undefined' && !autoOff) {
   else observe();
 }
 
-const Hcf = { init, render, toSvg, toBlob, toDataURL, toCanvas, template, templateDataURL, templateParts, templates, fromQuery, parseQuery, hydrate, observe, fillFrame };
+const Hcf = { init, render, toSvg, toBlob, toDataURL, toCanvas, toVideo, videoSupported, template, templateDataURL, templateParts, templates, fromQuery, parseQuery, hydrate, observe, fillFrame };
 export default Hcf;
 if (typeof window !== 'undefined') window.Hcf ??= Hcf;
