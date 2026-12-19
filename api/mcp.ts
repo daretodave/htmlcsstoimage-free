@@ -3,6 +3,8 @@ import { renderLinkCard } from '../lib/linkcard.js';
 import { gate } from '../lib/limits.js';
 import { record } from '../lib/stats.js';
 import { GALLERY, loadTemplate, fillTemplate, variablesOf } from '../lib/templates.js';
+import { manager, runCached, FORMATS } from '../lib/workers/invoke.js';
+import * as workerStore from '../lib/workers/store.js';
 
 import { origin } from '../lib/session.js';
 const DEFAULT_ORIGIN = 'https://htmlcsstoimage.app';
@@ -10,6 +12,8 @@ const O = () => origin();
 const PROTOCOL = '2025-06-18';
 
 const INSTRUCTIONS = `htmlcsstoimage.app: free image generation for AI agents. HTML/CSS in, PNG/SVG/GIF out. No keys, no signup.
+
+WORKERS (key holders): worker_list and worker_run call the user's own TypeScript Workers (custom images, optionally written with Claude inside). Needs the header Authorization: Bearer hcf_... for a key attached to their account.
 
 BEST USE, EPIC PR IMAGES: when the user opens or describes a pull request, release, or changelog, call render_template with template "pr-banner" (title, repo, number, additions, deletions, author). It returns the image AND a permanent URL. Put that URL in the PR description as markdown: ![](URL). GitHub caches it; there is nothing to upload or commit.
 
@@ -51,6 +55,9 @@ const TOOLS = [
     inputSchema: { type: 'object', required: ['html'], properties: props }, annotations: RO },
   { name: 'get_image_url', description: 'Build a cacheable GET URL that renders this HTML on request, for <img src>, og:image, emails or markdown. Does not render.',
     inputSchema: { type: 'object', required: ['html'], properties: { ...props, format: { type: 'string', enum: ['png', 'svg'] } } }, annotations: RO },
+  { name: 'worker_list', description: 'List your Workers: TypeScript functions on htmlcsstoimage.app that render an image, GIF or video when their URL is called (made in the dashboard or with the hcf CLI). Needs your secret key (Authorization: Bearer hcf_...) that is attached to your account.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
+  { name: 'worker_run', description: 'Run one of your Workers and return the image it makes. Pass its name and any parameters it reads from ctx.params. Needs your secret key (Authorization: Bearer hcf_...). Results use the worker cache settings; a Claude-powered worker spends from your 50 Claude calls a day.',
+    inputSchema: { type: 'object', required: ['name'], properties: { name: { type: 'string', description: 'Worker name, e.g. "oneshot".' }, params: { type: 'object', additionalProperties: { type: 'string' }, description: 'Parameters, e.g. {"prompt":"a neon sunrise poster"}' }, format: { type: 'string', enum: ['png', 'gif', 'mp4', 'webm', 'svg'], description: 'Default png.' } } }, annotations: { readOnlyHint: false, openWorldHint: true } },
   { name: 'css_support', description: 'Cheat sheet of which CSS/HTML features work. Read before writing custom markup.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
 ];
 
@@ -66,8 +73,25 @@ const urlFor = (a: any, format = 'png') => {
 };
 const img = (body: Buffer, mimeType: string, text: string) => ({ content: [{ type: 'image', data: body.toString('base64'), mimeType }, { type: 'text', text }] });
 
-async function callTool(name: string, a: any) {
+async function callTool(name: string, a: any, req?: any) {
   a = a ?? {};
+  if (name === 'worker_list' || name === 'worker_run') {
+    if (!workerStore.workersEnabled()) throw new Error('Workers need Redis on this deployment.');
+    let who; try { who = await manager(req); } catch (e: any) { throw new Error(e.message + ' (MCP: add the header Authorization: Bearer hcf_... to the server config)'); }
+    if (name === 'worker_list') {
+      const list = await workerStore.listWorkers(who.sub);
+      return { content: [{ type: 'text', text: list.length ? list.map((w) => `${w.name} v${w.version} (${w.settings.public ? 'public' : 'private'}, cache ${w.settings.cache}): ${O()}/w/${w.handle}/${w.name}.png`).join('\n') : 'No workers yet. Create one in the dashboard (Workers tab) or with: npx @davidkit/hcf worker new hello' }] };
+    }
+    const meta = await workerStore.getByName(who.sub, String(a.name ?? '').toLowerCase());
+    if (!meta) throw new Error(`No worker named "${a.name}". Call worker_list.`);
+    const ext = String(a.format ?? 'png'); if (!FORMATS[ext]) throw new Error('format must be png, gif, mp4, webm or svg.');
+    const params: Record<string, string> = {}; for (const [k, v] of Object.entries(a.params ?? {}).slice(0, 40)) { if (/^[A-Za-z0-9_.-]{1,40}$/.test(k)) params[k] = String(v).slice(0, 4000); }
+    const r = await runCached(meta, { params, ext, by: 'mcp', showDetails: true });
+    if (r.status !== 200 || !Buffer.isBuffer(r.body)) throw new Error((r.body as any)?.error ?? `Worker failed (HTTP ${r.status})`);
+    const url = `${O()}/w/${meta.handle}/${meta.name}.${ext}${Object.keys(params).length ? '?' + new URLSearchParams(params) : ''}`;
+    const note = `${meta.name} v${meta.version}, cache: ${r.headers['x-cache'] ?? 'none'}${r.headers['x-claude-remaining'] ? ', Claude calls left today: ' + r.headers['x-claude-remaining'] : ''}. ${meta.settings.public ? 'Public URL' : 'URL (needs your key)'}: ${url}`;
+    return r.headers['content-type']?.startsWith('image/') && r.headers['content-type'] !== 'image/svg+xml' ? img(r.body, r.headers['content-type'], note) : { content: [{ type: 'text', text: r.headers['content-type'] === 'image/svg+xml' ? r.body.toString('utf8') : `${r.headers['content-type']}, ${r.body.length} bytes. ${note}` }] };
+  }
   if (name === 'css_support') return { content: [{ type: 'text', text: CSS_SUPPORT }] };
   if (name === 'list_templates') return { content: [{ type: 'text', text: Object.entries(GALLERY).map(([id, t]) => `${id}: ${t.description} (${t.width}x${t.height})\n  variables: ${Object.entries(t.vars ?? {}).map(([k, v]) => `${k} (default "${v}")`).join(', ')}`).join('\n\n') }] };
   if (name === 'render_template') {
@@ -123,7 +147,7 @@ async function handle(m: any, req: any): Promise<any | null> {
         try { return ok(getPrompt(params?.name, params?.arguments)); } catch (e: any) { return err(e.rpc ?? -32603, e.message); }
       case 'tools/call':
         { const t0 = performance.now(); const tool = String(params?.name);
-        try { const out: any = await callTool(params?.name, params?.arguments); if (tool !== 'css_support' && tool !== 'list_templates') await record(req, { route: 'mcp:' + tool, ms: performance.now() - t0, status: 200, format: out?.content?.[0]?.mimeType?.split('/')[1] ?? '' }); return ok(out); }
+        try { const out: any = await callTool(params?.name, params?.arguments, req); if (tool !== 'css_support' && tool !== 'list_templates' && tool !== 'worker_list' && tool !== 'worker_run') await record(req, { route: 'mcp:' + tool, ms: performance.now() - t0, status: 200, format: out?.content?.[0]?.mimeType?.split('/')[1] ?? '' }); return ok(out); }
         catch (e: any) { if (e.rpc) return err(e.rpc, e.message); await record(req, { route: 'mcp:' + tool, ms: 0, status: 422 }); return ok({ isError: true, content: [{ type: 'text', text: String(e?.message ?? e) }] }); }
         }
       default: return err(-32601, `Method not found: ${method}`);

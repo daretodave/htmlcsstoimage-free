@@ -184,6 +184,49 @@ Want limits and keys on your own deploy? Set `UPSTASH_REDIS_REST_URL` and `UPSTA
 
 The home page hero has a lazy-loaded card where **Claude Haiku 5.5** suggests alternative hero visuals as ready-to-render HTML/CSS (video or image). Each idea gets a live thumbnail rendered by this same API, and one click renders it full size. Results are cached per hour and shared by all visitors, fresh ideas are rate-limited per visitor and by a daily budget (`AI_DAILY_CAP`, default 400 calls), and the model output is only ever sent to the renderer, never injected into the page. Self-hosting? Set `ANTHROPIC_API_KEY` (and Redis) to enable `GET /api/suggest`; without it the card stays hidden.
 
+## ⚙️ Workers: your own TypeScript, run on request
+
+A **Worker** is one small TypeScript file that makes an image, GIF or video when its URL is called, with Claude built in. Write it in the dashboard IDE (**Dashboard → Workers**: Monaco editor, IntelliSense for the `ctx` API, test panel, versions, secrets) or with the CLI.
+
+```ts
+export default async function (ctx: Ctx): Promise<Result> {
+  const text = await ctx.claude(`Write a one-line tagline about: ${ctx.params.topic}`);   // built-in Claude help
+  return ctx.render({ html: '<h1>' + text + '</h1>', width: 1200, height: 630 });        // also format: 'gif' | 'mp4' | 'webm' | 'svg'
+}
+```
+
+Call it: `GET|POST https://htmlcsstoimage.app/w/<your-handle>/<name>.png?topic=cats` (extension picks the format; query and JSON body values become `ctx.params`).
+
+| `ctx` | |
+|---|---|
+| `ctx.params`, `ctx.format`, `ctx.worker` | request inputs (strings) |
+| `ctx.render({html, css, width, height, scale, format, duration, fps, background})` | the renderer; safe-for-work check applies; up to 3 per run |
+| `ctx.claude(prompt, {system?, maxTokens?})` | text from Claude Haiku 5.5. **50 calls per account per UTC day**, shared by all your workers and the IDE's "Ask Claude". Set a secret called `ANTHROPIC_API_KEY` on a worker to use your own key (unmetered) |
+| `ctx.fetch(url, init?)` | public **https** only (SSRF-guarded), 1 MB, 6 s, 8 per run |
+| `ctx.secrets.get(NAME)` | encrypted secrets (AES-256-GCM, key derived from `SESSION_SECRET`); write-only in the UI/CLI, redacted from logs and errors |
+| `ctx.cache.get/set(key, value, {ttl})` | small per-worker key/value store |
+| `ctx.log(...)`, `console.log`, `ctx.now()` | logs show in the dashboard (last 50 runs) |
+
+**Access.** A worker is *private* (needs your secret key: `?key=hcf_…` or `Authorization: Bearer`), or *public* (anyone; 60 requests/min per IP, all counted against your account). Tick **Allow my publishable key** and a private worker also accepts your `hcf_pk_…` key from its allowed origins (so an `<img>` tag on your site works without exposing a secret).
+
+**Cache.** *Cache forever per input* stores each distinct parameter set once (results up to ~300 KB, in Redis); *Cache forever (ignore input)* keeps one result per version. Responses carry `x-cache: HIT|MISS`, an `ETag` and `cache-control: public, max-age=31536000, immutable`. Deploying a new version starts a fresh cache. Bigger results are served uncached (`x-cache: skip-large`).
+
+**Sandbox.** Worker code runs inside QuickJS compiled to WebAssembly (a fresh instance per run, not `node:vm`): 4 s of JavaScript CPU, 45 s wall clock, 64 MB memory, 512 KB stack, 64 KB source, 40 host calls. No `process`, `require`, `import`, `fs`, global `fetch` or timers exist; the only way out is the `ctx` object, which exchanges plain strings with the host. `Math.random()` is seeded by the parameters so the same input draws the same picture. Tests: `scripts/workers-test.ts`.
+
+**CLI.**
+
+```bash
+npx @davidkit/hcf login                       # makes a key, opens a claim link, saves it to ~/.config/hcf
+npx @davidkit/hcf worker new card -t oneshot  # templates: hello, repo, oneshot (Claude one-shot)
+npx @davidkit/hcf worker deploy card.ts --cache input --pk
+printf %s "$TOKEN" | npx @davidkit/hcf secret set card API_TOKEN --stdin
+npx @davidkit/hcf worker run card -p prompt="a neon sunrise poster" -o card.png
+npx @davidkit/hcf worker logs card
+npx @davidkit/hcf worker types > ctx.d.ts     # editor IntelliSense for your own editor
+```
+
+Via MCP, key holders get `worker_list` and `worker_run` (send `Authorization: Bearer hcf_…` to `/mcp`). Self-hosting needs Redis and `SESSION_SECRET`; Claude features need `ANTHROPIC_API_KEY` (optional: `WORKERS_CLAUDE_DAILY`, `WORKERS_CONCURRENCY`).
+
 ## 🔑 Make a key with one call (claim it later)
 
 ```bash
@@ -222,6 +265,9 @@ api/               render · t (templates) · templates · url · keys · mcp  (
 lib/               render.js · gif.js · linkcard.js · net.js (SSRF-safe fetch) · templates.ts · limits.ts
 lib/render.js      HTML+CSS → image via the Sumi wasm (lib/sumi.js loads vendor/sumi once per process)
 lib/limits.ts      Upstash rate limiting + hashed API keys
+lib/workers/       Workers: sandbox.ts (QuickJS/WASM) · compile.ts · store.ts · invoke.ts · run.ts · claude.ts · types.ts (ctx .d.ts)
+api/workers.ts     Workers management + /w/<handle>/<name>.<ext> invocation
+public/workers-ide.js  dashboard IDE (lazy-loaded Monaco)
 scripts/server.ts  self-host server (same handlers)
 ```
 

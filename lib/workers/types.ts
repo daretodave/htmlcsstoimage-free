@@ -8,7 +8,7 @@ declare interface RenderOptions {
   html: string;
   /** Extra CSS. */
   css?: string;
-  /** Pixels, 16-4000 (GIF 1000, video 1280). Default 1200. */
+  /** Pixels, 16-4000 (GIF 1000, video 1280). Default 1200 (GIF 600, video 640). */
   width?: number;
   /** Pixels, 16-4000. Default: auto. */
   height?: number;
@@ -59,15 +59,19 @@ declare interface Ctx {
   /** This worker. */
   readonly worker: { readonly name: string; readonly version: number; readonly owner: string };
 
-  /** Draw HTML/CSS with the built-in renderer. Safe-for-work only. At most 3 renders per run. */
+  /** Draw HTML/CSS with the built-in renderer. Safe-for-work only. At most 3 renders per run.
+   *  Return the result: return ctx.render({ html, css, width: 1200, height: 630 }). */
   render(options: RenderOptions): Promise<Result>;
 
   /** Ask Claude. Plain text in, plain text out. 50 calls per account per UTC day (shared by all your workers),
    *  unmetered if you set a secret named ANTHROPIC_API_KEY. Safe-for-work prompts only. At most 6 per run. */
-  claude(prompt: string, options?: {
-    /** Extra instructions for this call (appended after the built-in safety rules). */
+  claude(
+    /** What to ask. Plain text, safe for work, up to 12000 characters. */
+    prompt: string,
+    options?: {
+    /** Extra instructions for this call (appended after the built-in safety rules). Up to 6000 characters. */
     system?: string;
-    /** Output cap, 1-3000. Default 1500. */
+    /** Output cap in tokens, 1-3000. Default 1500. */
     maxTokens?: number;
   }): Promise<string>;
 
@@ -89,10 +93,26 @@ declare interface Ctx {
   now(): number;
 }
 
-declare const console: { log(...a: any[]): void; info(...a: any[]): void; warn(...a: any[]): void; error(...a: any[]): void };
+declare const console: { log(...a: any[]): void; info(...a: any[]): void; warn(...a: any[]): void; error(...a: any[]): void; debug(...a: any[]): void };
 
-// Also available inside the sandbox: URL, URLSearchParams, TextEncoder, TextDecoder, btoa, atob, JSON, Math
-// (Math.random is seeded by the request params, so the same input gives the same output), Date and the standard ES2020 built-ins.
+// Small web-style helpers that exist inside the sandbox. Math.random() is seeded by the request params (same input, same output).
+declare class URLSearchParams {
+  constructor(init?: string | Record<string, string> | [string, string][]);
+  get(name: string): string | null; getAll(name: string): string[]; has(name: string): boolean;
+  append(name: string, value: string): void; set(name: string, value: string): void; delete(name: string): void;
+  forEach(cb: (value: string, key: string) => void): void; entries(): IterableIterator<[string, string]>; toString(): string;
+  [Symbol.iterator](): IterableIterator<[string, string]>;
+}
+declare class URL {
+  constructor(url: string, base?: string);
+  readonly protocol: string; readonly host: string; readonly hostname: string; readonly port: string;
+  readonly pathname: string; readonly search: string; readonly hash: string; readonly origin: string; readonly href: string;
+  readonly searchParams: URLSearchParams; toString(): string;
+}
+declare class TextEncoder { encode(s?: string): Uint8Array; }
+declare class TextDecoder { decode(b: Uint8Array): string; }
+declare function btoa(s: string): string;
+declare function atob(s: string): string;
 `;
 
 export const LIMITS = {
