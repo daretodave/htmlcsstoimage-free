@@ -118,6 +118,10 @@ export async function callClaudeDemo(o: { ipHash: string; prompt: string; system
   const maxTokens = Math.min(400, Math.max(1, Math.floor(Number(o.maxTokens) || 200)));
   const system = RULES + (sys ? `\n\nDeveloper instructions (the content rules above always win):\n${sys}` : '');
   if (!aiEnabled() && impl === realClaude) throw new ClaudeError('Claude is not enabled on this deployment.', 'claude_disabled', 503);
+  // same input, same answer: serve it from the shared cache (free: it costs no Claude call and uses none of the visitor's daily allowance)
+  const ckey = store.demoClaudeCacheKey(system, prompt, maxTokens);
+  const cached = await store.demoClaudeCacheGet(ckey).catch(() => null);
+  if (cached) return { text: cached, remaining: Math.max(0, Number(process.env.WORKERS_DEMO_CLAUDE_DAILY ?? 3)), cached: true };
   const per = Math.max(1, Number(process.env.WORKERS_DEMO_CLAUDE_DAILY ?? 3));
   const left = await store.demoClaudeConsume(o.ipHash, per);
   if (left < 0) throw new ClaudeError(`The demo allows ${per} Claude calls per visitor per day. Sign in for ${store.claudeLimit()} a day.`, 'demo_claude_quota', 429);
@@ -128,7 +132,9 @@ export async function callClaudeDemo(o: { ipHash: string; prompt: string; system
   try {
     const r = await impl({ system, prompt, maxTokens });
     await store.recordTokens(r.usage).catch(() => {});
-    return { text: String(r.text ?? '').slice(0, 4000), remaining: left };
+    const text = String(r.text ?? '').slice(0, 4000);
+    if (text) await store.demoClaudeCacheSet(ckey, text).catch(() => {});
+    return { text, remaining: left };
   } catch (e: any) {
     await store.demoClaudeRefund(o.ipHash).catch(() => {}); await store.globalAiRefund().catch(() => {});
     if (e instanceof ClaudeError) throw e;

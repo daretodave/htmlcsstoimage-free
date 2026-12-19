@@ -252,3 +252,8 @@ export async function demoClaudeConsume(ipHash: string, perDay: number): Promise
   return perDay - n;
 }
 export async function demoClaudeRefund(ipHash: string) { await R().decr(`w:dq:${ipHash}:${dayStamp()}`); }
+
+/** The anonymous demo's Claude answers are cached by input: the same (system, prompt, max tokens) is answered once, then served to everyone. */
+export const demoClaudeCacheKey = (system: string, prompt: string, maxTokens: number) => 'w:dcl:' + createHash('sha256').update(system + '\n\u0001' + prompt + '\n\u0001' + maxTokens).digest('hex').slice(0, 40);
+export async function demoClaudeCacheGet(key: string): Promise<string | null> { const v = await R().get(key); return typeof v === 'string' && v ? v : null; }
+export async function demoClaudeCacheSet(key: string, text: string) { await R().set(key, text, { ex: 7 * DAY }); }
