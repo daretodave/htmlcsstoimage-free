@@ -45,6 +45,7 @@ footer{text-align:center;color:var(--mut);padding:28px;border-top:1px solid var(
 <tr><td><b>Aggregate service statistics</b>: render counts, timing buckets and per-country totals, with no personal identifiers</td><td>Every render</td><td>Public status and capacity planning</td><td>About 8 days.</td></tr>
 <tr><td><b>Email sent to our domain</b></td><td>If you email an address at htmlcsstoimage.app</td><td>We forward it to the operator's inbox</td><td>Handled by our email provider in transit; kept in the operator's mailbox like any email.</td></tr>
 <tr><td><b>Website analytics</b> (home page only): pages viewed, approximate location, device and browser type, referrer, and a random visitor ID stored in a cookie</td><td>When you open <code>htmlcsstoimage.app</code> in a browser</td><td>To understand how the site is used. Collected by Google Analytics 4 through Google Tag Manager; Google doesn't log or store full IP addresses for GA4 data.</td><td>Google Analytics' default retention (up to 14 months) for event-level data.</td></tr>
+<tr><td><b>AI ideas</b> (home page): the idea type you pick (video or image) and whether you asked for fresh ideas</td><td>When the home page loads, or you press "New ideas"</td><td>To show design ideas written by an AI model. We send Anthropic only a fixed description of our own hero section plus that choice. <b>We do not send your HTML, your keys, your account details or your IP address</b> to the model. Resulting ideas are cached (shared by all visitors) for about an hour.</td><td>Ideas: up to 7 days. Usage counters: 30 days.</td></tr>
 <tr><td><b>Server logs</b> (IP, user agent, URL, status)</td><td>Every request</td><td>Security and debugging</td><td>Kept by our hosting provider per its own retention.</td></tr>
 </table>
 <p>Approximate location comes from our host's IP geolocation headers. We store only the resulting country and city, never the IP address, in your history.</p>
@@ -74,6 +75,7 @@ footer{text-align:center;color:var(--mut);padding:28px;border-top:1px solid var(
 <h2>5. Third parties who process data for us</h2>
 <ul>
 <li><b>Vercel</b>: hosting, CDN, DNS and request logs.</li>
+<li><b>Anthropic</b>: writes the design ideas shown on the home page (model "Claude Haiku"). It receives only our own fixed prompt, never visitor content. See <a href="https://www.anthropic.com/legal/privacy">Anthropic's privacy policy</a>.</li>
 <li><b>Google</b> (Analytics and Tag Manager): home-page visit statistics, as described above.</li>
 <li><b>Upstash</b>: Redis database (US East) holding rate-limit counters, keys (hashed), accounts, templates and usage history.</li>
 <li><b>Mailgun</b>: receives and forwards email sent to our domain.</li>

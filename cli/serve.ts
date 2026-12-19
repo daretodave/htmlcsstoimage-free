@@ -14,11 +14,12 @@ import urlcard from '../api/url.js';
 import auth from '../api/auth.js';
 import dash from '../api/dashboard.js';
 import stats from '../api/stats.js';
+import suggest from '../api/suggest.js';
 
 export type ServeOptions = { port?: number; host?: string; domain?: string; cert?: string; key?: string };
 
 const DEFAULT_ORIGIN = 'https://htmlcsstoimage.app';
-const ROUTES: Record<string, any> = { '/api/render': render, '/api/keys': keys, '/api/mcp': mcp, '/mcp': mcp, '/api/t': tpl, '/api/templates': tpls, '/api/url': urlcard, '/api/auth': auth, '/api/dashboard': dash, '/api/stats': stats };
+const ROUTES: Record<string, any> = { '/api/render': render, '/api/keys': keys, '/api/mcp': mcp, '/mcp': mcp, '/api/t': tpl, '/api/templates': tpls, '/api/url': urlcard, '/api/auth': auth, '/api/dashboard': dash, '/api/stats': stats, '/api/suggest': suggest };
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.ico': 'image/x-icon' };
 const REWRITE = new Set(['.html', '.txt', '.json', '.xml', '.svg']);
 
@@ -69,7 +70,11 @@ export async function startServer(o: ServeOptions = {}) {
       res.setHeader('Content-Type', TYPES[ext] ?? 'application/octet-stream');
       if (REWRITE.has(ext) && publicOrigin !== DEFAULT_ORIGIN) data = data.toString('utf8').split(DEFAULT_ORIGIN).join(publicOrigin);
       res.end(data);
-    } catch { res.statusCode = 404; res.end('Not found'); }
+    } catch {
+      // the hero video/poster are not shipped in the npm package (size): fall back to the hosted copy
+      if (/^\/hero(-poster)?\.(mp4|webm|jpg)$/.test(p)) { res.statusCode = 302; res.setHeader('Location', DEFAULT_ORIGIN + p); return res.end(); }
+      res.statusCode = 404; res.end('Not found');
+    }
   };
 
   const server = tls ? https.createServer({ cert: readFileSync(o.cert!), key: readFileSync(o.key!) }, handle) : http.createServer(handle);

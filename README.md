@@ -158,6 +158,10 @@ docker build -t hcf . && docker run -p 3000:3000 -e PUBLIC_ORIGIN=https://img.ex
 
 Want limits and keys on your own deploy? Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
 
+## ✦ AI ideas (home page)
+
+The home page hero has a lazy-loaded card where **Claude Haiku 5.5** suggests alternative hero visuals as ready-to-render HTML/CSS (video or image). Each idea gets a live thumbnail rendered by this same API, and one click renders it full size. Results are cached per hour and shared by all visitors, fresh ideas are rate-limited per visitor and by a daily budget (`AI_DAILY_CAP`, default 400 calls), and the model output is only ever sent to the renderer, never injected into the page. Self-hosting? Set `ANTHROPIC_API_KEY` (and Redis) to enable `GET /api/suggest`; without it the card stays hidden.
+
 ## 🔑 Make a key with one call (claim it later)
 
 ```bash

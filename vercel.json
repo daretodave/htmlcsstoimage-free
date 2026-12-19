@@ -1,16 +1,19 @@
 {
   "functions": {
     "api/render.ts": {
-      "includeFiles": "fonts/**",
-      "maxDuration": 30
+      "includeFiles": "{fonts/**,node_modules/@ffmpeg-installer/**}",
+      "maxDuration": 30,
+      "memory": 1536
     },
     "api/mcp.ts": {
-      "includeFiles": "fonts/**",
-      "maxDuration": 30
+      "includeFiles": "{fonts/**,node_modules/@ffmpeg-installer/**}",
+      "maxDuration": 30,
+      "memory": 1536
     },
     "api/t.ts": {
-      "includeFiles": "fonts/**",
-      "maxDuration": 30
+      "includeFiles": "{fonts/**,node_modules/@ffmpeg-installer/**}",
+      "maxDuration": 30,
+      "memory": 1536
     },
     "api/url.ts": {
       "includeFiles": "fonts/**",
@@ -18,6 +21,9 @@
     },
     "api/auth.ts": {
       "maxDuration": 15
+    },
+    "api/suggest.ts": {
+      "maxDuration": 60
     }
   },
   "rewrites": [

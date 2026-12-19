@@ -1,0 +1,17 @@
+{
+  "name": "@davidkit/hcf-video",
+  "version": "0.1.0",
+  "description": "Optional MP4/WebM video add-on for @davidkit/hcf. Brings its own ffmpeg binary so the main package stays small.",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "README.md"],
+  "keywords": ["ffmpeg", "html-to-video", "mp4", "webm", "hcf"],
+  "license": "MIT",
+  "homepage": "https://htmlcsstoimage.app",
+  "repository": { "type": "git", "url": "git+https://github.com/daretodave/htmlcsstoimage-free.git", "directory": "packages/hcf-video" },
+  "publishConfig": { "access": "public" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "@ffmpeg-installer/ffmpeg": "^1.1.0" },
+  "peerDependencies": { "@davidkit/hcf": ">=0.1.0" }
+}

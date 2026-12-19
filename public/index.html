@@ -71,28 +71,13 @@ details.fun summary small{color:var(--mut);font-weight:400}
 @media(max-width:860px){.fun-grid{grid-template-columns:1fr}}
 .fun-grid pre{margin:0}.fun-prev{background:repeating-conic-gradient(#1b1d25 0 25%,#14161c 0 50%) 0 0/20px 20px;border-radius:10px;padding:12px;display:grid;place-items:center}
 .fun-prev svg{max-width:100%;height:auto;border-radius:6px}
-.hero{position:relative;max-width:1300px;margin:auto;padding:120px 22px 30px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:100px}.result{margin-right:20px}}
-.hero .sticker{position:absolute;top:18px;left:22px;font-size:clamp(40px,7vw,84px);font-weight:900;letter-spacing:-.05em;line-height:1;padding:2px 20px 10px;border-radius:16px;background:#fff;color:var(--acc2);transform:rotate(-5deg);box-shadow:0 7px 0 var(--acc),0 18px 40px #0008}
 .eyebrow{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.22em;color:var(--acc);text-transform:uppercase;margin:0 0 14px}
-.hero h1{font-size:clamp(40px,6vw,78px);line-height:.98;letter-spacing:-.045em;margin:0 0 18px}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .sub{font-size:19px;color:var(--mut);margin:0 0 24px;max-width:520px}
 .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
 .stats{display:flex;gap:26px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px;margin-bottom:16px;color:var(--mut)}.stats b{color:var(--fg)}
 .checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;color:var(--mut);font-size:14px}
 .checks li::before{content:"✓";color:#34d399;margin-right:8px;font-weight:700}
-.stack{position:relative;padding:0 0 20px}
-.win{background:#0a0b0f;border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 70px #000a;overflow:hidden;transform:rotate(1deg)}
-.win .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line)}
-.win .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.win .bar i:nth-child(2){background:#febc2e}.win .bar i:nth-child(3){background:#28c840}
-.win .bar span{margin-left:auto;font:11px ui-monospace,Consolas,monospace;letter-spacing:.18em;color:var(--mut)}
-.win pre{border:0;border-radius:0;background:transparent;margin:0;padding:18px 18px 56px;font-size:13px}
 .k{color:#7dd3fc}.v{color:#fde68a}.n{color:#c4b5fd}.m{color:#34d399;font-weight:700}
-.result{position:relative;margin:-44px 56px 0 -14px;background:#fff;color:#111;border-radius:12px;padding:12px 12px 10px;box-shadow:10px 10px 0 var(--acc2),0 24px 60px #000a;transform:rotate(-1.5deg)}
-.result .hd{display:flex;justify-content:space-between;font:11px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#667;margin-bottom:8px}.result .hd b{color:#059669}
-.result img{display:block;width:100%;height:auto;border-radius:6px;background:#eee;aspect-ratio:16/9}
-.result .ft{display:flex;justify-content:space-between;margin-top:8px;font-weight:700;font-size:14px}.result .ft span{font:11px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#667;font-weight:400}
 .sec{margin-top:44px}.sec h2{margin:0 0 6px}.sec>p{color:var(--mut);margin:0 0 16px;max-width:760px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .tcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
@@ -130,6 +115,98 @@ details.fun summary small{color:var(--mut);font-weight:400}
   .result{margin-right:12px;margin-left:-6px}
   footer{padding:22px 16px;line-height:2}
 }
+
+/* ================= dramatic video hero ================= */
+.vh{position:relative;min-height:min(94vh,900px);display:flex;align-items:center;overflow:hidden;isolation:isolate}
+.vh-bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 70% at 15% 15%,rgba(255,122,89,.24),transparent 62%),radial-gradient(55% 65% at 88% 88%,rgba(124,58,237,.34),transparent 62%),radial-gradient(40% 40% at 70% 20%,rgba(52,211,153,.10),transparent 70%),#08090d}
+.vh-bg::after{content:"";position:absolute;inset:0;opacity:.08;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:76px 76px;-webkit-mask-image:radial-gradient(75% 75% at 40% 35%,#000,transparent);mask-image:radial-gradient(75% 75% at 40% 35%,#000,transparent)}
+.vh-in{position:relative;max-width:1300px;width:100%;margin:0 auto;padding:150px 22px 80px}
+.vh .sticker{position:absolute;top:34px;left:22px;font-size:clamp(40px,7vw,84px);font-weight:900;letter-spacing:-.05em;line-height:1;padding:2px 20px 10px;border-radius:16px;background:#fff;color:var(--acc2);transform:rotate(-5deg);box-shadow:0 7px 0 var(--acc),0 18px 40px #0008}
+.vh-h1{font-size:clamp(54px,11.5vw,170px);line-height:.9;letter-spacing:-.06em;margin:6px 0 26px;font-weight:800;max-width:11em}
+.vh-h1 .ln{display:inline-block;margin-right:.18em}
+.vh-h1 .acc{background:linear-gradient(95deg,var(--acc) 5%,#d04bd0 45%,var(--acc2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vh .sub{font-size:clamp(17px,2vw,24px);color:#b4b8c6;max-width:640px;margin:0 0 30px}
+.vh .ctas .btn{padding:14px 22px;font-size:16px}
+.vh .stats{font-size:15px}.vh .checks{max-width:620px}
+.vbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#111;border:0}
+.vbtn .vplay{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:11px;padding-left:2px;position:relative}
+.vbtn .vplay::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--acc);opacity:0;animation:ping 2.2s ease-out infinite}
+@keyframes ping{0%{transform:scale(.7);opacity:.9}70%,100%{transform:scale(1.5);opacity:0}}
+.rise,.vh-h1 .ln{opacity:0;transform:translateY(26px);animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* edge tab (always peeking), drawer (off-screen until hover), theater (click) */
+.vtab{position:fixed;right:0;top:50%;transform:translateY(-50%) translateX(100%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 11px;border:0;border-radius:16px 0 0 16px;background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff;font:700 12px/1 system-ui;letter-spacing:.2em;cursor:pointer;box-shadow:-8px 10px 40px #0009;transition:transform .5s cubic-bezier(.2,.9,.2,1),padding .25s}
+.vtab.show{transform:translateY(-50%)}
+.vtab .tx{writing-mode:vertical-rl;text-transform:uppercase}.vtab .pl{font-size:13px}
+.vtab:hover,.vtab:focus-visible{padding-right:16px;outline:none}
+.vdrawer{position:fixed;right:0;top:50%;z-index:59;width:min(580px,92vw);transform:translate(104%,-50%);transition:transform .6s cubic-bezier(.2,.9,.2,1);border-radius:20px 0 0 20px;overflow:hidden;background:#000;border:1px solid var(--line);border-right:0;box-shadow:-30px 30px 90px #000b;cursor:pointer;visibility:hidden}
+.vdrawer.peek{transform:translate(0,-50%);visibility:visible}
+.vdrawer video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:cover}
+.dcap{display:flex;justify-content:space-between;gap:12px;padding:11px 16px;font-size:13px;color:var(--mut);background:#0d0e14}.dcap b{color:var(--fg)}.dcap .go{color:var(--acc);font-weight:700;white-space:nowrap}
+.theater{position:fixed;inset:0;z-index:1000;background:radial-gradient(70% 70% at 20% 10%,#1b1236,#07080c 70%);overflow:auto;-webkit-clip-path:circle(0 at var(--ox,100%) var(--oy,50%));clip-path:circle(0 at var(--ox,100%) var(--oy,50%));visibility:hidden;transition:clip-path .8s cubic-bezier(.7,0,.2,1),-webkit-clip-path .8s cubic-bezier(.7,0,.2,1),visibility 0s .8s}
+.theater.open{-webkit-clip-path:circle(160% at var(--ox,100%) var(--oy,50%));clip-path:circle(160% at var(--ox,100%) var(--oy,50%));visibility:visible;transition:clip-path .8s cubic-bezier(.7,0,.2,1),-webkit-clip-path .8s cubic-bezier(.7,0,.2,1),visibility 0s}
+.th-in{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:26px;max-width:1500px;margin:0 auto;padding:64px 28px 40px;min-height:100%;align-items:center;opacity:0;transform:translateY(22px) scale(.985);transition:opacity .5s .35s,transform .6s .35s cubic-bezier(.2,.9,.2,1)}
+.theater.open .th-in{opacity:1;transform:none}
+.tclose{position:fixed;top:16px;right:18px;z-index:2;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#12131a;color:var(--fg);font-size:16px;cursor:pointer;padding:0}
+.th-screen{position:relative;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff14;aspect-ratio:16/9}
+.th-screen video,.th-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.th-busy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:rgba(5,6,10,.72);color:#fff;font-weight:600}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #ffffff22;border-top-color:var(--acc);animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.th-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 4px 0;color:var(--mut);font-size:14px;min-height:50px}.th-cap b{color:var(--fg)}
+.th-panel{background:#101118cc;border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:12px;align-content:start}
+.th-panel h2{margin:0;font-size:24px;letter-spacing:-.02em}.th-panel .note{margin:0;color:var(--mut);font-size:14px}
+.th-panel label{display:grid;gap:5px;font-size:12px;color:var(--mut)}.th-panel input[type=text],.th-panel input:not([type]),.th-panel select{width:100%}
+.th-panel input[type=color]{width:100%;height:38px;padding:3px;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seg button{background:#0b0c10;border:1px solid var(--line);color:var(--mut);padding:9px 4px;font-size:13px;border-radius:8px}
+.seg button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.treq summary{cursor:pointer;color:var(--mut);font-size:13px}.treq pre{max-height:180px;overflow:auto;font-size:11px;margin:8px 0 0}
+@media(max-width:1000px){.th-in{grid-template-columns:minmax(0,1fr);padding-top:70px}}
+@media(hover:none){.vdrawer{display:none}}
+@media(max-width:760px){
+  .vh{min-height:0}.vh-in{padding:112px 16px 56px}.vh .sticker{left:16px;top:26px}
+  .vtab{top:auto;bottom:16px;right:16px;transform:translateY(160%);flex-direction:row;border-radius:999px;padding:13px 20px}
+  .vtab.show{transform:none}.vtab .tx{writing-mode:horizontal-tb}
+  .vh .ctas .btn{flex:1 1 150px;text-align:center;justify-content:center}
+  .th-in{padding:64px 14px 28px}.th-panel{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.rise,.vh-h1 .ln{animation:none;opacity:1;transform:none}.vbtn .vplay::after{display:none}.theater,.theater.open,.th-in,.vdrawer,.vtab{transition-duration:.01s!important}}
+
+/* ---- AI ideas card (lazy, lives in the hero's free space) ---- */
+.vh-ai{position:absolute;right:22px;top:196px;width:min(390px,31vw);z-index:2;background:linear-gradient(180deg,#14151d ,#0e0f15);border:1px solid #2b2e3c;border-radius:18px;padding:16px;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff08 inset;animation:aiin .7s .2s cubic-bezier(.2,.9,.2,1) both}
+@keyframes aiin{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.ai-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.ai-h b{letter-spacing:-.01em}.ai-h b span{color:var(--acc)}
+.ai-by{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.ai-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 10px}
+.seg2{display:inline-flex;background:#0b0c10;border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg2 button{background:transparent;border:0;color:var(--mut);padding:5px 13px;font-size:12px;border-radius:6px;font-weight:600}.seg2 button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.ai-list{display:grid;gap:10px;max-height:min(58vh,520px);overflow:auto;padding-right:2px}
+.tile{background:#0b0c10;border:1px solid var(--line);border-radius:12px;overflow:hidden;animation:tilein .45s cubic-bezier(.2,.9,.2,1) both}
+@keyframes tilein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tile .th{position:relative;aspect-ratio:16/9;background:#111219;display:grid;place-items:center;overflow:hidden}
+.tile .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .th .dots{display:flex;gap:6px}.tile .th .dots i{width:9px;height:9px;border-radius:50%;background:#ffffff30;animation:bl 1s infinite}.tile .th .dots i:nth-child(2){animation-delay:.15s}.tile .th .dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25;transform:scale(.7)}}
+.tile .tb{padding:10px 12px 12px}.tile h4{margin:0 0 2px;font-size:14px;letter-spacing:-.01em}.tile .vb{margin:0 0 8px;font-size:12px;line-height:1.4;color:var(--mut)}
+.tile .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tile .pal{display:flex;gap:4px}.tile .pal i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px #ffffff30}
+.tile .mo{font-size:11px;color:#c4b5fd;border:1px solid #4b3b8f;border-radius:999px;padding:1px 8px}
+.tile .go{margin-left:auto;padding:6px 12px;font-size:12px}
+.tile.sk{height:196px;background:linear-gradient(100deg,#0b0c10 30%,#15161e 50%,#0b0c10 70%);background-size:300% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-150% 0}}
+.ai-err{color:#f0a0a0;font-size:13px;margin:4px 0}.ai-foot{margin:12px 0 0;font-size:11.5px;color:#6f7487;line-height:1.45}
+@media(max-width:1180px){.vh-ai{position:relative;right:auto;top:auto;width:100%;max-width:560px;margin:34px 0 0}.ai-list{max-height:none}}
+@media(prefers-reduced-motion:reduce){.vh-ai,.tile{animation:none}}
+
+/* two-column hero: copy left, AI ideas right (stacks below 1180px) */
+@media(min-width:1181px){
+  .vh-in{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:46px;align-items:center}
+  .vh-copy{grid-column:1;grid-row:1;min-width:0}
+  .vh-ai{grid-column:2;grid-row:1;position:relative;right:auto;top:auto;width:100%;margin-top:26px}
+  .vh-h1{font-size:clamp(54px,7.6vw,132px)}
+}
+@media(max-width:1180px){.vh-copy{display:contents}}
 </style>
 </head>
 <body>
@@ -139,35 +216,70 @@ details.fun summary small{color:var(--mut);font-weight:400}
   <nav><a href="/dashboard">Dashboard</a><a href="#templates">Templates</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
 </header>
 
-<section class="hero">
-  <div class="sticker">Free</div>
-  <div class="stack">
-    <div class="win">
-      <div class="bar"><i></i><i></i><i></i><span>ONE FREE API</span></div>
-<pre><code><span class="m">POST</span> https://htmlcsstoimage.app/api/render
-
-{
-  <span class="k">"html"</span>: <span class="v">"&lt;h1&gt;Hello, free world&lt;/h1&gt;"</span>,
-  <span class="k">"css"</span>: <span class="v">"h1{color:#fff}"</span>,
-  <span class="k">"width"</span>: <span class="n">640</span>,
-  <span class="k">"height"</span>: <span class="n">360</span>
-}</code></pre>
+<section class="vh" id="top">
+  <div class="vh-bg" aria-hidden="true"></div>
+  <div class="vh-in">
+    <div class="sticker">Free</div>
+    <aside class="vh-ai" id="vhai" aria-label="AI ideas for this hero" hidden>
+      <div class="ai-h"><b><span aria-hidden="true">✦</span> Ideas for this hero</b><span class="ai-by">Claude Haiku 5.5</span></div>
+      <div class="ai-tools">
+        <div class="seg2" role="radiogroup" aria-label="Idea type"><button type="button" class="on" data-m="video">Video</button><button type="button" data-m="image">Image</button></div>
+        <button type="button" class="ghost sm" id="aishuf" title="Ask for fresh ideas">↻ New ideas</button>
+      </div>
+      <div class="ai-list" id="ailist" aria-live="polite"></div>
+      <p class="ai-foot">Written live by Claude. Pick one and we render it here for free, from the same hero.</p>
+    </aside>
+    <div class="vh-copy">
+    <p class="eyebrow rise" style="--d:.05s">Free in. Free out.</p>
+    <h1 class="vh-h1">
+      <span class="ln" style="--d:.12s">Images.</span>
+      <span class="ln" style="--d:.24s">GIFs.</span>
+      <span class="ln" style="--d:.36s">Video.</span>
+      <span class="ln acc" style="--d:.52s">$0.00</span>
+    </h1>
+    <p class="sub rise" style="--d:.7s">HTML and CSS in. PNG, SVG, GIF and MP4 out. One request, no browser to babysit, no invoice to dread.</p>
+    <div class="ctas rise" style="--d:.82s">
+      <a class="btn" href="#app">Start rendering free</a>
+      <button class="btn vbtn" id="vopen" type="button"><span class="vplay" aria-hidden="true">▶</span> Watch it render</button>
+      <a class="btn ghost" href="#claude">Add to Claude</a>
     </div>
-    <div class="result">
-      <div class="hd">RENDERED IMAGE <b>● READY</b></div>
-      <img id="heroimg" alt="Rendered by this very API">
-      <div class="ft">Rendered by this page, just now <span>COST $0.00</span></div>
+    <div class="stats rise" style="--d:.94s"><span><b>$0</b> forever</span><span><b>30</b> renders / min</span><span><b>300</b> / min with a key</span></div>
+    <ul class="checks rise" style="--d:1.02s"><li>PNG, SVG, GIF &amp; MP4/WebM</li><li>GET URL works as &lt;img src&gt;</li><li>No signup to try</li><li>Open source, MIT</li></ul>
     </div>
-  </div>
-  <div>
-    <p class="eyebrow">Free in. Free out.</p>
-    <h1>Create images<br>at <em>$0.00</em>.</h1>
-    <p class="sub">Turn HTML and CSS into PNGs and SVGs with a single request. No browser to babysit, no invoice to dread, no watermark to crop.</p>
-    <div class="ctas"><a class="btn" href="#app">Start rendering free</a><a class="btn ghost" href="#claude">Add to Claude</a><a class="btn ghost" href="#keys">Free key ↓</a></div>
-    <div class="stats"><span><b>$0</b> forever</span><span><b>30</b> renders / min</span><span><b>300</b> / min with a key</span></div>
-    <ul class="checks"><li>PNG &amp; SVG output</li><li>GET URL works as &lt;img src&gt;</li><li>No signup to try</li><li>Open source, MIT</li></ul>
   </div>
 </section>
+
+<button class="vtab" id="vtab" type="button" aria-label="Open the video demo"><span class="pl" aria-hidden="true">▶</span><span class="tx">Video</span></button>
+<aside class="vdrawer" id="vdrawer" aria-hidden="true">
+  <video id="dvid" muted loop playsinline preload="none" poster="/hero-poster.jpg"><source src="/hero.webm" type="video/webm"><source src="/hero.mp4" type="video/mp4"></video>
+  <div class="dcap"><span><b>Rendered by this API</b> · 1280×720 · 6 s loop</span><span class="go">Open demo ▶</span></div>
+</aside>
+
+<div class="theater" id="theater" role="dialog" aria-modal="true" aria-label="Video demo" aria-hidden="true">
+  <button class="tclose" id="tclose" type="button" aria-label="Close video demo">✕</button>
+  <div class="th-in">
+    <div class="th-stage">
+      <div class="th-screen">
+        <video id="tvid" controls loop muted playsinline poster="/hero-poster.jpg"><source src="/hero.webm" type="video/webm"><source src="/hero.mp4" type="video/mp4"></video>
+        <img id="timg" alt="Rendered GIF" hidden>
+        <div class="th-busy" id="tbusy" hidden><div class="spin"></div><div id="tbusyt">Rendering…</div></div>
+      </div>
+      <div class="th-cap"><span id="tcap"><b>This is the hero video</b>, rendered from HTML + CSS by this very API.</span><button type="button" class="ghost sm" id="thero" hidden>Back to the hero video</button></div>
+    </div>
+    <div class="th-panel">
+      <h2>Make your own</h2>
+      <p class="note">Pick a style, tweak it, and we render a real clip through the same API you get for free.</p>
+      <div class="seg" id="tpreset" role="radiogroup" aria-label="Style"><button type="button" class="on" data-p="orbit">Orbit</button><button type="button" data-p="pulse">Pulse</button><button type="button" data-p="slide">Slide</button><button type="button" data-p="count">Count</button></div>
+      <label>Text<input id="ttext" maxlength="28" value="Hello, video"></label>
+      <div class="two"><label>Color A<input id="tca" type="color" value="#ff7a59"></label><label>Color B<input id="tcb" type="color" value="#7c3aed"></label></div>
+      <div class="two"><label>Length<select id="tdur"><option value="1">1 s</option><option value="2" selected>2 s</option><option value="3">3 s</option><option value="4">4 s</option></select></label><label>Frame rate<select id="tfps"><option>12</option><option selected>15</option><option>24</option></select></label></div>
+      <div class="two"><label>Size<select id="tsize"><option value="480x270">480 × 270</option><option value="640x360" selected>640 × 360</option><option value="960x540">960 × 540</option></select></label><label>Format<select id="tfmt"><option value="mp4">MP4</option><option value="webm">WebM</option><option value="gif">GIF</option></select></label></div>
+      <div class="row"><button type="button" id="trender">Render clip</button><button type="button" class="ghost" id="tdice">Surprise me</button></div>
+      <p class="note" id="tstat" aria-live="polite">Nothing rendered yet.</p>
+      <details class="treq"><summary>Show the request</summary><pre id="treq"></pre></details>
+    </div>
+  </div>
+</div>
 
 <main class="app" id="app">
   <div class="card">
@@ -427,7 +539,6 @@ $('uform').onsubmit = (e) => { e.preventDefault(); makeCard(); };
 $('uimg').onerror = () => { fetch($('uimg').src).then((r) => r.json()).then((j) => ($('ucode').textContent = 'Error: ' + j.error)).catch(() => {}); };
 makeCard();
 
-document.getElementById('heroimg').src = '/api/render?width=640&height=360&html=' + encodeURIComponent('<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;background:linear-gradient(135deg,#7c3aed,#ff7a59);color:#fff"><div style="font-size:64px;font-weight:700">Hello, free world</div><div style="font-size:24px;opacity:.85;margin-top:8px">htmlcsstoimage.app</div></div>');
 render();
 document.querySelectorAll('input[name=ktype]').forEach((r) => r.addEventListener('change', () => { $('origins').hidden = document.querySelector('input[name=ktype]:checked').value !== 'public'; }));
 $('keyform').onsubmit = async (e) => {
@@ -442,6 +553,221 @@ $('keyform').onsubmit = async (e) => {
     ? 'PUBLISHABLE KEY (ship it):\n' + j.key + '\n\nMANAGEMENT TOKEN (keep private, shown once):\n' + j.managementToken + '\n\nAllowed origins: ' + j.origins.join(', ') + '\n\n<img src="https://htmlcsstoimage.app/api/render?key=' + j.key + '&html=…">\n\nOptional: claim it on your account (history, rotate, revoke):\n' + j.claimUrl
     : 'SECRET KEY (server-side only):\n' + j.key + '\n\nSave it now: it is shown once.\ncurl -H "Authorization: Bearer ' + j.key + '" ...\n\nOptional: claim it on your account (history, rotate, revoke):\n' + j.claimUrl;
 };
+// ---- video hero: edge tab -> off-screen drawer (hover) -> full-screen theater (click) + live "make your own" demo ----
+{
+  const $h = (id) => document.getElementById(id);
+  const tab = $h('vtab'), drawer = $h('vdrawer'), dvid = $h('dvid'), theater = $h('theater'), tvid = $h('tvid'), timg = $h('timg');
+  const canHover = matchMedia('(hover:hover)').matches;
+  let lastFocus = null, leaveT = null, heroBlobUrl = null;
+
+  // the tab only exists while the hero is on screen
+  const hero = document.getElementById('top');
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { tab.classList.toggle('show', e.isIntersecting && !theater.classList.contains('open')); if (!e.isIntersecting) peek(false); }, { threshold: 0.15 }).observe(hero);
+  else tab.classList.add('show');
+
+  function peek(on) {
+    if (!canHover) return;
+    drawer.classList.toggle('peek', on);
+    drawer.setAttribute('aria-hidden', String(!on));
+    if (on) { dvid.preload = 'auto'; dvid.play().catch(() => {}); } else dvid.pause();
+  }
+  const hold = () => { clearTimeout(leaveT); peek(true); };
+  const release = () => { clearTimeout(leaveT); leaveT = setTimeout(() => peek(false), 380); };
+  for (const el of [tab, drawer]) { el.addEventListener('mouseenter', hold); el.addEventListener('mouseleave', release); }
+  tab.addEventListener('focus', hold); tab.addEventListener('blur', release);
+
+  function open(fromEl, ev) {
+    const r = (fromEl || tab).getBoundingClientRect();
+    const x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2, y = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
+    theater.style.setProperty('--ox', x + 'px'); theater.style.setProperty('--oy', y + 'px');
+    lastFocus = document.activeElement; peek(false);
+    theater.classList.add('open'); theater.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden'; tab.classList.remove('show');
+    setTimeout(() => { tvid.play().catch(() => {}); $h('tclose').focus(); }, 500);
+  }
+  function close() {
+    theater.classList.remove('open'); theater.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = ''; tvid.pause();
+    const r = (lastFocus && lastFocus.getBoundingClientRect) ? lastFocus.getBoundingClientRect() : tab.getBoundingClientRect();
+    theater.style.setProperty('--ox', r.left + r.width / 2 + 'px'); theater.style.setProperty('--oy', r.top + r.height / 2 + 'px');
+    const rect = hero.getBoundingClientRect(); if (rect.bottom > 120) tab.classList.add('show');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $h('vopen').addEventListener('click', (e) => open(e.currentTarget, e));
+  tab.addEventListener('click', (e) => open(tab, e));
+  drawer.addEventListener('click', (e) => open(drawer, e));
+  $h('tclose').addEventListener('click', close);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && theater.classList.contains('open')) close(); });
+  // keep keyboard focus inside the dialog
+  theater.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = [...theater.querySelectorAll('button,input,select,summary,video[controls]')].filter((x) => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+
+  // ---------- live demo: build HTML/CSS with {{t}} math, POST it, play the result ----------
+  let preset = 'orbit';
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v) ? v : d);
+  const PRESETS = {
+    orbit: (o) => ({
+      html: `<div class="s"><div class="ring"></div><div class="dot"></div><div class="t">${o.text}</div></div>`,
+      css: `.s{height:100%;align-items:center;justify-content:center;background:#0b0c12;position:relative;color:#fff}
+.ring{position:absolute;width:${o.u * 4.2}px;height:${o.u * 4.2}px;border-radius:9999px;border:${Math.max(3, o.u / 10)}px solid ${o.a};opacity:.35;transform:scale({{ 0.92+0.08*sin(t*2*pi) }})}
+.dot{position:absolute;width:${o.u * 0.8}px;height:${o.u * 0.8}px;border-radius:9999px;background:linear-gradient(135deg,${o.a},${o.b});left:{{ ${o.w / 2}+${o.u * 2.1}*cos(t*2*pi)-${o.u * 0.4} }}px;top:{{ ${o.h / 2}+${o.u * 2.1}*sin(t*2*pi)-${o.u * 0.4} }}px}
+.t{font-size:${o.u * 0.95}px;font-weight:700;letter-spacing:-2px}`,
+    }),
+    pulse: (o) => ({
+      html: `<div class="s"><div class="t">${o.text}</div></div>`,
+      css: `.s{height:100%;align-items:center;justify-content:center;background:linear-gradient({{ t*360 }}deg,${o.a},${o.b});color:#fff}
+.t{font-size:${o.u * 1.25}px;font-weight:800;letter-spacing:-3px;transform:scale({{ 1+0.12*sin(t*4*pi) }}) rotate({{ 2*sin(t*2*pi) }}deg)}`,
+    }),
+    slide: (o) => ({
+      html: `<div class="s"><div class="bar"></div><div class="t">${o.text}</div></div>`,
+      css: `.s{height:100%;align-items:center;justify-content:center;background:#0b0c12;color:#fff;position:relative;overflow:hidden}
+.bar{position:absolute;left:0;top:${o.h * 0.62}px;height:${o.u * 0.18}px;width:{{ min(1,t*2)*${o.w} }}px;background:linear-gradient(90deg,${o.a},${o.b})}
+.t{font-size:${o.u * 1.1}px;font-weight:800;letter-spacing:-3px;opacity:{{ min(1,t*3) }};transform:translateX({{ (1-min(1,t*2.4))*-${o.w * 0.6} }}px)}`,
+    }),
+    count: (o) => ({
+      html: `<div class="s"><div class="n">{{ round(t*100) }}%</div><div class="t">${o.text}</div><div class="track"><div class="fill"></div></div></div>`,
+      css: `.s{height:100%;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b0c12,#1a1030);color:#fff}
+.n{font-size:${o.u * 2.2}px;font-weight:800;letter-spacing:-5px;color:${o.a}}
+.t{font-size:${o.u * 0.55}px;color:#b4b8c6;margin:2px 0 ${o.u * 0.5}px}
+.track{width:${o.w * 0.6}px;height:${Math.max(8, o.u * 0.18)}px;border-radius:9999px;background:#ffffff1c}
+.fill{height:${Math.max(8, o.u * 0.18)}px;border-radius:9999px;width:{{ t*${o.w * 0.6} }}px;background:linear-gradient(90deg,${o.a},${o.b})}`,
+    }),
+  };
+  function build() {
+    const [w, h] = $h('tsize').value.split('x').map(Number);
+    const o = { text: esc($h('ttext').value.trim() || 'Hello'), a: hex($h('tca').value, '#ff7a59'), b: hex($h('tcb').value, '#7c3aed'), w, h, u: Math.round(h / 6.4) };
+    const { html, css } = PRESETS[preset](o);
+    const format = $h('tfmt').value, fps = Number($h('tfps').value), duration = Number($h('tdur').value);
+    return { format, html, css, width: w, height: h, duration, fps, background: '#0b0c12' };
+  }
+  const showReq = () => { $h('treq').textContent = "curl -X POST https://htmlcsstoimage.app/api/render \\\n  -H 'content-type: application/json' \\\n  -d '" + JSON.stringify(build(), null, 2) + "' -o clip." + $h('tfmt').value; };
+  document.querySelectorAll('#tpreset button').forEach((b) => (b.onclick = () => { document.querySelectorAll('#tpreset button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); preset = b.dataset.p; showReq(); }));
+  for (const id of ['ttext', 'tca', 'tcb', 'tdur', 'tfps', 'tsize', 'tfmt']) $h(id).addEventListener('input', showReq);
+  showReq();
+
+  function setScreen(kind, url) {
+    tvid.hidden = kind !== 'video'; timg.hidden = kind !== 'img';
+    if (kind === 'video') { tvid.querySelectorAll('source').forEach((s) => s.remove()); tvid.src = url; tvid.muted = true; tvid.load(); tvid.play().catch(() => {}); }
+    if (kind === 'img') { tvid.pause(); timg.src = url; }
+  }
+  let heroSrc = null;
+  $h('thero').onclick = () => {
+    tvid.removeAttribute('src');
+    for (const [src, type] of [['/hero.webm', 'video/webm'], ['/hero.mp4', 'video/mp4']]) { const s = document.createElement('source'); s.src = src; s.type = type; tvid.append(s); }
+    tvid.hidden = false; timg.hidden = true; tvid.muted = true; tvid.load(); tvid.play().catch(() => {});
+    $h('tcap').innerHTML = '<b>This is the hero video</b>, rendered from HTML + CSS by this very API.'; $h('thero').hidden = true; $h('tstat').textContent = 'Back to the hero video.';
+  };
+  let lastUrl = null, busy = false;
+  async function render(override, label) {
+    if (busy) return; busy = true;
+    const req = override ? { ...override } : build(); const frames = Math.round((req.duration || 0) * (req.fps || 0)) || req.frameCount || 1;
+    if (override) $h('treq').textContent = JSON.stringify(req, null, 2);
+    $h('trender').disabled = true; $h('tbusy').hidden = false; $h('tbusyt').textContent = `Rendering ${frames} frames…`; $h('tstat').textContent = 'Rendering…';
+    const t0 = performance.now();
+    try {
+      let r = await fetch('/api/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) });
+      let note = '';
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({ error: r.statusText }));
+        if (/ffmpeg/i.test(j.error || '') && req.format !== 'gif') { note = ' (video encoder unavailable here, so this is a GIF)'; req.format = 'gif'; r = await fetch('/api/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) }); }
+        if (!r.ok) throw new Error((await r.json().catch(() => j)).error || j.error);
+      }
+      const blob = await r.blob(); if (lastUrl) URL.revokeObjectURL(lastUrl); lastUrl = URL.createObjectURL(blob);
+      setScreen(req.format === 'gif' || req.format === 'png' ? 'img' : 'video', lastUrl);
+      const sec = ((performance.now() - t0) / 1000).toFixed(1);
+      $h('tstat').textContent = `Done: ${frames} frames, ${(blob.size / 1024).toFixed(0)} KB ${req.format.toUpperCase()}, rendered in ${sec} s${note}. Cost: $0.00.`;
+      if (label) { const cap = $h('tcap'); cap.textContent = ''; const b = document.createElement('b'); b.textContent = label; cap.append(b, ' (AI idea), rendered just now by our API. Cost: $0.00.'); } else $h('tcap').innerHTML = '<b>Your clip</b>, rendered just now from the request below.';
+      $h('thero').hidden = false;
+    } catch (e) { $h('tstat').textContent = 'Could not render: ' + e.message; }
+    finally { $h('tbusy').hidden = true; $h('trender').disabled = false; busy = false; }
+  }
+  $h('trender').onclick = () => render();
+  window.hcfDemo = { run: (req, label) => { if (!theater.classList.contains('open')) open(null, null); render(req, label); } };
+  $h('tdice').onclick = () => {
+    const names = ['Hello, video', 'Ship it', 'Free forever', 'Render me', 'Made with love', 'Zero dollars'];
+    const hues = () => '#' + [0, 1, 2].map(() => Math.floor(90 + Math.random() * 150).toString(16).padStart(2, '0')).join('');
+    $h('ttext').value = names[Math.floor(Math.random() * names.length)]; $h('tca').value = hues(); $h('tcb').value = hues();
+    const ps = Object.keys(PRESETS); preset = ps[Math.floor(Math.random() * ps.length)];
+    document.querySelectorAll('#tpreset button').forEach((x) => x.classList.toggle('on', x.dataset.p === preset)); showReq(); render();
+  };
+}
+// ---- AI ideas card: lazy-loads when the hero is on screen, streams Claude Haiku ideas, previews + renders them with our own API ----
+{
+  const root = document.getElementById('vhai');
+  if (root) {
+    const $a = (s) => root.querySelector(s);
+    const list = $a('#ailist'), shuf = $a('#aishuf');
+    let mode = 'video', ctl = null, loaded = false, thumbChain = Promise.resolve();
+    const HEX = /^#[0-9a-f]{6}$/i;
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+    const post = (body) => fetch('/api/render', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const reqFor = (idea, final) => mode === 'video'
+      ? (final ? { format: 'mp4', html: idea.html, css: idea.css, width: 640, height: 360, duration: 2, fps: 15, background: idea.palette[0] }
+               : { format: 'gif', html: idea.html, css: idea.css, width: 640, height: 360, frameCount: 10, fps: 8, background: idea.palette[0] })
+      : (final ? { format: 'png', html: idea.html, css: idea.css, width: 1200, height: 630, background: idea.palette[0] }
+               : { format: 'png', html: idea.html, css: idea.css, width: 1200, height: 630, scale: 0.34, background: idea.palette[0] });
+
+    function addTile(idea) {
+      const t = el('div', 'tile'), th = el('div', 'th'), dots = el('div', 'dots'); for (let i = 0; i < 3; i++) dots.append(el('i'));
+      th.append(dots);
+      const tb = el('div', 'tb'); tb.append(el('h4', '', idea.title), el('p', 'vb', idea.vibe));
+      const meta = el('div', 'meta'), pal = el('div', 'pal');
+      for (const c of idea.palette) if (HEX.test(c)) { const d = el('i'); d.style.background = c; pal.append(d); }
+      meta.append(pal); if (idea.motion) meta.append(el('span', 'mo', idea.motion));
+      const go = el('button', 'go', mode === 'video' ? '▶ Make video' : 'Render image');
+      go.type = 'button';
+      go.onclick = () => window.hcfDemo && window.hcfDemo.run(reqFor(idea, true), idea.title);
+      meta.append(go); tb.append(meta); t.append(th, tb); list.append(t);
+      const myMode = mode;
+      // thumbnails render one after another so a visitor never fires a burst of requests
+      thumbChain = thumbChain.then(async () => {
+        if (myMode !== mode) return;
+        try {
+          const r = await post(reqFor(idea, false)); if (!r.ok) throw 0;
+          const img = el('img'); img.alt = idea.title + ' preview'; img.src = URL.createObjectURL(await r.blob()); th.innerHTML = ''; th.append(img);
+        } catch { th.innerHTML = ''; th.style.background = 'linear-gradient(135deg,' + idea.palette.join(',') + ')'; }
+      });
+    }
+
+    async function load(fresh) {
+      if (ctl) ctl.abort(); ctl = new AbortController(); thumbChain = Promise.resolve();
+      list.innerHTML = ''; for (let i = 0; i < 3; i++) list.append(el('div', 'tile sk'));
+      shuf.disabled = true; let got = 0;
+      const clearSk = () => list.querySelectorAll('.sk').forEach((n) => n.remove());
+      try {
+        const r = await fetch('/api/suggest?mode=' + mode + (fresh ? '&fresh=1' : ''), { signal: ctl.signal });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Ideas are unavailable.');
+        const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+        const handle = (line) => {
+          if (!line.trim()) return; let m; try { m = JSON.parse(line); } catch { return; }
+          if (m.idea && m.idea.html && Array.isArray(m.idea.palette)) { if (!got) clearSk(); got++; if (got <= 3) { list.querySelector('.sk')?.remove(); addTile(m.idea); } }
+          if (m.error) { clearSk(); list.append(el('div', 'ai-err', m.error)); }
+        };
+        for (;;) { const { value, done } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); const parts = buf.split('\n'); buf = parts.pop(); parts.forEach(handle); }
+        handle(buf); clearSk();
+        if (!got && !list.querySelector('.ai-err')) list.append(el('div', 'ai-err', 'No ideas came back. Try New ideas.'));
+      } catch (e) { if (e.name === 'AbortError') return; clearSk(); list.append(el('div', 'ai-err', e.message || 'Ideas are unavailable.')); }
+      finally { shuf.disabled = false; }
+    }
+
+    root.querySelectorAll('.seg2 button').forEach((b) => (b.onclick = () => { root.querySelectorAll('.seg2 button').forEach((x) => x.classList.toggle('on', x === b)); mode = b.dataset.m; load(false); }));
+    shuf.onclick = () => load(true);
+
+    // lazy: only when the hero is visible, and only once the browser is idle
+    fetch('/api/stats', { method: 'HEAD' }).catch(() => {});
+    const start = () => { if (loaded) return; loaded = true; root.hidden = false; load(false); };
+    const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 800));
+    if ('IntersectionObserver' in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); idle(start); } }, { threshold: 0.1 }); io.observe(document.getElementById('top')); }
+    else idle(start);
+  }
+}
 </script>
 </body>
 </html>
