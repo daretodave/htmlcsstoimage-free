@@ -37,6 +37,11 @@
     },
     "api/community.ts": {
       "maxDuration": 20
+    },
+    "api/workers.ts": {
+      "includeFiles": "{vendor/sumi/**,node_modules/@ffmpeg-installer/**,node_modules/@jitl/quickjs-wasmfile-release-sync/dist/*.wasm}",
+      "maxDuration": 60,
+      "memory": 1536
     }
   },
   "rewrites": [
@@ -47,6 +52,10 @@
     {
       "source": "/t/:id",
       "destination": "/api/t?id=:id"
+    },
+    {
+      "source": "/w/:owner/:file",
+      "destination": "/api/workers?__o=:owner&__f=:file"
     },
     {
       "source": "/api/auth/:provider/:action",

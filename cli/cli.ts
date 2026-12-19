@@ -17,6 +17,7 @@ COMMANDS
   card <url>            Make a browser-window preview card of a public web page
   template <id> [k=v…]  Render a built-in template, e.g.  template pr-banner title="Ship it"
   templates             List built-in templates and their variables
+  login | worker | secret   Workers: TypeScript that renders on request (hcf worker --help)
 
 SERVE OPTIONS
   -p, --port <n>        Port (default 3000, or $PORT)
@@ -69,6 +70,7 @@ const formatOf = (a: any): string => a.format ?? (a.out?.match(/\.(svg|gif|png|m
 const num = (v?: string) => (v ? Number(v) : undefined);
 
 async function main() {
+  if (['login', 'logout', 'whoami', 'worker', 'secret'].includes(process.argv[2])) { const { workerMain } = await import('./worker-cli.js'); return workerMain(process.argv.slice(2)); }
   const { values: a, positionals: pos } = parseArgs({ options: opts, allowPositionals: true, strict: false }) as any;
   if (a.version) return console.log(VERSION);
   const cmd = pos[0];

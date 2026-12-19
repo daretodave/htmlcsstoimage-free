@@ -443,6 +443,130 @@
           }
         }
       }
+    },
+    "/w/{handle}/{file}": {
+      "get": {
+        "operationId": "callWorker",
+        "summary": "Run a Worker (TypeScript made in the dashboard or CLI) and return its image, GIF or video",
+        "description": "File is {name}.{png|gif|mp4|webm|svg}. Query parameters become ctx.params. Public workers need no key; private workers need the owner's secret key or (if enabled) the owner's publishable key from an allowed origin. Also accepts POST with a JSON body.",
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "oneshot.png"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key (or send Authorization: Bearer)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image, GIF or video. Headers: x-cache (HIT, MISS, skip-large), x-claude-remaining, ETag."
+          },
+          "401": {
+            "description": "Private worker, no key"
+          },
+          "403": {
+            "description": "Wrong key or origin not allowed"
+          },
+          "404": {
+            "description": "Unknown worker"
+          },
+          "422": {
+            "description": "Not safe for work / render error"
+          },
+          "429": {
+            "description": "Rate limit, or code claude_quota (50 Claude calls per account per UTC day)"
+          },
+          "504": {
+            "description": "CPU or time limit"
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "callWorkerPost",
+        "summary": "Run a Worker with a JSON body of parameters",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "handle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image, GIF or video"
+          }
+        }
+      }
+    },
+    "/api/workers": {
+      "get": {
+        "operationId": "workersManage",
+        "summary": "Manage Workers (session cookie or secret key): ?action=list|get|logs|secrets|whoami|types|templates&name=",
+        "responses": {
+          "200": {
+            "description": "JSON"
+          }
+        }
+      },
+      "post": {
+        "operationId": "workersManagePost",
+        "summary": "Manage Workers: {\"action\":\"deploy|settings|rollback|delete|secret_set|secret_delete|run|assist\", name, ...}",
+        "description": "deploy {name, source, settings:{cache:none|input|forever, public, publicKeyAllowed}}; run {name, source?, params, format} returns {ok, data(base64), logs, ms}; assist streams NDJSON (Ask Claude, 1 of 50 daily calls).",
+        "responses": {
+          "200": {
+            "description": "JSON"
+          },
+          "400": {
+            "description": "Compile error with line/column"
+          }
+        }
+      }
     }
   },
   "components": {

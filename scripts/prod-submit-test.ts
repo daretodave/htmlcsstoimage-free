@@ -1,0 +1,12 @@
+const B = 'https://htmlcsstoimage.app';
+const { reviewSig } = await import('../lib/community.js');
+const k: any = await (await fetch(B + '/api/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json();
+const body = { action: 'submit', title: 'Prod mail test', description: 'automated check, please ignore', html: "<div class='s'><h1>mail test</h1></div>", css: '.s{width:100%;height:100%;background:#123;color:#fff}', width: 600, height: 300, format: 'png' };
+const r = await fetch(B + '/api/community', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + k.key }, body: JSON.stringify(body) });
+const j: any = await r.json(); console.log('submit:', r.status, JSON.stringify(j));
+const page = await fetch(B + '/api/community?action=review&id=' + j.id + '&sig=' + reviewSig(j.id)); const html = await page.text();
+console.log('review page:', page.status, html.includes('Prod mail test') ? 'shows the submission' : 'MISSING', '| bad signature ->', (await fetch(B + '/api/community?action=review&id=' + j.id + '&sig=nope')).status);
+const rej = await fetch(B + '/api/community', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'review', id: j.id, sig: reviewSig(j.id), decision: 'reject' }) });
+console.log('rejected:', rej.status, JSON.stringify(await rej.json()));
+console.log('public list:', ((await (await fetch(B + '/api/community?action=list')).json()) as any).items.length, 'items (test one must not be listed)');
+process.exit(0);

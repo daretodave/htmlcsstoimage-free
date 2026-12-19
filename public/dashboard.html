@@ -32,6 +32,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--mut)}.axis{stroke:var(--line)
 .tip b{display:block;font-size:13px}.tip span{color:var(--mut)}
 .signin{max-width:520px;margin:70px auto;text-align:center}.signin .row{justify-content:center;margin-top:18px}.signin .btn{padding:11px 18px;font-size:15px;background:#fff;color:#111}.signin .btn.g{background:#fff}.signin .btn.gh{background:#24292f;color:#fff}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.authicon{width:104px;height:104px;border-radius:26px;box-shadow:0 18px 50px #7c3aed66,0 4px 0 #ffffff14 inset;animation:float 5s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.authicon{animation:none}}
+.nav{display:none;gap:4px;max-width:1500px;margin:0 auto;padding:10px 22px 0}.nav.on{display:flex}.nav a{color:var(--mut);text-decoration:none;padding:6px 12px;border-radius:8px 8px 0 0;font-size:14px}.nav a.on{color:var(--fg);box-shadow:inset 0 -2px 0 var(--acc)}main.wide{max-width:1500px}
 .err{color:var(--bad)}.note{color:var(--mut);font-size:13px}.newkey{background:#0b0c10;border:1px solid #3b2f6e;border-radius:10px;padding:12px;margin-top:10px;word-break:break-all}
 .bars .r{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.bars .t{height:10px;border-radius:0 4px 4px 0;background:var(--bar)}.bars .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{color:var(--mut);padding:18px 0;text-align:center}
@@ -44,6 +45,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--mut)}.axis{stroke:var(--line)
   <span class="brandg"><a class="logo" href="/">hcf</a><a class="pby" href="https://sumi.kit.dave.blue" title="Sumi, the open-source Rust renderer behind every image here">powered by <svg viewBox="40 8 160 200" aria-hidden="true"><defs><radialGradient id="pbi" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#8b90a6"/><stop offset=".5" stop-color="#3b3e4d"/><stop offset="1" stop-color="#1b1c24"/></radialGradient></defs><path d="M120 14C108 40 46 104 46 150a74 74 0 0 0 148 0c0-46-62-110-74-136z" fill="url(#pbi)"/><ellipse cx="96" cy="150" rx="15" ry="19" fill="#fff"/><ellipse cx="146" cy="150" rx="15" ry="19" fill="#fff"/><circle cx="100" cy="154" r="9" fill="#14151a"/><circle cx="142" cy="154" r="9" fill="#14151a"/></svg><b>Sumi</b></a></span>
   <div class="user" id="user"></div>
 </header>
+<nav class="nav" id="nav"><a href="#" data-v="overview">Overview</a><a href="#workers" data-v="workers">Workers</a></nav>
 <main id="app"><p class="note">Loading…</p></main>
 <footer style="text-align:center;color:var(--mut);padding:26px;font-size:13px"><a href="/privacy" style="color:var(--mut)">Privacy Policy</a> · <a href="/terms" style="color:var(--mut)">Terms of Service</a></footer>
 <div class="tip" id="tip"></div>
@@ -104,6 +106,7 @@ function barChart(el, bars, { tipHtml }) {
 const countryBars = (rows) => rows.length ? '<div class="bars">' + rows.map((r) => `<div class="r"><span class="nm">${flag(r.cc)} ${esc(country(r.cc))}</span><span><div class="t" style="width:${Math.max(3, (r.n / rows[0].n) * 100)}%"></div></span><span style="text-align:right;font-variant-numeric:tabular-nums">${r.n}</span></div>`).join('') + '</div>' : '<div class="empty">No data yet</div>';
 
 // ---- state ----
+let view = 'overview';
 let D = null, filterKey = '', showTable = false, shown = 25, newKey = null, claimMsg = null;
 { const c = new URLSearchParams(location.search).get('claim'); if (c) { sessionStorage.setItem('hcf_claim', c); history.replaceState(null, '', location.pathname); } }
 const me = await (await fetch('/api/auth/x/me')).json();
@@ -204,9 +207,20 @@ function paint() {
     } catch (er) { alert(er.message); }
   }));
 }
-let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => D && paint(), 150); });
+let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => D && view === 'overview' && paint(), 150); });
 
-async function load() { const r = await fetch('/api/dashboard'); if (r.status === 401) return signedOut(); D = await r.json(); paint(); }
+// Overview (history, keys) and Workers (the TypeScript IDE, loaded only when opened) share this page.
+async function route() {
+  view = location.hash === '#workers' ? 'workers' : 'overview';
+  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === view));
+  $('#app').classList.toggle('wide', view === 'workers');
+  if (view === 'overview') return paint();
+  $('#app').innerHTML = '<div id="wkroot"><p class="note">Loading Workers…</p></div>';
+  try { const m = await import('/workers-ide.js'); if (view === 'workers') await m.mount($('#wkroot'), { origin: location.origin }); }
+  catch (e) { $('#wkroot').innerHTML = '<div class="card"><h2>Workers</h2><p class="err">' + esc(e.message) + '</p></div>'; }
+}
+addEventListener('hashchange', () => D && route());
+async function load() { const r = await fetch('/api/dashboard'); if (r.status === 401) return signedOut(); D = await r.json(); $('#nav').classList.add('on'); route(); }
 
 if (!me.user) signedOut();
 else {
