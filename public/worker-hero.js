@@ -1,5 +1,5 @@
 // The Workers hero on the home page: a live TypeScript editor that runs on the server (POST /api/workers?action=demo, no account),
-// a big "rendered in N ms" readout, and an idle auto-play that swaps to the Claude poster. Loaded lazily by index.html when the section nears the viewport.
+// a status line (no timings, on purpose), and an idle auto-play that swaps to the Claude poster. Loaded lazily by index.html when the section nears the viewport.
 const $ = (s, r = document) => r.querySelector(s);
 const root = $('#wh');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8,7 +8,7 @@ const kb = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.ro
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const IDLE_MS = 7000;
 
-const ta = $('#whsrc'), tabsEl = $('#whtabs'), paramsEl = $('#whparams'), goBtn = $('#whgo'), msBox = $('#whms'), nEl = $('#whn'), dEl = $('#whd'), kEl = $('#whk');
+const ta = $('#whsrc'), tabsEl = $('#whtabs'), paramsEl = $('#whparams'), goBtn = $('#whgo'), msBox = $('#whms'), dEl = $('#whd'), kEl = $('#whk');
 const stage = $('#whstage'), reqEl = $('#whreq'), errEl = $('#wherr'), logsEl = $('#whlogs'), noteEl = $('#whnote'), fileEl = $('#whfile');
 $('#whkbd').textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? 'Cmd + Enter' : 'Ctrl + Enter';
 
@@ -34,20 +34,15 @@ function paramRows() {
 
 // ---------- readout ----------
 function setBusy(on) { msBox.classList.toggle('busy', on); stage.classList.toggle('busy', on); goBtn.disabled = on; }
-function countUp(to, detail) {
+// No timings are shown here on purpose: the whole run includes the network, the sandbox and sometimes Claude, so a number would be read as the renderer's speed.
+function countUp(_to, detail) {
   cancelAnimationFrame(S.anim); clearInterval(S.tick);
-  kEl.textContent = 'RENDERED IN'; dEl.innerHTML = detail;
+  kEl.textContent = 'DONE'; dEl.innerHTML = detail;
   msBox.classList.remove('pop'); void msBox.offsetWidth; msBox.classList.add('pop');
-  if (reduce) { nEl.textContent = dur(to); return; }
-  const t0 = performance.now(), d = Math.min(900, 300 + to * 0.35);
-  const step = (now) => { const p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3); nEl.textContent = dur(to * e); if (p < 1) S.anim = requestAnimationFrame(step); };
-  S.anim = requestAnimationFrame(step);
 }
 function startTicking(label) {
   cancelAnimationFrame(S.anim); clearInterval(S.tick);
-  kEl.textContent = label; const t0 = performance.now();
-  const paint = () => { nEl.textContent = dur(performance.now() - t0); };
-  paint(); S.tick = setInterval(paint, 47);
+  kEl.textContent = label;
 }
 
 // ---------- run ----------
@@ -67,21 +62,20 @@ async function run(why) {
     setBusy(false);
     if (!r.ok || j.ok === false) {
       clearInterval(S.tick); cancelAnimationFrame(S.anim);
-      kEl.textContent = 'STOPPED AFTER'; nEl.textContent = dur(rt); dEl.textContent = j.code === 'demo_claude_quota' ? 'The demo gives each visitor 3 Claude calls a day.' : 'The sandbox said no.';
+      kEl.textContent = 'STOPPED'; dEl.textContent = j.code === 'demo_claude_quota' ? 'The demo gives each visitor 3 Claude calls a day.' : 'The sandbox said no.';
       reqEl.innerHTML = '<span class="m">POST</span> /api/workers?action=demo  <span class="bad">' + r.status + (j.line ? ' &middot; line ' + j.line : '') + '</span>';
       errEl.hidden = false; errEl.textContent = (j.error || 'Something went wrong.') + (j.line ? '  (line ' + j.line + ')' : '');
       showLogs(j.logs);
     } else {
       const img = new Image(); img.alt = 'Image rendered by the worker'; img.src = 'data:' + j.type + ';base64,' + j.data;
       stage.replaceChildren(img);
-      const net = Math.max(0, rt - (j.ms || 0));
-      countUp(rt, 'server <b>' + dur(j.ms) + '</b> &middot; sandbox CPU <b>' + dur(j.cpuMs) + '</b> &middot; network <b>' + dur(net) + '</b>' + (j.claudeLeft != null ? ' &middot; Claude calls left today <b>' + j.claudeLeft + '</b>' : ''));
+      countUp(rt, 'Drawn by Sumi from your TypeScript. Change the code and run it again.' + (j.claudeLeft != null ? ' &middot; Claude calls left today <b>' + j.claudeLeft + '</b>' : ''));
       reqEl.innerHTML = '<span class="m">POST</span> /api/workers?action=demo  <span class="ok">200</span> &middot; ' + esc(j.type) + ' &middot; ' + j.width + 'x' + j.height + ' &middot; ' + kb(j.bytes);
       showLogs(j.logs);
       if (window.hcfCounterBump) window.hcfCounterBump(); // the live counter above counts this render too
     }
   } catch (e) {
-    setBusy(false); clearInterval(S.tick); kEl.textContent = 'OFFLINE'; nEl.textContent = '\u2014'; dEl.textContent = 'Could not reach the server.';
+    setBusy(false); clearInterval(S.tick); kEl.textContent = 'OFFLINE'; dEl.textContent = 'Could not reach the server.';
     errEl.hidden = false; errEl.textContent = String(e.message || e);
   }
   S.busy = false;
