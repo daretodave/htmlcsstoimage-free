@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dashboard · htmlcsstoimage.app</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/auth-icon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--grid:#20232c;--fg:#e8e9ee;--mut:#8b90a0;--acc:#ff7a59;--acc2:#7c3aed;--ms:#ff8f6b;--bar:#8b7cf6;--ok:#34d399;--bad:#f87171}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -31,6 +31,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--mut)}.axis{stroke:var(--line)
 .tip{position:fixed;pointer-events:none;background:#0b0c10;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;z-index:10;display:none;max-width:260px;box-shadow:0 8px 30px #000a}
 .tip b{display:block;font-size:13px}.tip span{color:var(--mut)}
 .signin{max-width:520px;margin:70px auto;text-align:center}.signin .row{justify-content:center;margin-top:18px}.signin .btn{padding:11px 18px;font-size:15px;background:#fff;color:#111}.signin .btn.g{background:#fff}.signin .btn.gh{background:#24292f;color:#fff}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.authicon{width:104px;height:104px;border-radius:26px;box-shadow:0 18px 50px #7c3aed66,0 4px 0 #ffffff14 inset;animation:float 5s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.authicon{animation:none}}
 .err{color:var(--bad)}.note{color:var(--mut);font-size:13px}.newkey{background:#0b0c10;border:1px solid #3b2f6e;border-radius:10px;padding:12px;margin-top:10px;word-break:break-all}
 .bars .r{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.bars .t{height:10px;border-radius:0 4px 4px 0;background:var(--bar)}.bars .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{color:var(--mut);padding:18px 0;text-align:center}
@@ -106,7 +107,7 @@ const me = await (await fetch('/api/auth/x/me')).json();
 function signedOut() {
   const err = new URLSearchParams(location.search).get('error');
   const btns = [me.providers.github && '<a class="btn gh" href="/api/auth/github/login">Continue with GitHub</a>', me.providers.google && '<a class="btn g" href="/api/auth/google/login">Continue with Google</a>'].filter(Boolean).join('');
-  $('#app').innerHTML = `<div class="signin"><h1>Your render dashboard</h1><p class="sub">Sign in to manage API keys and see render history, speed and where requests come from.</p>${err ? `<p class="err">${esc(err)}</p>` : ''}
+  $('#app').innerHTML = `<div class="signin"><img class="authicon" src="/auth-icon.svg" alt="" width="104" height="104"><h1 style="margin-top:18px">Your render dashboard</h1><p class="sub">Sign in to manage API keys and see render history, speed and where requests come from.</p>${err ? `<p class="err">${esc(err)}</p>` : ''}
     <div class="row">${btns || '<p class="note">Sign-in isn\'t configured on this deployment yet (needs GitHub/Google OAuth credentials and Redis).</p>'}</div>
     <p class="note" style="margin-top:22px">We store your verified email, name and avatar to identify your account. Request history keeps only country and city, never your IP.</p></div>
     <div id="svc" style="margin-top:40px"></div>`;
