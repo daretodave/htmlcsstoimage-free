@@ -94,7 +94,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .sec{margin-top:44px}.sec h2{margin:0 0 6px}.sec>p{color:var(--mut);margin:0 0 16px;max-width:760px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .tcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.tcard img{width:100%;aspect-ratio:1200/630;object-fit:cover;background:#1b1d25;display:block}
+.tcard img{width:100%;aspect-ratio:1200/630;object-fit:contain;background:#1b1d25;display:block}
 .tcard .b{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}.tcard b{font-size:15px}.tcard small{color:var(--mut)}
 .tcard code{font-size:11px;word-break:break-all}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .urlbox{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1.3fr);gap:16px;align-items:start}@media(max-width:860px){.urlbox{grid-template-columns:1fr}}
@@ -379,7 +379,7 @@ fetch('/api/templates').then((r) => r.json()).then(({ templates }) => {
   $('gallery').innerHTML = templates.map((t) => {
     const q = new URLSearchParams(t.defaults || {}).toString();
     const url = location.origin + t.url.replace('https://htmlcsstoimage.app', '') + '?' + q;
-    return '<div class="tcard"><img loading="lazy" src="/t/' + t.id + '?' + q + '&width=600&height=' + Math.round(600 * t.height / t.width) + '" alt="' + t.name + '"><div class="b"><b>' + t.name + '</b><small>' + t.description + ' · ' + t.width + '×' + t.height + '</small><small>vars: ' + t.variables.join(', ') + '</small><div class="row"><button class="ghost" style="padding:4px 10px;font-size:12px" data-url="' + url + '">Copy URL</button><a class="btn ghost" style="padding:4px 10px;font-size:12px" href="' + url + '" target="_blank">Open</a></div></div></div>';
+    return '<div class="tcard"><img loading="lazy" src="/t/' + t.id + '?' + q + '&scale=' + (600 / t.width).toFixed(3) + '" alt="' + t.name + '"><div class="b"><b>' + t.name + '</b><small>' + t.description + ' · ' + t.width + '×' + t.height + '</small><small>vars: ' + t.variables.join(', ') + '</small><div class="row"><button class="ghost" style="padding:4px 10px;font-size:12px" data-url="' + url + '">Copy URL</button><a class="btn ghost" style="padding:4px 10px;font-size:12px" href="' + url + '" target="_blank">Open</a></div></div></div>';
   }).join('');
   $('gallery').onclick = async (e) => { const u = e.target.dataset?.url; if (u) { await navigator.clipboard.writeText(u); e.target.textContent = 'Copied!'; setTimeout(() => (e.target.textContent = 'Copy URL'), 1200); } };
 });
