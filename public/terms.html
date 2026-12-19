@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms of Service · htmlcsstoimage.app</title>
+<meta name="description" content="Terms of Service for htmlcsstoimage.app, the free HTML and CSS to image API.">
+<link rel="canonical" href="https://htmlcsstoimage.app/terms">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e0f13">
+<style>
+:root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--fg:#e8e9ee;--mut:#9aa0b0;--acc:#ff7a59;--acc2:#7c3aed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:-.02em;color:var(--fg);text-decoration:none}.logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav a{color:var(--mut);text-decoration:none;margin-left:18px;font-size:14px}nav a:hover{color:var(--fg)}
+main{max-width:760px;margin:0 auto;padding:36px 22px 70px}h1{font-size:34px;letter-spacing:-.03em;margin:0 0 4px}
+.meta{color:var(--mut);margin:0 0 28px;font-size:14px}h2{font-size:20px;letter-spacing:-.01em;margin:34px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+p,li{color:#cfd2dc}ul{padding-left:22px}li{margin:4px 0}code{background:var(--panel);padding:1px 6px;border-radius:5px;font-size:.9em}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--panel);color:var(--mut);font-weight:500}
+.tldr{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:14px 18px;margin:0 0 10px}.tldr p{margin:0}
+footer{text-align:center;color:var(--mut);padding:28px;border-top:1px solid var(--line);font-size:14px}footer a{color:var(--mut);margin:0 8px}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">htmlcsstoimage<span>.app</span></a><nav><a href="/">Home</a><a href="/dashboard">Dashboard</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></header>
+<main>
+<h1>Terms of Service</h1>
+<p class="meta">Last updated: December 19, 2026</p>
+<div class="tldr"><p><b>Short version:</b> it's a free service. Use it for legitimate things, don't abuse it, keep your keys secret, and understand that it comes with no guarantees.</p></div>
+
+<p>These terms govern your use of <b>htmlcsstoimage.app</b> (the "Service"), including the website, API, MCP server and dashboard. By using the Service you agree to them. If you don't agree, don't use it.</p>
+
+<h2>1. The Service</h2>
+<p>The Service converts HTML and CSS (and related inputs) into images such as PNG, SVG and GIF, and offers templates, link-preview cards, API keys and a dashboard. It uses an open-source rendering engine, so it supports a subset of CSS and isn't a full browser. Features, limits and availability can change at any time.</p>
+
+<h2>2. Free use and limits</h2>
+<p>The Service is provided free of charge, with rate limits (currently 30 requests/minute per IP anonymously, 300/minute with a secret key and 120/minute with a publishable key) and size limits that we may change. Bypassing or evading limits (for example by rotating IPs or creating many keys or accounts) isn't allowed. You can run unlimited renders by <a href="https://github.com/daretodave/htmlcsstoimage-free">self-hosting</a> the open-source code under its own license.</p>
+
+<h2>3. Accounts and API keys</h2>
+<ul>
+<li>You can use much of the Service without an account. Some features need you to sign in with GitHub or Google.</li>
+<li>You're responsible for activity under your account and keys. Keep <b>secret</b> keys (<code>hcf_…</code>) out of client-side code and public repositories. <b>Publishable</b> keys (<code>hcf_pk_…</code>) are designed to be public but only work from the origins you configure.</li>
+<li>If a key leaks, rotate or revoke it in the dashboard. We may disable keys or accounts that we believe are compromised or abusive.</li>
+<li>Provide accurate information and don't impersonate others.</li>
+</ul>
+
+<h2>4. Acceptable use</h2>
+<p>You agree not to use the Service to:</p>
+<ul>
+<li>break the law, infringe others' rights, or create or distribute content that is illegal, sexually exploits minors, promotes violence, harassment or hate, or is fraudulent, deceptive or malicious (including phishing, scams, or fake documents, receipts or reviews meant to mislead);</li>
+<li>attack, overload or degrade the Service or other users' use of it, or probe it for access to systems you aren't authorized to test. This includes trying to make our servers connect to private, internal or non-public addresses (we block this);</li>
+<li>scrape or mirror the Service itself, resell it as a competing hosted service, or remove attribution required by open-source licenses;</li>
+<li>circumvent security, authentication or rate limits, or use another person's keys or account.</li>
+</ul>
+<p>We may remove content, rate-limit, block or suspend access without notice if we think these rules are being broken.</p>
+
+<h2>5. Your content and the images you generate</h2>
+<p>You keep all rights to the HTML, CSS, text, images and other material you submit ("Your Content") and to the images you generate from it. You're responsible for having the rights to use Your Content, including any third-party logos, fonts, photos or text, and for how you use the output. You give us a limited license to process Your Content only as needed to operate the Service (for example rendering it, caching the resulting image, and storing templates you save). Don't submit anything confidential in a <code>GET</code> URL or a public template: URLs can be cached, logged and shared.</p>
+<p>The Service bundles the Inter typeface (SIL Open Font License) and open-source libraries under their own licenses.</p>
+
+<h2>6. Third-party content and links</h2>
+<p>Features such as link cards and remote images fetch content from sites you point us to. We don't control or endorse that content, and you're responsible for having the right to use it and for complying with those sites' terms.</p>
+
+<h2>7. Privacy</h2>
+<p>Our <a href="/privacy">Privacy Policy</a> explains what we collect and why. It's part of these terms.</p>
+
+<h2>8. No warranty</h2>
+<p>The Service is provided <b>"as is" and "as available"</b> without warranties of any kind, whether express or implied, including merchantability, fitness for a particular purpose, accuracy, availability and non-infringement. We don't promise the Service will be uninterrupted, error-free, secure, or that images will render pixel-identically to any browser. Don't rely on it for anything where an outage or error would cause serious harm.</p>
+
+<h2>9. Limitation of liability</h2>
+<p>To the maximum extent permitted by law, we won't be liable for indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue, data or goodwill, arising from your use of the Service. Because the Service is free, our total liability for any claim is limited to <b>US$50</b>. Some jurisdictions don't allow certain limits, so they apply only as far as the law allows.</p>
+
+<h2>10. Indemnity</h2>
+<p>You'll defend and hold us harmless against claims, damages and costs arising from Your Content, your use of the Service in breach of these terms, or your violation of any law or third-party right.</p>
+
+<h2>11. Suspension and termination</h2>
+<p>You can stop using the Service at any time and delete your keys in the dashboard. We can suspend or end access, or discontinue the Service entirely, at any time, with or without notice. Sections that by their nature should survive (such as 5, 8, 9, 10 and 13) will.</p>
+
+<h2>12. Changes</h2>
+<p>We may update these terms. The revised version applies once posted with a new date, and continued use means you accept it. If a change is material, we'll make reasonable efforts to flag it on the site.</p>
+
+<h2>13. General</h2>
+<p>These terms are governed by the laws applicable where the Service's operator resides, without regard to conflict-of-law rules, and disputes belong in the competent courts of that place, except where local consumer law requires otherwise. If part of these terms is unenforceable, the rest stays in effect. These terms and the Privacy Policy are the entire agreement between you and us about the Service.</p>
+
+<h2>14. Contact</h2>
+<p><a href="mailto:privacy@htmlcsstoimage.app">privacy@htmlcsstoimage.app</a> (general and legal) · Source and issues: <a href="https://github.com/daretodave/htmlcsstoimage-free/issues">GitHub</a></p>
+</main>
+<footer><a href="/">Home</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></footer>
+</body>
+</html>

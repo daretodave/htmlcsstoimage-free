@@ -22,7 +22,7 @@ http.createServer(async (req: any, res: any) => {
   const tm = url.pathname.match(/^\/t\/([\w-]+)$/);
   const am = url.pathname.match(/^\/api\/auth\/(\w+)\/(\w+)$/);
   if (am) { url.pathname = '/api/auth'; url.searchParams.set('provider', am[1]); url.searchParams.set('action', am[2]); req.url = url.pathname + url.search; }
-  if (url.pathname === '/dashboard') url.pathname = '/dashboard.html';
+  if (['/dashboard', '/privacy', '/terms'].includes(url.pathname)) url.pathname += '.html';
   if (tm) { url.pathname = '/api/t'; url.searchParams.set('id', tm[1]); req.url = url.pathname + url.search; }
   const handler = ROUTES[url.pathname];
   if (handler) {

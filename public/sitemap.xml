@@ -3,4 +3,6 @@
   <url><loc>https://htmlcsstoimage.app/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
   <url><loc>https://htmlcsstoimage.app/llms.txt</loc></url>
   <url><loc>https://htmlcsstoimage.app/openapi.json</loc></url>
+  <url><loc>https://htmlcsstoimage.app/privacy</loc></url>
+  <url><loc>https://htmlcsstoimage.app/terms</loc></url>
 </urlset>
