@@ -6,8 +6,8 @@
 <!-- Google Tag Manager (GA4 is configured inside this container) -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W7JMGLLK');</script>
 <title>htmlcsstoimage.app — Free HTML &amp; CSS to Image API (PNG, SVG) · No signup</title>
-<meta name="description" content="Free HTML/CSS to image API and playground. Turn markup into PNG or SVG with one request or a plain &lt;img&gt; URL. No signup, no watermark, open source, powered by Satori. Includes an MCP server for AI agents.">
-<meta name="keywords" content="html to image, css to image, html css to image api, free screenshot api, og image generator, satori, png, svg, mcp server, htmlcsstoimage alternative">
+<meta name="description" content="Free HTML/CSS to image API and playground. Turn markup into PNG or SVG with one request or a plain &lt;img&gt; URL. No signup, no watermark, open source. Includes an MCP server for AI agents.">
+<meta name="keywords" content="html to image, css to image, html css to image api, free screenshot api, og image generator, png, svg, mcp server, htmlcsstoimage alternative">
 <meta name="author" content="htmlcsstoimage.app">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0e0f13">
@@ -28,7 +28,7 @@
 <meta name="twitter:title" content="Free HTML &amp; CSS to Image API">
 <meta name="twitter:description" content="HTML/CSS in, PNG/SVG out. Free, no signup, open source, MCP server included.">
 <meta name="twitter:image" content="https://htmlcsstoimage.app/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"htmlcsstoimage.app","url":"https://htmlcsstoimage.app/"},{"@type":"SoftwareApplication","name":"htmlcsstoimage.app","applicationCategory":"DeveloperApplication","operatingSystem":"Any","description":"Free HTML/CSS to image API and playground. Turn markup into PNG or SVG with one request or a plain <img> URL. No signup, no watermark, open source, powered by Satori. Includes an MCP server for AI agents.","url":"https://htmlcsstoimage.app/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/daretodave/htmlcsstoimage-free"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is htmlcsstoimage.app really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No signup is needed for 30 renders per minute per IP, and a free API key raises that to 300 per minute."}},{"@type":"Question","name":"What does it render with?","acceptedAnswer":{"@type":"Answer","text":"Satori and resvg, not a headless browser. It supports flexbox layout, gradients, shadows, borders, transforms and text styling. CSS grid, float, calc() and media queries are not supported."}},{"@type":"Question","name":"Can AI agents use it?","acceptedAnswer":{"@type":"Answer","text":"Yes. The remote MCP server at https://htmlcsstoimage.app/mcp exposes render tools over Streamable HTTP."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"htmlcsstoimage.app","url":"https://htmlcsstoimage.app/"},{"@type":"SoftwareApplication","name":"htmlcsstoimage.app","applicationCategory":"DeveloperApplication","operatingSystem":"Any","description":"Free HTML/CSS to image API and playground. Turn markup into PNG or SVG with one request or a plain <img> URL. No signup, no watermark, open source. Includes an MCP server for AI agents.","url":"https://htmlcsstoimage.app/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/daretodave/htmlcsstoimage-free"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is htmlcsstoimage.app really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No signup is needed for 30 renders per minute per IP, and a free API key raises that to 300 per minute."}},{"@type":"Question","name":"What does it render with?","acceptedAnswer":{"@type":"Answer","text":"a lightweight purpose-built renderer, not a headless browser. It supports flexbox layout, gradients, shadows, borders, transforms and text styling. CSS grid, float, calc() and media queries are not supported."}},{"@type":"Question","name":"Can AI agents use it?","acceptedAnswer":{"@type":"Answer","text":"Yes. The remote MCP server at https://htmlcsstoimage.app/mcp exposes render tools over Streamable HTTP."}}]}]}</script>
 <style>
 :root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--fg:#e8e9ee;--mut:#8b90a0;--acc:#ff7a59;--acc2:#7c3aed}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -106,6 +106,30 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .step::before{counter-increment:s;content:counter(s);position:absolute;top:-12px;left:14px;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-weight:700;display:grid;place-items:center;font-size:13px}
 .step pre{margin:8px 0 0;font-size:12px}.deploys{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}.deploys img{height:32px;display:block}
 .pill{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+
+/* ---- mobile: no horizontal overflow, tidy header ---- */
+@media(max-width:900px){
+  .hero,.app,.urlbox,.fun-grid,.grid2{grid-template-columns:minmax(0,1fr)}
+  .hero>*,.app>*,.urlbox>*,.fun-grid>*,.grid2>*{min-width:0}
+  .stage img,.stage svg,.fun-prev svg,.result img{max-width:100%;height:auto}
+  .tcard img{max-width:100%}
+}
+@media(max-width:760px){
+  header{flex-direction:column;align-items:flex-start;gap:8px;padding:12px 16px}
+  nav{display:flex;flex-wrap:wrap;gap:2px 16px;width:100%}
+  nav a{margin:0;white-space:nowrap;padding:5px 0;font-size:14px}
+  .hero{padding:96px 16px 20px;gap:28px}
+  .hero .sticker{left:16px}
+  .app,.docs{padding-left:16px;padding-right:16px}
+  .opts{gap:10px}.opts label,.opts input,.opts select{max-width:100%}
+  .ctas .btn{flex:1 1 140px;text-align:center}
+  .checks{grid-template-columns:1fr}
+  #uform input#uurl{flex:1 1 100%;min-width:0}
+  table{display:block;overflow-x:auto;max-width:100%}
+  pre,code{max-width:100%}
+  .result{margin-right:12px;margin-left:-6px}
+  footer{padding:22px 16px;line-height:2}
+}
 </style>
 </head>
 <body>
@@ -204,10 +228,10 @@ details.fun summary small{color:var(--mut);font-weight:400}
 
   <div class="sec" id="urlcard">
     <h2>URL → image card <span class="pill">new</span></h2>
-    <p>Paste any public link and get a browser-window card built from its title, description and og:image. Same engine, zero browsers. <em>Honest note: this is a link-preview card, not a pixel screenshot; Satori isn't a browser.</em></p>
+    <p>Paste any public link and get a browser-window card built from its title, description and og:image. Same engine, zero browsers. <em>Honest note: this is a link-preview card, not a pixel screenshot, because we don't run a browser.</em></p>
     <div class="urlbox">
       <div>
-        <form id="uform" class="row"><input id="uurl" type="text" value="https://github.com/vercel/satori" placeholder="https://…" style="flex:1;min-width:200px;width:auto"><select id="utheme" style="width:90px"><option>dark</option><option>light</option></select><button>Make card</button></form>
+        <form id="uform" class="row"><input id="uurl" type="text" value="https://github.com/daretodave/htmlcsstoimage-free" placeholder="https://…" style="flex:1;min-width:200px;width:auto"><select id="utheme" style="width:90px"><option>dark</option><option>light</option></select><button>Make card</button></form>
         <pre style="margin-top:12px"><code id="ucode"></code></pre>
       </div>
       <div class="stage" style="border-radius:12px;min-height:200px"><img id="uimg" alt="URL card preview"></div>
@@ -241,7 +265,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
   <details class="fun">
     <summary>Even free-er: skip us entirely <small>draw an SVG by hand, in 8 languages, zero dependencies</small></summary>
     <div class="fun-body">
-      <p style="color:var(--mut);margin-top:0">An SVG is just text. Every language can print text. So here's the same card with no Satori, no browser, no library, and no us. Pipe it to <code>rsvg-convert</code> or <code>resvg</code> if you need a PNG.</p>
+      <p style="color:var(--mut);margin-top:0">An SVG is just text. Every language can print text. So here's the same card with no browser, no library, and no us. Pipe it to <code>rsvg-convert</code> or <code>resvg</code> if you need a PNG.</p>
       <div class="tabs" id="tabs"></div>
       <div class="fun-grid"><pre><code id="code"></code></pre><div class="fun-prev" id="prev"></div></div>
       <p style="color:var(--mut);margin-bottom:0;font-size:13px">To get a PNG: <code>resvg card.svg card.png</code> · <code>rsvg-convert card.svg -o card.png</code> · <code>magick card.svg card.png</code></p>
@@ -251,7 +275,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
   <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0">
     <b>Need no limits? Clone us.</b> Rate limits only exist when Redis is configured, so your own copy renders as much as your server can take.
     <div class="deploys">
-      <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API%20powered%20by%20Satori&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
+      <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
       <a class="btn ghost" href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free">Deploy to Render</a>
       <a class="btn ghost" href="https://codespaces.new/daretodave/htmlcsstoimage-free">Open in Codespaces</a>
       <a class="btn ghost" href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a>
@@ -268,10 +292,10 @@ docker build -t hcf . &amp;&amp; docker run -p 3000:3000 hcf</code></pre>
 { "mcpServers": { "htmlcsstoimage": { "url": "https://htmlcsstoimage.app/mcp" } } }</code></pre>
 
   <h2 id="limits">What's supported</h2>
-  <p>Rendering uses <a href="https://github.com/vercel/satori">Satori</a>, not a browser. That makes it fast and free to run, but it means a <em>subset</em> of CSS: flexbox layout, absolute positioning, gradients, shadows, borders, border-radius, transforms, opacity, text styling, and remote <code>&lt;img&gt;</code> / <code>background-image</code> URLs. Not supported: CSS grid, <code>float</code>, <code>calc()</code>, pseudo-elements/classes, media queries, JavaScript. Selectors: tag, <code>.class</code>, <code>#id</code>, lists and descendant/child combinators. Bundled font: Inter.</p>
+  <p>Rendering uses a lightweight layout engine, not a browser. That makes it fast and free to run, but it means a <em>subset</em> of CSS: flexbox layout, absolute positioning, gradients, shadows, borders, border-radius, transforms, opacity, text styling, and remote <code>&lt;img&gt;</code> / <code>background-image</code> URLs. Not supported: CSS grid, <code>float</code>, <code>calc()</code>, pseudo-elements/classes, media queries, JavaScript. Selectors: tag, <code>.class</code>, <code>#id</code>, lists and descendant/child combinators. Bundled font: Inter.</p>
 </section>
 
-<footer>Made with love. Open source (MIT) · powered by <a href="https://github.com/vercel/satori">Satori</a> · <a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></footer>
+<footer>Made with love. Open source (MIT) · <a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></footer>
 
 <script>
 const $ = (id) => document.getElementById(id);

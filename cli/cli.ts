@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const VERSION: string = (() => { try { return require('../package.json').version; } catch { return require('./package.json').version; } })();
 
-const HELP = `@davidkit/hcf ${VERSION}: free HTML & CSS to image, powered by Satori
+const HELP = `@davidkit/hcf ${VERSION}: free HTML & CSS to image
 
 USAGE
   npx @davidkit/hcf <command> [options]
@@ -45,7 +45,7 @@ EXAMPLES
   npx @davidkit/hcf setup --domain img.example.com
   npx @davidkit/hcf convert card.html -o card.png --width 1200 --height 630
   echo '<h1>Hi</h1>' | npx @davidkit/hcf convert - -o hi.png
-  npx @davidkit/hcf card https://github.com/vercel/satori -o satori.png
+  npx @davidkit/hcf card https://github.com/daretodave/htmlcsstoimage-free -o card.png
   npx @davidkit/hcf template pr-banner title="Add dark mode" repo=acme/web number=42 -o pr.png
 `;
 

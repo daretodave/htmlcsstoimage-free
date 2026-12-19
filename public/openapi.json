@@ -3,7 +3,7 @@
   "info": {
     "title": "htmlcsstoimage.app",
     "version": "1.0.0",
-    "description": "Free HTML & CSS to image API powered by Satori. No signup required.",
+    "description": "Free HTML & CSS to image API. No signup required.",
     "license": {
       "name": "MIT"
     }

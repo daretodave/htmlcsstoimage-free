@@ -28,7 +28,7 @@ curl:
 HTML (works as og:image):
     <img src="https://htmlcsstoimage.app/api/render?width=600&html=%3Ch1%3EHi%3C%2Fh1%3E">
 
-## What CSS works (Satori)
+## What CSS works
 Works: flexbox, absolute/relative positioning, gradients, box-shadow, borders, border-radius, transforms, opacity, text styling (font-size, weight, line-height, letter-spacing, text-align, text-shadow), overflow hidden, remote <img> and background-image URLs, inline <svg>.
 Does not work: CSS grid, float, calc(), pseudo-elements/classes, media queries, JavaScript, custom web fonts (bundled font: Inter 400/700).
 Selectors supported in <style>/css: tag, .class, #id, selector lists, descendant (a b) and child (a > b) combinators. Block elements default to flex column; give a row with `flex-direction: row`.

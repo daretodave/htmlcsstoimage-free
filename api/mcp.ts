@@ -17,13 +17,13 @@ OTHER RECIPES
 - Social/OG card for a blog post or page: render_template "og-card" (title, subtitle, site).
 - Quote card: "quote". Big number for a dashboard or changelog: "stat". Call list_templates to see all variables.
 - Preview of a web page: url_card (a styled browser-window card built from the page's title, description and og:image. It is not a pixel screenshot).
-- Custom design: write HTML+CSS yourself and call render_image (PNG) or render_svg. Call css_support first, because this is Satori, not a browser: flexbox yes, grid/float/calc no.
+- Custom design: write HTML+CSS yourself and call render_image (PNG) or render_svg. Call css_support first, because this is not a browser: flexbox yes, grid/float/calc no.
 - Animation: render_gif with {{t}} (0..1 progress), {{i}}, {{n}} placeholders and math like {{ t*360 }} or {{ sin(t*6.283)*20 }}. Keep it to about 24 frames.
 - When you only need a link (README, email, markdown), use get_image_url or the URL from a render tool. Do not paste base64.
 
 TIPS: set width/height (1200x630 for OG/PR, 1080x1080 for social squares). Give every multi-child element display:flex. Always show the user the rendered image and the URL.`;
 
-const CSS_SUPPORT = `Satori renders a CSS subset (no browser).
+const CSS_SUPPORT = `The renderer supports a CSS subset (it is not a browser).
 WORKS: flexbox (display:flex, flex-direction, justify-content, align-items, gap, flex-wrap), position relative/absolute, width/height/padding/margin, linear/radial gradients, box-shadow, border, border-radius, transform, opacity, overflow:hidden, font-size/weight/style, line-height, letter-spacing, text-align, text-shadow, text-overflow, remote <img src> and background-image URLs, inline <svg>.
 DOES NOT WORK: CSS grid, float, calc(), pseudo-elements/classes (:hover, ::before), media queries, JavaScript, custom web fonts (Inter 400/700 is bundled), emoji glyphs.
 RULES: elements with several children need display:flex (block elements default to flex column); set height:100% on a root element to fill a fixed height; selectors in <style>/css: tag, .class, #id, lists, descendant and child combinators.
@@ -41,7 +41,7 @@ const TOOLS = [
   { name: 'render_template', description: 'Render a built-in template (pr-banner, og-card, quote, stat, or a saved id) with values. Best way to make polished PR/OG/social images fast. Returns the image and a permanent URL to embed.',
     inputSchema: { type: 'object', required: ['template'], properties: { template: { type: 'string', description: 'Template id, e.g. "pr-banner".' }, values: { type: 'object', additionalProperties: { type: 'string' }, description: 'Template variables, e.g. {"title":"...","repo":"acme/web","number":"42","additions":"120","deletions":"8","author":"octocat"}' }, width: props.width, height: props.height } }, annotations: RO },
   { name: 'list_templates', description: 'List built-in templates with their variables and defaults.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
-  { name: 'render_image', description: 'Render custom HTML/CSS to a PNG. Returns the image plus a permanent URL. Satori subset: call css_support first.',
+  { name: 'render_image', description: 'Render custom HTML/CSS to a PNG. Returns the image plus a permanent URL. CSS subset: call css_support first.',
     inputSchema: { type: 'object', required: ['html'], properties: { ...props, scale: { type: 'number', minimum: 0.25, maximum: 4 }, background: { type: 'string', description: 'CSS color. Default transparent.' } } }, annotations: RO },
   { name: 'render_gif', description: 'Render an animated GIF from HTML/CSS using {{t}} (0..1), {{i}}, {{n}} placeholders and math like {{ t*360 }}. Or pass frames: an array of HTML strings. Max 60 frames, 1000px.',
     inputSchema: { type: 'object', properties: { ...props, frames: { type: 'array', items: { type: 'string' }, description: 'Explicit HTML per frame (alternative to {{t}}).' }, frameCount: { type: 'integer', minimum: 2, maximum: 60, description: 'Default 24.' }, fps: { type: 'integer', minimum: 1, maximum: 30, description: 'Default 12.' }, background: { type: 'string', description: 'GIF has no alpha; default #ffffff.' } } }, annotations: RO },

@@ -6,8 +6,6 @@
   <img alt="Price: $0" src="https://img.shields.io/badge/price-%240%20forever-34d399?style=for-the-badge">
 </p>
 <p align="center">
-  <img alt="Satori" src="https://img.shields.io/badge/render-Satori-000?logo=vercel&logoColor=white">
-  <img alt="resvg" src="https://img.shields.io/badge/raster-resvg-orange">
   <img alt="Vercel" src="https://img.shields.io/badge/deploy-Vercel-000?logo=vercel&logoColor=white">
   <img alt="Upstash" src="https://img.shields.io/badge/limits-Upstash%20Redis-00e9a3?logo=upstash&logoColor=white">
   <img alt="MCP server" src="https://img.shields.io/badge/MCP-server-8a5cf6">
@@ -18,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API%20powered%20by%20Satori&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png"><img alt="Deploy with Vercel" src="https://vercel.com/button"></a>
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png"><img alt="Deploy with Vercel" src="https://vercel.com/button"></a>
   <a href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free"><img alt="Deploy to Render" src="https://render.com/images/deploy-to-render-button.svg" height="32"></a>
   <a href="https://codespaces.new/daretodave/htmlcsstoimage-free"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg"></a>
 </p>
@@ -58,7 +56,7 @@ No install needed.
 ```bash
 npx @davidkit/hcf convert card.html -o card.png --width 1200 --height 630
 echo '<h1>Hi</h1>' | npx @davidkit/hcf convert - -o hi.png
-npx @davidkit/hcf card https://github.com/vercel/satori -o satori.png      # link-preview card
+npx @davidkit/hcf card https://github.com/daretodave/htmlcsstoimage-free -o card.png      # link-preview card
 npx @davidkit/hcf template pr-banner title="Add dark mode" repo=acme/web number=42 -o pr.png
 npx @davidkit/hcf serve                                                     # the whole app on :3000
 ```
@@ -105,8 +103,8 @@ Save your own (needs Redis): `POST /api/templates {"name","html","css","width","
 
 ## 🔗 URL → image card
 
-`GET /api/url?url=https://github.com/vercel/satori&theme=dark` returns a browser-window card built from the page's title, description and og:image.
-> It's a link-preview card, not a pixel screenshot: Satori is not a browser. Fetching is SSRF-guarded (public hosts only, ports 80/443, size/time capped).
+`GET /api/url?url=https://github.com/daretodave/htmlcsstoimage-free&theme=dark` returns a browser-window card built from the page's title, description and og:image.
+> It's a link-preview card, not a pixel screenshot, because we don't run a browser. Fetching is SSRF-guarded (public hosts only, ports 80/443, size/time capped).
 
 ## 🎞 Animated GIFs
 
@@ -148,7 +146,7 @@ Tools: `render_template` · `list_templates` · `render_image` · `render_gif` �
 
 Rate limits only exist when Redis is configured. Run your own copy and there are none.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API%20powered%20by%20Satori&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png)  [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free)  [![Open in Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/daretodave/htmlcsstoimage-free)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png)  [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free)  [![Open in Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/daretodave/htmlcsstoimage-free)
 
 ```bash
 git clone https://github.com/daretodave/htmlcsstoimage-free && cd htmlcsstoimage-free
@@ -175,7 +173,7 @@ Sign in at [/dashboard](https://htmlcsstoimage.app/dashboard) with GitHub or Goo
 
 ## 🎨 What CSS works
 
-Rendering is [Satori](https://github.com/vercel/satori) + [resvg](https://github.com/yisibl/resvg-js), not a browser. That's why it's fast and free, and why it supports a *subset*:
+Rendering is done by a lightweight engine, not a browser. That's why it's fast and free, and why it supports a *subset*:
 
 | ✅ Works | ❌ Doesn't |
 |---|---|
@@ -192,7 +190,7 @@ Selectors in `<style>`: tag, `.class`, `#id`, lists, descendant and child combin
 public/            static site (playground, llms.txt, openapi.json, og.png)
 api/               render · t (templates) · templates · url · keys · mcp  (Vercel functions)
 lib/               render.js · gif.js · linkcard.js · net.js (SSRF-safe fetch) · templates.ts · limits.ts
-lib/render.js      HTML+CSS → Satori → resvg pipeline
+lib/render.js      HTML+CSS → layout → paint → image pipeline
 lib/limits.ts      Upstash rate limiting + hashed API keys
 scripts/server.ts  self-host server (same handlers)
 ```
