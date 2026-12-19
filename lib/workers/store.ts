@@ -51,8 +51,9 @@ export async function getByName(owner: string, name: string): Promise<Meta | nul
 }
 export async function resolve(handle: string, name: string): Promise<Meta | null> {
   if (!HANDLE_RE.test(handle) || !NAME_RE.test(name)) return null;
-  const id = await R().get<string>(`w:ref:${handle}/${name}`);
-  return id ? getById(String(id)) : null;
+  // the ref key holds the whole record (denormalised copy of w:id:<id>) so a call costs one read, not two
+  const v: any = await R().get(`w:ref:${handle}/${name}`);
+  return v && typeof v === 'object' ? (v as Meta) : v ? getById(String(v)) : null;
 }
 export async function listWorkers(owner: string): Promise<Meta[]> {
   const r = R(); const m = ((await r.hgetall(`w:own:${owner}`)) ?? {}) as Record<string, string>;
@@ -79,7 +80,7 @@ export async function deploy(who: { sub: string; handle: string }, input: { name
     const meta: Meta = { ...existing, version, updated: now, bytes, settings: cleanSettings(input.settings, existing.settings) };
     const p = r.pipeline();
     p.set(`w:code:${meta.id}:${version}`, code);
-    p.set(`w:id:${meta.id}`, meta);
+    p.set(`w:id:${meta.id}`, meta); p.set(`w:ref:${meta.handle}/${meta.name}`, meta);
     p.lpush(`w:vers:${meta.id}`, { version, at: now, bytes, note: String(input.note ?? '').slice(0, 80) || undefined });
     p.ltrim(`w:vers:${meta.id}`, 0, LIMITS.versionsKept - 1);
     await p.exec();
@@ -92,7 +93,7 @@ export async function deploy(who: { sub: string; handle: string }, input: { name
   if ((await r.hsetnx(`w:own:${who.sub}`, name, id)) !== 1) throw bad('That name is taken. Try again.', 409);
   const meta: Meta = { id, name, owner: who.sub, handle: who.handle, version: 1, created: now, updated: now, bytes, settings: cleanSettings(input.settings) };
   const p = r.pipeline();
-  p.set(`w:code:${id}:1`, code); p.set(`w:id:${id}`, meta); p.set(`w:ref:${who.handle}/${name}`, id);
+  p.set(`w:code:${id}:1`, code); p.set(`w:id:${id}`, meta); p.set(`w:ref:${who.handle}/${name}`, meta);
   p.lpush(`w:vers:${id}`, { version: 1, at: now, bytes, note: String(input.note ?? '').slice(0, 80) || 'created' });
   await p.exec();
   return { meta, created: true, js };
@@ -104,7 +105,7 @@ async function dropOldVersions(id: string, current: number) {
 }
 export async function updateSettings(meta: Meta, s: any): Promise<Meta> {
   const next: Meta = { ...meta, settings: cleanSettings(s, meta.settings), updated: Date.now() };
-  await R().set(`w:id:${meta.id}`, next);
+  const p = R().pipeline(); p.set(`w:id:${meta.id}`, next); p.set(`w:ref:${meta.handle}/${meta.name}`, next); await p.exec();
   return next;
 }
 /** Rollback = deploy an old version's code as a NEW version (history is never rewritten). */

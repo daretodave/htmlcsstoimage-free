@@ -7,7 +7,7 @@ import { CTX_DTS, LIMITS } from '../lib/workers/types.js';
 import { TEMPLATES } from '../lib/workers/templates.js';
 import { assist, ClaudeError } from '../lib/workers/claude.js';
 import { executeWorker } from '../lib/workers/run.js';
-import { authorizeInvoke, manager, type Manager, readParams, runCached, FORMATS } from '../lib/workers/invoke.js';
+import { authorizeInvoke, manager, type Manager, readParams, runCached, prefetchCache, FORMATS } from '../lib/workers/invoke.js';
 import * as store from '../lib/workers/store.js';
 
 export const config = { maxDuration: 60 };
@@ -126,17 +126,20 @@ async function invoke(req: any, res: any, q: URLSearchParams) {
     if (!m) return json(res, 404, { error: 'Not found. Worker URLs look like /w/<handle>/<name>.png (png, gif, mp4, webm or svg).' });
     const meta = await store.resolve(handle, m[1]);
     if (!meta) return json(res, 404, { error: `No worker "${handle}/${m[1]}".` });
-    const access = await authorizeInvoke(req, meta);
+    const params = readParams(req), ext = m[2] ?? 'png';
+    // authorization and the cache read go out together (one round trip); the cached bytes are only used if authorization passes
+    const pre = prefetchCache(meta, ext, params);
+    const [access] = await Promise.all([authorizeInvoke(req, meta), pre.hit]);
     for (const [k, v] of Object.entries(access.headers)) res.setHeader(k, v);
     if (!access.ok) return json(res, access.status, { error: access.error });
-    const params = readParams(req);
-    const reply = await runCached(meta, { params, ext: m[2] ?? 'png', by: access.by, ifNoneMatch: req.headers?.['if-none-match'], showDetails: access.by === 'owner' });
+    const reply = await runCached(meta, { params, ext, by: access.by, ifNoneMatch: req.headers?.['if-none-match'], showDetails: access.by === 'owner', pre });
     for (const [k, v] of Object.entries(reply.headers)) res.setHeader(k, v);
-    if (reply.status === 304) return res.status(304).end();
-    if (Buffer.isBuffer(reply.body)) {
-      void record(req, { route: 'worker', ms: reply.outcome?.ms ?? 0, bytes: reply.body.length, format: m[2] ?? 'png', status: 200, label: `${handle}/${meta.name}` });
-      return res.status(200).send(reply.body);
-    }
-    return json(res, reply.status, reply.body);
+    if (reply.status === 304) res.status(304).end();
+    else if (Buffer.isBuffer(reply.body)) res.status(200).send(reply.body);
+    else json(res, reply.status, reply.body);
+    // bookkeeping happens after the bytes are on their way
+    if (Buffer.isBuffer(reply.body) && reply.status === 200) await record(req, { route: 'worker', ms: reply.outcome?.ms ?? 0, bytes: reply.body.length, format: ext, status: 200, label: `${handle}/${meta.name}` });
+    await reply.pending;
+    return;
   } catch (e: any) { return fail(res, e); }
 }

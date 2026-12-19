@@ -29,8 +29,12 @@ export type Access = { ok: boolean; by?: 'public' | 'owner' | 'key' | 'publishab
 export async function authorizeInvoke(req: any, meta: store.Meta): Promise<Access> {
   const key = extractKey(req); const ip = clientIp(req);
   let by: 'public' | 'owner' | 'key' | 'publishable' = 'public';
+  // one round trip: the key lookup and the rate-limit counters go out together
+  const r = redis!, now = Date.now(), minute = Math.floor(now / 60000), reset = String(Math.ceil((minute + 1) * 60));
+  const ipKey = `w:rl:ip:${hash(ip)}:${minute}`, ownKey = `w:rl:own:${meta.owner}:${minute}`;
+  const p = r.pipeline(); p.incr(ipKey); p.expire(ipKey, 70); p.incr(ownKey); p.expire(ownKey, 70);
+  const [k, out] = await Promise.all([key ? r.hgetall(`key:${hash(key)}`) as Promise<any> : Promise.resolve(null), p.exec()]);
   if (key) {
-    const k: any = await redis!.hgetall(`key:${hash(key)}`);
     if (!k?.type) return { ok: false, status: 401, error: 'Invalid API key.', headers: {} };
     if (!meta.settings.public) {
       if (k.type === 'public') {
@@ -48,13 +52,9 @@ export async function authorizeInvoke(req: any, meta: store.Meta): Promise<Acces
   } else if (!meta.settings.public) {
     return { ok: false, status: 401, error: 'This worker is private. Call it with ?key=hcf_... (or Authorization: Bearer), or ask the owner to make it public.', headers: { 'www-authenticate': 'Bearer realm="hcf-workers"' } };
   }
-  // rate limits: per IP for anyone who is not the owner's secret key; per owner for everybody (public traffic is counted against the owner)
-  const r = redis!, now = Date.now(), minute = Math.floor(now / 60000), reset = String(Math.ceil((minute + 1) * 60));
+  // rate limits: per IP (higher for the owner's own secret key); per owner for everybody (public traffic is counted against the owner)
   const ipLimit = by === 'owner' ? 300 : 60, ownLimit = 600;
-  const p = r.pipeline();
-  p.incr(`w:rl:ip:${hash(ip + (by === 'owner' ? ':k' : ''))}:${minute}`); p.expire(`w:rl:ip:${hash(ip + (by === 'owner' ? ':k' : ''))}:${minute}`, 70);
-  p.incr(`w:rl:own:${meta.owner}:${minute}`); p.expire(`w:rl:own:${meta.owner}:${minute}`, 70);
-  const out = await p.exec(); const nIp = Number(out[0]), nOwn = Number(out[2]);
+  const nIp = Number(out[0]), nOwn = Number(out[2]);
   const headers = { 'x-ratelimit-limit': String(ipLimit), 'x-ratelimit-remaining': String(Math.max(0, ipLimit - nIp)), 'x-ratelimit-reset': reset };
   if (nIp > ipLimit) return { ok: false, status: 429, error: `Rate limit exceeded (${ipLimit}/min per client).`, headers: { ...headers, 'retry-after': String(60 - (Math.floor(now / 1000) % 60)) } };
   if (nOwn > ownLimit) return { ok: false, status: 429, error: 'This worker owner is receiving too many requests right now. Try again in a minute.', headers: { ...headers, 'retry-after': '30' } };
@@ -86,30 +86,37 @@ async function slot<T>(f: () => Promise<T>): Promise<T> {
   try { return await f(); } finally { active--; waiters.shift()?.(); }
 }
 
-export type Reply = { status: number; headers: Record<string, string>; body: Buffer | object; outcome?: Outcome };
+export type Reply = { status: number; headers: Record<string, string>; body: Buffer | object; outcome?: Outcome; pending?: Promise<unknown> };
 
 /** Cache lookup -> sandbox run -> cache store -> run log. `by` is who asked (shown in the log). */
-export async function runCached(meta: store.Meta, o: { params: Record<string, string>; ext: string; by: string; ifNoneMatch?: string; showDetails: boolean }): Promise<Reply> {
+/** Start the cache read early (in parallel with authorization). */
+export function prefetchCache(meta: store.Meta, ext: string, params: Record<string, string>) {
+  const keyHash = meta.settings.cache === 'none' ? '' : store.cacheKey(meta, ext, params);
+  return { keyHash, hit: keyHash ? store.cacheGet(meta.id, keyHash).catch(() => null) : Promise.resolve(null) };
+}
+
+export async function runCached(meta: store.Meta, o: { params: Record<string, string>; ext: string; by: string; ifNoneMatch?: string; showDetails: boolean; pre?: ReturnType<typeof prefetchCache> }): Promise<Reply> {
   const mode = meta.settings.cache, t0 = performance.now();
-  const keyHash = mode === 'none' ? '' : store.cacheKey(meta, o.ext, o.params);
+  const pre = o.pre ?? prefetchCache(meta, o.ext, o.params), keyHash = pre.keyHash;
   const etag = keyHash ? `"${keyHash.slice(0, 32)}"` : undefined;
   const base: Record<string, string> = { 'x-worker-version': String(meta.version) };
+  // the run log is written after the response has been sent (api/workers.ts awaits reply.pending before returning)
   const log = (e: Partial<store.RunLog>) => store.pushLog(meta.id, { t: Date.now(), ms: Math.round(performance.now() - t0), status: 200, cache: 'none', params: Object.keys(o.params), logs: [], version: meta.version, ext: o.ext, by: o.by, ...e }).catch(() => {});
 
   if (keyHash) {
-    const hit = await store.cacheGet(meta.id, keyHash);
+    const hit = await pre.hit;
     if (hit) {
       const headers = { ...base, 'content-type': hit.t, 'x-cache': 'HIT', 'cache-control': 'public, max-age=31536000, immutable', etag: etag!, 'server-timing': `worker;dur=${Math.round(performance.now() - t0)}` };
-      await log({ cache: 'HIT', bytes: Math.floor(hit.b.length * 0.75) });
-      if (o.ifNoneMatch && o.ifNoneMatch.split(',').map((x) => x.trim().replace(/^W\//, '')).includes(etag!)) return { status: 304, headers, body: Buffer.alloc(0) };
-      return { status: 200, headers, body: Buffer.from(hit.b, 'base64') };
+      const pending = log({ cache: 'HIT', bytes: Math.floor(hit.b.length * 0.75) });
+      if (o.ifNoneMatch && o.ifNoneMatch.split(',').map((x) => x.trim().replace(/^W\//, '')).includes(etag!)) return { status: 304, headers, body: Buffer.alloc(0), pending };
+      return { status: 200, headers, body: Buffer.from(hit.b, 'base64'), pending };
     }
   }
   const outcome = await slot(() => executeWorker(meta, { params: o.params, ext: o.ext }));
   if (!outcome.ok) {
-    await log({ status: outcome.status, cache: keyHash ? 'MISS' : 'none', logs: outcome.logs, error: outcome.error.slice(0, 500), line: outcome.line });
+    const pending = log({ status: outcome.status, cache: keyHash ? 'MISS' : 'none', logs: outcome.logs, error: outcome.error.slice(0, 500), line: outcome.line });
     const headers = { ...base, 'cache-control': 'no-store', ...(outcome.code === 'claude_quota' ? { 'x-claude-remaining': '0' } : {}) };
-    return { status: outcome.status, headers, outcome, body: { error: outcome.error, code: outcome.code ?? outcome.kind, ...(o.showDetails ? { line: outcome.line, column: outcome.column, logs: outcome.logs } : {}) } };
+    return { status: outcome.status, headers, outcome, pending, body: { error: outcome.error, code: outcome.code ?? outcome.kind, ...(o.showDetails ? { line: outcome.line, column: outcome.column, logs: outcome.logs } : {}) } };
   }
   const headers: Record<string, string> = { ...base, 'content-type': outcome.type, 'server-timing': `worker;dur=${outcome.ms}, cpu;dur=${outcome.cpuMs}` };
   if (outcome.claudeRemaining !== null) headers['x-claude-remaining'] = String(outcome.claudeRemaining);
@@ -121,8 +128,8 @@ export async function runCached(meta: store.Meta, o: { params: Record<string, st
       if (stored) { headers['cache-control'] = 'public, max-age=31536000, immutable'; headers.etag = etag!; } else headers['cache-control'] = 'no-store';
     } else { cacheState = 'skip-large'; headers['x-cache'] = 'skip-large'; headers['cache-control'] = 'no-store'; }
   } else headers['cache-control'] = 'no-store';
-  await log({ cache: cacheState, logs: outcome.logs, bytes: outcome.body.length });
-  return { status: 200, headers, body: outcome.body, outcome };
+  const pending = log({ cache: cacheState, logs: outcome.logs, bytes: outcome.body.length });
+  return { status: 200, headers, body: outcome.body, outcome, pending };
 }
 
 export { FORMATS };

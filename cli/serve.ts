@@ -26,7 +26,7 @@ export type ServeOptions = { port?: number; host?: string; domain?: string; cert
 
 const DEFAULT_ORIGIN = 'https://htmlcsstoimage.app';
 const ROUTES: Record<string, any> = { '/api/render': render, '/api/keys': keys, '/api/mcp': mcp, '/mcp': mcp, '/api/t': tpl, '/api/templates': tpls, '/api/url': urlcard, '/api/auth': auth, '/api/dashboard': dash, '/api/stats': stats, '/api/suggest': suggest, '/api/count': count, '/api/og': og, '/api/gallery': gallery, '/api/oneshot': oneshot, '/api/community': community, '/api/workers': workers };
-const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.ico': 'image/x-icon' };
+const TYPES: Record<string, string> = { '.js': 'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.ico': 'image/x-icon' };
 const REWRITE = new Set(['.html', '.txt', '.json', '.xml', '.svg']);
 
 async function findPublic(): Promise<string> {
