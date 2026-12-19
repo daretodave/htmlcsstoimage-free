@@ -1,15 +1,52 @@
 {
   "functions": {
-    "api/render.ts": { "includeFiles": "fonts/**", "maxDuration": 30 },
-    "api/mcp.ts": { "includeFiles": "fonts/**", "maxDuration": 30 },
-    "api/t.ts": { "includeFiles": "fonts/**", "maxDuration": 30 },
-    "api/url.ts": { "includeFiles": "fonts/**", "maxDuration": 30 }
+    "api/render.ts": {
+      "includeFiles": "fonts/**",
+      "maxDuration": 30
+    },
+    "api/mcp.ts": {
+      "includeFiles": "fonts/**",
+      "maxDuration": 30
+    },
+    "api/t.ts": {
+      "includeFiles": "fonts/**",
+      "maxDuration": 30
+    },
+    "api/url.ts": {
+      "includeFiles": "fonts/**",
+      "maxDuration": 30
+    },
+    "api/auth.ts": {
+      "maxDuration": 15
+    }
   },
   "rewrites": [
-    { "source": "/mcp", "destination": "/api/mcp" },
-    { "source": "/t/:id", "destination": "/api/t?id=:id" }
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/t/:id",
+      "destination": "/api/t?id=:id"
+    },
+    {
+      "source": "/api/auth/:provider/:action",
+      "destination": "/api/auth?provider=:provider&action=:action"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/dashboard.html"
+    }
   ],
   "headers": [
-    { "source": "/(llms.txt|llms-full.txt)", "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }] }
+    {
+      "source": "/(llms.txt|llms-full.txt)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    }
   ]
 }

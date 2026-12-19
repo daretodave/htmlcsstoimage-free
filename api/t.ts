@@ -1,5 +1,6 @@
 import { renderImage } from '../lib/render.js';
 import { gate } from '../lib/limits.js';
+import { record } from '../lib/stats.js';
 import { loadTemplate, fillTemplate } from '../lib/templates.js';
 
 export const config = { maxDuration: 30 };
@@ -21,10 +22,14 @@ export default async function handler(req: any, res: any) {
     if (!t) return res.status(404).json({ error: `Template "${id}" not found.` });
     const values: Record<string, string> = {};
     for (const [k, v] of Object.entries({ ...q, ...(body.values ?? {}) })) if (!RESERVED.has(k)) values[k] = String(v);
+    const t0 = performance.now();
     const { body: img, type } = await renderImage({
       html: fillTemplate(t.html, values), css: fillTemplate(t.css ?? '', values, true),
       width: p.width ?? t.width, height: p.height ?? t.height, format: p.format, scale: p.scale, background: p.background, fps: p.fps, frameCount: p.frameCount,
     });
+    const ms = performance.now() - t0;
+    res.setHeader('Server-Timing', `render;dur=${Math.round(ms)}`);
+    await record(req, { route: 'template', ms, bytes: img.length, format: p.format ?? 'png', status: 200, label: id });
     res.setHeader('Content-Type', type);
     res.setHeader('Cache-Control', req.method === 'GET' ? 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800' : 'no-store');
     res.status(200).send(img);

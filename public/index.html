@@ -109,7 +109,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
 <body>
 <header>
   <div class="logo">htmlcsstoimage<span>.app</span></div>
-  <nav><a href="#templates">Templates</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
+  <nav><a href="/dashboard">Dashboard</a><a href="#templates">Templates</a><a href="#urlcard">URL card</a><a href="#api">API</a><a href="#claude">Claude</a><a href="#limits">What's supported</a><a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a></nav>
 </header>
 
 <section class="hero">
@@ -183,7 +183,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
   </table>
 
   <h2 id="keys">Rate limits &amp; API keys</h2>
-  <p>Anonymous: <b>30 renders/min</b> per IP. Free API key: <b>300/min</b>. Identical <code>GET</code> URLs are cached at the CDN and don't count. Just an email, no password.</p>
+  <p>Anonymous: <b>30 renders/min</b> per IP. Free API key: <b>300/min</b>. Identical <code>GET</code> URLs are cached at the CDN and don't count. Just an email, no password. Or <a href="/dashboard">sign in with GitHub / Google</a> for a dashboard: render history, speed charts, and key rotate/revoke.</p>
   <form id="keyform" style="display:grid;gap:10px;margin:12px 0;max-width:640px">
     <div class="row"><input id="email" type="email" required placeholder="you@example.com" style="width:260px">
       <label style="flex-direction:row;align-items:center;gap:6px"><input type="radio" name="ktype" value="secret" checked style="width:auto"> Secret <small style="color:var(--mut)">(server-side, 300/min)</small></label>

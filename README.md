@@ -129,6 +129,10 @@ docker build -t hcf . && docker run -p 3000:3000 hcf
 
 Want limits and keys on your own deploy? Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
 
+## 📊 Dashboard
+
+Sign in at [/dashboard](https://htmlcsstoimage.app/dashboard) with GitHub or Google to see render history, render-time charts (p50/p95), renders per hour, where requests come from (country and city only, never your IP), and to create, **rotate** or **revoke** keys. Self-hosting? Set `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `SESSION_SECRET`, `PUBLIC_ORIGIN` plus the Upstash vars.
+
 ## 🎨 What CSS works
 
 Rendering is [Satori](https://github.com/vercel/satori) + [resvg](https://github.com/yisibl/resvg-js), not a browser. That's why it's fast and free, and why it supports a *subset*:

@@ -1,6 +1,7 @@
 import { renderImage } from '../lib/render.js';
 import { renderLinkCard } from '../lib/linkcard.js';
 import { gate } from '../lib/limits.js';
+import { record } from '../lib/stats.js';
 import { GALLERY, loadTemplate, fillTemplate, variablesOf } from '../lib/templates.js';
 
 const ORIGIN = 'https://htmlcsstoimage.app';
@@ -104,7 +105,7 @@ function getPrompt(name: string, a: any = {}) {
   throw Object.assign(new Error(`Unknown prompt: ${name}`), { rpc: -32602 });
 }
 
-async function handle(m: any): Promise<any | null> {
+async function handle(m: any, req: any): Promise<any | null> {
   const { id, method, params } = m ?? {};
   const ok = (result: any) => ({ jsonrpc: '2.0', id, result });
   const err = (code: number, message: string) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
@@ -119,8 +120,10 @@ async function handle(m: any): Promise<any | null> {
       case 'prompts/get':
         try { return ok(getPrompt(params?.name, params?.arguments)); } catch (e: any) { return err(e.rpc ?? -32603, e.message); }
       case 'tools/call':
-        try { return ok(await callTool(params?.name, params?.arguments)); }
-        catch (e: any) { if (e.rpc) return err(e.rpc, e.message); return ok({ isError: true, content: [{ type: 'text', text: String(e?.message ?? e) }] }); }
+        { const t0 = performance.now(); const tool = String(params?.name);
+        try { const out: any = await callTool(params?.name, params?.arguments); if (tool !== 'css_support' && tool !== 'list_templates') await record(req, { route: 'mcp:' + tool, ms: performance.now() - t0, status: 200, format: out?.content?.[0]?.mimeType?.split('/')[1] ?? '' }); return ok(out); }
+        catch (e: any) { if (e.rpc) return err(e.rpc, e.message); await record(req, { route: 'mcp:' + tool, ms: 0, status: 422 }); return ok({ isError: true, content: [{ type: 'text', text: String(e?.message ?? e) }] }); }
+        }
       default: return err(-32601, `Method not found: ${method}`);
     }
   } catch (e: any) { return err(-32603, String(e?.message ?? e)); }
@@ -141,7 +144,7 @@ export default async function handler(req: any, res: any) {
   const body = req.body;
   if (body === undefined || body === null || typeof body !== 'object') return res.status(400).json({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
   const batch = Array.isArray(body);
-  const out = (await Promise.all((batch ? body : [body]).map(handle))).filter(Boolean);
+  const out = (await Promise.all((batch ? body : [body]).map((x: any) => handle(x, req)))).filter(Boolean);
   if (!out.length) return res.status(202).end();
   res.setHeader('Content-Type', 'application/json');
   res.status(200).send(JSON.stringify(batch ? out : out[0]));

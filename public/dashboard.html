@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · htmlcsstoimage.app</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--grid:#20232c;--fg:#e8e9ee;--mut:#8b90a0;--acc:#ff7a59;--acc2:#7c3aed;--ms:#ff8f6b;--bar:#8b7cf6;--ok:#34d399;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc)}header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:-.02em;color:var(--fg);text-decoration:none}.logo span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.user{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}.user img{width:28px;height:28px;border-radius:50%}
+main{max-width:1200px;margin:auto;padding:22px}h1{margin:0 0 4px;font-size:26px;letter-spacing:-.03em}h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0;font-weight:600}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.tile .v{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.2}.tile .l{font-size:12px;color:var(--mut)}.tile small{color:var(--mut);font-size:12px}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-bottom:14px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+button,.btn{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:8px;padding:8px 14px;font:600 13px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}button.danger{background:transparent;border:1px solid #5b2a2a;color:var(--bad)}button.sm{padding:4px 10px;font-size:12px}
+button:disabled{opacity:.5;cursor:default}
+input,select{background:#0b0c10;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--mut);font-weight:500}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+code,pre{font-family:ui-monospace,Consolas,monospace}code{background:#0b0c10;padding:1px 5px;border-radius:5px;font-size:12px}
+.pill{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mut)}.pill.pub{color:#c4b5fd;border-color:#4b3b8f}
+svg text{font:11px system-ui,sans-serif;fill:var(--mut)}.axis{stroke:var(--line)}.gridl{stroke:var(--grid)}
+.tip{position:fixed;pointer-events:none;background:#0b0c10;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;z-index:10;display:none;max-width:260px;box-shadow:0 8px 30px #000a}
+.tip b{display:block;font-size:13px}.tip span{color:var(--mut)}
+.signin{max-width:520px;margin:70px auto;text-align:center}.signin .row{justify-content:center;margin-top:18px}.signin .btn{padding:11px 18px;font-size:15px;background:#fff;color:#111}.signin .btn.g{background:#fff}.signin .btn.gh{background:#24292f;color:#fff}
+.err{color:var(--bad)}.note{color:var(--mut);font-size:13px}.newkey{background:#0b0c10;border:1px solid #3b2f6e;border-radius:10px;padding:12px;margin-top:10px;word-break:break-all}
+.bars .r{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:5px 0}.bars .t{height:10px;border-radius:0 4px 4px 0;background:var(--bar)}.bars .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--mut);padding:18px 0;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">htmlcsstoimage<span>.app</span></a>
+  <div class="user" id="user"></div>
+</header>
+<main id="app"><p class="note">Loading…</p></main>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtT = (t) => new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const kb = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : n >= 1e3 ? Math.round(n / 1e3) + ' KB' : n + ' B');
+const regions = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; } })();
+const country = (cc) => (cc && cc !== 'XX' ? (regions?.of(cc) ?? cc) : 'Unknown');
+const flag = (cc) => (/^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 127397 + c.charCodeAt(0))) : '🌐');
+const place = (e) => [e.city, country(e.cc)].filter(Boolean).join(', ');
+const pct = (arr, q) => { if (!arr.length) return 0; const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
+const tip = $('#tip');
+function showTip(html, ev) { tip.innerHTML = html; tip.style.display = 'block'; const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, ev.clientX + 14) + 'px'; tip.style.top = ev.clientY + 14 + 'px'; }
+const hideTip = () => (tip.style.display = 'none');
+const api = async (body) => { const r = await fetch('/api/dashboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
+
+// ---- charts (hand-built SVG: one series, 2px line, recessive grid, direct labels, hover tooltip) ----
+function lineChart(el, pts, { unit = 'ms', labels = [], tipHtml }) {
+  const W = el.clientWidth || 640, H = 230, m = { l: 44, r: 54, t: 12, b: 24 };
+  if (!pts.length) { el.innerHTML = '<div class="empty">No data yet</div>'; return; }
+  const xs = pts.map((p) => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 1);
+  const ymax = Math.max(10, ...pts.map((p) => p.y)) * 1.12;
+  const X = (x) => m.l + ((x - x0) / (x1 - x0)) * (W - m.l - m.r), Y = (y) => H - m.b - (y / ymax) * (H - m.t - m.b);
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(ymax * f));
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Line chart">`;
+  for (const t of ticks) s += `<line class="gridl" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`;
+  s += `<text x="${m.l}" y="9">${unit}</text>`;
+  const f = new Date(x0), l = new Date(x1), tf = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  s += `<text x="${m.l}" y="${H - 6}">${tf(f)}</text><text x="${W - m.r}" y="${H - 6}" text-anchor="end">${tf(l)}</text>`;
+  for (const lb of labels) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(lb.y)}" y2="${Y(lb.y)}" stroke="${lb.c}" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/><text x="${W - m.r + 4}" y="${Y(lb.y) + 4}" style="fill:${lb.c}">${lb.t} ${Math.round(lb.y)}</text>`;
+  s += `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join('')}" fill="none" stroke="var(--ms)" stroke-width="2" stroke-linejoin="round"/>`;
+  if (pts.length < 60) for (const p of pts) s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="2.5" fill="var(--ms)"/>`;
+  s += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--mut)" stroke-dasharray="3 3" style="display:none"/><circle id="dot" r="5" fill="var(--ms)" stroke="var(--panel)" stroke-width="2" style="display:none"/><rect id="hit" x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent"/></svg>`;
+  el.innerHTML = s;
+  const hit = $('#hit', el), xh = $('#xh', el), dot = $('#dot', el);
+  hit.onmousemove = (ev) => {
+    const rect = el.getBoundingClientRect(), mx = ev.clientX - rect.left;
+    let best = pts[0], bd = 1e9; for (const p of pts) { const d = Math.abs(X(p.x) - mx); if (d < bd) { bd = d; best = p; } }
+    xh.setAttribute('x1', X(best.x)); xh.setAttribute('x2', X(best.x)); xh.style.display = ''; dot.setAttribute('cx', X(best.x)); dot.setAttribute('cy', Y(best.y)); dot.style.display = '';
+    showTip(tipHtml(best), ev);
+  };
+  hit.onmouseleave = () => { xh.style.display = dot.style.display = 'none'; hideTip(); };
+}
+function barChart(el, bars, { tipHtml }) {
+  const W = el.clientWidth || 400, H = 180, m = { l: 34, r: 6, t: 10, b: 22 };
+  const ymax = Math.max(4, ...bars.map((b) => b.v)), bw = (W - m.l - m.r) / bars.length;
+  const Y = (v) => H - m.b - (v / ymax) * (H - m.t - m.b);
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Bar chart">`;
+  for (const t of [0, 0.5, 1]) { const v = Math.round(ymax * t); s += `<line class="gridl" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; }
+  bars.forEach((b, i) => { const x = m.l + i * bw + 1, h = Math.max(0, H - m.b - Y(b.v)); if (b.v) s += `<path d="M${x} ${H - m.b}V${Y(b.v) + 4}a4 4 0 0 1 4-4h${bw - 10}a4 4 0 0 1 4 4V${H - m.b}z" fill="var(--bar)"/>`; s += `<rect data-i="${i}" x="${m.l + i * bw}" y="0" width="${bw}" height="${H - m.b}" fill="transparent"/>`; });
+  s += `<text x="${m.l}" y="${H - 6}">${bars[0].l}</text><text x="${W - m.r}" y="${H - 6}" text-anchor="end">${bars[bars.length - 1].l}</text></svg>`;
+  el.innerHTML = s;
+  el.querySelectorAll('rect[data-i]').forEach((r) => { r.onmousemove = (ev) => showTip(tipHtml(bars[+r.dataset.i]), ev); r.onmouseleave = hideTip; });
+}
+const countryBars = (rows) => rows.length ? '<div class="bars">' + rows.map((r) => `<div class="r"><span class="nm">${flag(r.cc)} ${esc(country(r.cc))}</span><span><div class="t" style="width:${Math.max(3, (r.n / rows[0].n) * 100)}%"></div></span><span style="text-align:right;font-variant-numeric:tabular-nums">${r.n}</span></div>`).join('') + '</div>' : '<div class="empty">No data yet</div>';
+
+// ---- state ----
+let D = null, filterKey = '', showTable = false, shown = 25, newKey = null;
+const me = await (await fetch('/api/auth/x/me')).json();
+
+function signedOut() {
+  const err = new URLSearchParams(location.search).get('error');
+  const btns = [me.providers.github && '<a class="btn gh" href="/api/auth/github/login">Continue with GitHub</a>', me.providers.google && '<a class="btn g" href="/api/auth/google/login">Continue with Google</a>'].filter(Boolean).join('');
+  $('#app').innerHTML = `<div class="signin"><h1>Your render dashboard</h1><p class="sub">Sign in to manage API keys and see render history, speed and where requests come from.</p>${err ? `<p class="err">${esc(err)}</p>` : ''}
+    <div class="row">${btns || '<p class="note">Sign-in isn\'t configured on this deployment yet (needs GitHub/Google OAuth credentials and Redis).</p>'}</div>
+    <p class="note" style="margin-top:22px">We store your verified email, name and avatar to identify your account. Request history keeps only country and city, never your IP.</p></div>
+    <div id="svc" style="margin-top:40px"></div>`;
+  renderService($('#svc'));
+}
+
+async function renderService(el) {
+  const s = await (await fetch('/api/stats')).json();
+  if (!s.enabled) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="card"><div class="ch"><h2>Service status · last 24 hours</h2></div><div class="tiles" style="margin:0 0 10px"><div class="tile"><div class="v">${s.total24h.toLocaleString()}</div><div class="l">renders</div></div><div class="tile"><div class="v">≤${s.p50} ms</div><div class="l">median render</div></div><div class="tile"><div class="v">≤${s.p95} ms</div><div class="l">p95 render</div></div><div class="tile"><div class="v">${s.errors24h}</div><div class="l">errors</div></div></div><div id="svch"></div></div>`;
+  const bars = s.hours.map((h) => ({ v: h.n, l: new Date(h.t).toLocaleTimeString([], { hour: '2-digit' }), h }));
+  barChart($('#svch', el), bars, { tipHtml: (b) => `<b>${b.v} renders</b><span>${new Date(b.h.t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}<br>${b.h.p50 == null ? 'no traffic' : `median ≤${b.h.p50} ms · p95 ≤${b.h.p95} ms`}</span>` });
+}
+
+function paint() {
+  const keys = D.keys, evAll = D.events, ev = filterKey ? evAll.filter((e) => e.keyId === filterKey) : evAll;
+  const ms = ev.map((e) => e.ms), p50 = pct(ms, 0.5), p95 = pct(ms, 0.95), day = ev.filter((e) => e.t > Date.now() - 864e5);
+  const hint = Object.fromEntries(keys.map((k) => [k.id, k.name]));
+  $('#app').innerHTML = `
+  <h1>Dashboard</h1><p class="sub">Render history for your keys. Showing the latest ${evAll.length} renders (history is kept 30 days).</p>
+  <div class="row" style="margin-bottom:12px"><label class="note">Key <select id="fk"><option value="">All keys</option>${keys.map((k) => `<option value="${k.id}" ${k.id === filterKey ? 'selected' : ''}>${esc(k.name)} (${esc(k.hint)})</option>`).join('')}</select></label>
+    <label class="note"><input type="checkbox" id="tbl" ${showTable ? 'checked' : ''}> Show charts as tables</label></div>
+  <div class="tiles">
+    <div class="card tile"><div class="v">${day.length}</div><div class="l">renders, last 24h</div></div>
+    <div class="card tile"><div class="v">${ev.length ? Math.round(p50) : '–'}<small> ms</small></div><div class="l">median render time</div></div>
+    <div class="card tile"><div class="v">${ev.length ? Math.round(p95) : '–'}<small> ms</small></div><div class="l">p95 render time</div></div>
+    <div class="card tile"><div class="v">${ev.length ? kb(Math.round(ev.reduce((a, e) => a + e.bytes, 0) / ev.length)) : '–'}</div><div class="l">average image size</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="ch"><h2>Render time</h2><span class="note">each point is one render</span></div><div id="c1"></div></div>
+    <div class="card"><div class="ch"><h2>Where from</h2><span class="note">by country</span></div><div id="c3"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px"><div class="ch"><h2>Renders per hour · last 24h</h2></div><div id="c2"></div></div>
+
+  <div class="card" style="margin-bottom:14px"><div class="ch"><h2>API keys</h2><span class="note">${keys.length}/10</span></div>
+    ${newKey ? `<div class="newkey"><b>${esc(newKey.title)}</b><br><code>${esc(newKey.key)}</code> <button class="ghost sm" id="cpk">Copy</button><br><span class="note">Shown once. Store it now; only a hash is kept. ${newKey.pub ? 'Safe to use in browser code on your allowed origins.' : 'Keep it server-side.'}</span></div>` : ''}
+    <div class="scroll"><table><thead><tr><th>Name</th><th>Key</th><th>Type</th><th>Created</th><th>Allowed origins</th><th></th></tr></thead><tbody>
+    ${keys.map((k) => `<tr><td>${esc(k.name)}</td><td><code>${esc(k.hint)}</code></td><td><span class="pill ${k.type === 'public' ? 'pub' : ''}">${k.type === 'public' ? 'publishable' : 'secret'}</span></td><td>${new Date(k.created).toLocaleDateString()}${k.rotated ? ' <span class="note">(rotated)</span>' : ''}</td><td>${k.origins ? esc(k.origins.join(', ')) : '<span class="note">n/a</span>'}</td>
+      <td class="n"><button class="ghost sm" data-a="rotate" data-id="${k.id}">Rotate</button> ${k.origins ? `<button class="ghost sm" data-a="origins" data-id="${k.id}">Origins</button> ` : ''}<button class="danger sm" data-a="revoke" data-id="${k.id}">Revoke</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No keys yet. Create one below.</td></tr>'}
+    </tbody></table></div>
+    <form id="nk" class="row" style="margin-top:12px"><input id="nkn" placeholder="Name (e.g. blog)" maxlength="40" style="width:160px"><select id="nkt"><option value="secret">Secret (server-side)</option><option value="public">Publishable (browser-safe)</option></select><input id="nko" placeholder="https://myapp.com, https://*.myapp.com" style="width:300px" hidden><button>Create key</button><span id="nke" class="err"></span></form>
+    <p class="note" style="margin-bottom:0"><b>Rotate</b> swaps in a new secret and keeps the history; the old one stops working immediately. <b>Revoke</b> deletes the key and its history.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:14px"><div class="ch"><h2>History</h2><span class="note">${ev.length} renders</span></div>
+    <div class="scroll"><table><thead><tr><th>Time</th><th>Type</th><th>What</th><th class="n">Time</th><th class="n">Size</th><th>Format</th><th>From</th><th>Key</th></tr></thead><tbody>
+    ${ev.slice(0, shown).map((e) => `<tr><td>${fmtT(e.t)}</td><td>${esc(e.route)}</td><td>${esc(e.label || '–')}</td><td class="n">${e.ms} ms</td><td class="n">${kb(e.bytes)}</td><td>${esc(e.fmt || '')}</td><td>${flag(e.cc)} ${esc(place(e))}</td><td>${esc(hint[e.keyId] ?? '')}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No renders yet. Call the API with one of your keys and they will show up here.</td></tr>'}
+    </tbody></table></div>${ev.length > shown ? '<p style="text-align:center;margin:10px 0 0"><button class="ghost" id="more">Show 50 more</button></p>' : ''}
+  </div>
+  <div id="svc"></div>`;
+  // charts
+  const chron = [...ev].reverse();
+  const pts = chron.map((e) => ({ x: e.t, y: e.ms, e }));
+  const hours = []; for (let i = 23; i >= 0; i--) { const t0 = new Date(Math.floor((Date.now() - i * 36e5) / 36e5) * 36e5); hours.push({ t0: +t0, v: 0, l: t0.toLocaleTimeString([], { hour: '2-digit' }) }); }
+  for (const e of ev) { const h = hours.find((h) => e.t >= h.t0 && e.t < h.t0 + 36e5); if (h) h.v++; }
+  const byC = {}; for (const e of ev) byC[e.cc || 'XX'] = (byC[e.cc || 'XX'] ?? 0) + 1;
+  const crows = Object.entries(byC).map(([cc, n]) => ({ cc, n })).sort((a, b) => b.n - a.n).slice(0, 8);
+  if (showTable) {
+    $('#c1').innerHTML = `<div class="scroll" style="max-height:230px;overflow:auto"><table><thead><tr><th>Time</th><th class="n">ms</th></tr></thead><tbody>${chron.slice(-60).reverse().map((e) => `<tr><td>${fmtT(e.t)}</td><td class="n">${e.ms}</td></tr>`).join('')}</tbody></table></div>`;
+    $('#c2').innerHTML = `<table><thead><tr><th>Hour</th><th class="n">Renders</th></tr></thead><tbody>${hours.map((h) => `<tr><td>${h.l}</td><td class="n">${h.v}</td></tr>`).join('')}</tbody></table>`;
+    $('#c3').innerHTML = `<table><thead><tr><th>Country</th><th class="n">Renders</th></tr></thead><tbody>${crows.map((r) => `<tr><td>${esc(country(r.cc))}</td><td class="n">${r.n}</td></tr>`).join('')}</tbody></table>`;
+  } else {
+    lineChart($('#c1'), pts, { labels: ev.length > 4 ? [{ y: p95, t: 'p95', c: '#f5c06b' }, { y: p50, t: 'p50', c: '#9fe3c3' }] : [], tipHtml: (p) => `<b>${p.y} ms</b><span>${fmtT(p.e.t)}<br>${esc(p.e.route)}${p.e.label ? ' · ' + esc(p.e.label) : ''} · ${kb(p.e.bytes)}<br>${flag(p.e.cc)} ${esc(place(p.e))}</span>` });
+    barChart($('#c2'), hours, { tipHtml: (b) => `<b>${b.v} render${b.v === 1 ? '' : 's'}</b><span>${new Date(b.t0).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</span>` });
+    $('#c3').innerHTML = countryBars(crows);
+  }
+  renderService($('#svc'));
+  // handlers
+  $('#fk').onchange = (e) => { filterKey = e.target.value; shown = 25; paint(); };
+  $('#tbl').onchange = (e) => { showTable = e.target.checked; paint(); };
+  $('#more')?.addEventListener('click', () => { shown += 50; paint(); });
+  $('#cpk')?.addEventListener('click', async (e) => { await navigator.clipboard.writeText(newKey.key); e.target.textContent = 'Copied!'; });
+  $('#nkt').onchange = (e) => ($('#nko').hidden = e.target.value !== 'public');
+  $('#nk').onsubmit = async (e) => { e.preventDefault(); $('#nke').textContent = ''; try { const r = await api({ action: 'create', name: $('#nkn').value, type: $('#nkt').value, origins: $('#nko').value.split(',').map((x) => x.trim()).filter(Boolean) }); newKey = { key: r.key, title: 'New key created', pub: $('#nkt').value === 'public' }; await load(); } catch (er) { $('#nke').textContent = er.message; } };
+  document.querySelectorAll('button[data-a]').forEach((b) => (b.onclick = async () => {
+    const id = b.dataset.id, a = b.dataset.a;
+    try {
+      if (a === 'revoke') { if (!confirm('Revoke this key and delete its history? Apps using it stop working immediately.')) return; await api({ action: 'revoke', id }); newKey = null; }
+      if (a === 'rotate') { if (!confirm('Rotate this key? The old one stops working immediately; update your apps with the new one.')) return; const r = await api({ action: 'rotate', id }); newKey = { key: r.key, title: 'Key rotated', pub: D.keys.find((k) => k.id === id)?.type === 'public' }; }
+      if (a === 'origins') { const cur = D.keys.find((k) => k.id === id).origins.join(', '); const v = prompt('Allowed origins (comma separated):', cur); if (v == null) return; await api({ action: 'origins', id, origins: v.split(',').map((x) => x.trim()).filter(Boolean) }); }
+      filterKey = filterKey === id ? '' : filterKey; await load();
+    } catch (er) { alert(er.message); }
+  }));
+}
+let resizeT; addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => D && paint(), 150); });
+
+async function load() { const r = await fetch('/api/dashboard'); if (r.status === 401) return signedOut(); D = await r.json(); paint(); }
+
+if (!me.user) signedOut();
+else {
+  $('#user').innerHTML = `${me.user.avatar ? `<img src="${esc(me.user.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${esc(me.user.name || me.user.email)}</span><a href="/api/auth/x/logout" class="btn ghost sm">Sign out</a>`;
+  load();
+}
+</script>
+</body>
+</html>

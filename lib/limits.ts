@@ -13,7 +13,7 @@ const pub = make(LIMITS.publicKey, 'rl:pk');
 const pubIp = make(LIMITS.publicKeyPerIp, 'rl:pkip');
 const issue = make(5, 'rl:issue', '1 h');
 
-const hash = (k: string) => createHash('sha256').update(k).digest('hex');
+export const hash = (k: string) => createHash('sha256').update(k).digest('hex');
 const isPublicKey = (k: string) => k.startsWith('hcf_pk_');
 
 export function extractKey(req: any): string | undefined {
