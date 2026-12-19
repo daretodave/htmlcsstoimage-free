@@ -74,6 +74,7 @@ export async function startServer(o: ServeOptions = {}) {
     }
     let p = url.pathname === '/' ? '/index.html' : url.pathname;
     if (['/dashboard', '/privacy', '/terms', '/templates'].includes(p)) p += '.html';
+    if (/^\/foundry(\/[a-z0-9-]+){0,2}\/?$/i.test(p)) p = '/foundry.html';
     if (/^\/u\/[a-z0-9-]+$/i.test(p)) p = '/templates.html';
     const rel = normalize(p).replace(/^(\.\.[/\\])+/, '');
     try {

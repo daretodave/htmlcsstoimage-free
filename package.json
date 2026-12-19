@@ -5,7 +5,7 @@
   "scripts": {
     "start": "tsx cli/cli.ts serve",
     "dev": "vercel dev",
-    "test": "tsx scripts/smoke.js && tsx scripts/dataurl-test.js && tsx scripts/engine-test.mjs && tsx scripts/workers-test.ts && tsx scripts/fidelity.mjs --max 5",
+    "test": "tsx scripts/smoke.js && tsx scripts/dataurl-test.js && tsx scripts/engine-test.mjs && tsx scripts/workers-test.ts && tsx scripts/foundry-test.ts && tsx scripts/fidelity.mjs --max 5",
     "bench": "tsx scripts/bench.mjs",
     "build:browser": "node scripts/build-browser.mjs",
     "test:browser": "node scripts/build-browser.mjs && tsx scripts/browser-parity.mjs",

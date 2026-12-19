@@ -47,6 +47,8 @@ export type RunOptions = {
   secret: (name: string) => string | undefined;
   redact: (s: string) => string;
   limits?: Partial<Limits>;
+  /** Per-run caps on host calls by name; stricter callers (the anonymous demo) lower the LIMITS defaults. */
+  caps?: Partial<Record<'render' | 'claude' | 'fetch', number>>;
   seed?: number;
 };
 
@@ -91,7 +93,7 @@ export async function runSandbox(o: RunOptions): Promise<SandboxResult> {
       const settle = (json: string) => { if (disposed || !d.alive) return; const h = vm.newString(json); d.resolve(h); h.dispose(); };
       hostCalls++;
       if (hostCalls > lim.hostCalls) { if (++overflow > 200) aborted = 'limit'; settle(refuse(`host call limit exceeded (${lim.hostCalls} per run)`, 'limit')); return d.handle; }
-      const cap = ({ render: LIMITS.renders, claude: LIMITS.claudeCalls, fetch: LIMITS.fetches } as Record<string, number>)[op];
+      const cap = ({ render: LIMITS.renders, claude: LIMITS.claudeCalls, fetch: LIMITS.fetches, ...o.caps } as Record<string, number>)[op];
       counts[op] = (counts[op] ?? 0) + 1;
       if (cap && counts[op] > cap) { settle(refuse(`ctx.${op} limit exceeded (${cap} per run)`, 'limit')); return d.handle; }
       if (!Object.prototype.hasOwnProperty.call(o.ops, op) || raw.length > 600_000) { settle(refuse(`unknown or oversized host call "${String(op).slice(0, 20)}"`, 'bad_call')); return d.handle; }

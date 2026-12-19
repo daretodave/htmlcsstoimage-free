@@ -9,11 +9,17 @@ import { assist, ClaudeError } from '../lib/workers/claude.js';
 import { executeWorker } from '../lib/workers/run.js';
 import { authorizeInvoke, manager, type Manager, readParams, runCached, prefetchCache, FORMATS } from '../lib/workers/invoke.js';
 import * as store from '../lib/workers/store.js';
+import { SAMPLES, POSTER_TOPICS } from '../lib/workers/samples.js';
+import { runDemo } from '../lib/workers/demo.js';
+import * as foundry from '../lib/foundry.js';
+import { extractKey } from '../lib/limits.js';
+import { readSession } from '../lib/session.js';
+import { redis } from '../lib/redis.js';
 
 export const config = { maxDuration: 60 };
 const json = (res: any, status: number, body: any, headers: Record<string, string> = {}) => { for (const [k, v] of Object.entries(headers)) res.setHeader(k, v); res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.status(status).send(JSON.stringify(body)); };
 const urlOf = (m: store.Meta) => `${origin()}/w/${m.handle}/${m.name}`;
-const view = (m: store.Meta) => ({ id: m.id, name: m.name, handle: m.handle, version: m.version, created: m.created, updated: m.updated, bytes: m.bytes, settings: m.settings, url: urlOf(m) });
+const view = (m: store.Meta) => ({ id: m.id, name: m.name, handle: m.handle, version: m.version, created: m.created, updated: m.updated, bytes: m.bytes, settings: m.settings, url: urlOf(m), ...(m.forkedFrom ? { forkedFrom: m.forkedFrom } : {}) });
 
 async function limit(key: string, n: number, windowSec: number, what: string) {
   const r = await store.hit(key, n, windowSec);
@@ -28,10 +34,12 @@ export default async function handler(req: any, res: any) {
     const action = q.get('action') ?? (req.method === 'POST' ? String(req.body?.action ?? '') : 'list');
     if (action === 'types') { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=300'); return res.status(200).send(CTX_DTS); }
     if (action === 'templates') { res.setHeader('Cache-Control', 'public, max-age=300'); return json(res, 200, { templates: Object.entries(TEMPLATES).map(([id, t]) => ({ id, ...t })), limits: LIMITS, claudePerDay: store.claudeLimit() }); }
+    if (action === 'samples') { res.setHeader('Cache-Control', 'public, max-age=300'); return json(res, 200, { samples: SAMPLES, topics: POSTER_TOPICS }); }
     if (!store.workersEnabled()) return json(res, 503, { error: 'Workers need Redis (UPSTASH_REDIS_REST_URL / _TOKEN) on this deployment.' });
     if (req.method === 'OPTIONS') return res.status(204).end();
-    const who = await manager(req);
     const b = req.body && typeof req.body === 'object' ? req.body : {};
+    if (action === 'demo' || action.startsWith('foundry_')) { if (await publicRoute(req, res, action, q, b)) return; }
+    const who = await manager(req);
     const mutating = req.method !== 'GET';
     if (mutating && who.via === 'session' && !sameOrigin(req)) return json(res, 403, { error: 'Cross-origin request blocked.' });
     const nameOf = () => String(q.get('name') ?? b.name ?? '').toLowerCase();
@@ -62,6 +70,8 @@ export default async function handler(req: any, res: any) {
       case 'secret_delete': { const m = await mine(); return json(res, 200, await store.deleteSecret(m, String(b.secret ?? '').toUpperCase())); }
       case 'run': return await testRun(req, res, who, b);
       case 'assist': return await assistStream(req, res, who, b);
+      case 'foundry_share': { await limit(`fdshare:${who.sub}`, 30, 3600, 'share requests'); const out = await foundry.submit(who, b); return json(res, out.duplicate ? 200 : 201, { ...out, note: out.duplicate ? 'This version was already submitted.' : 'Thanks! Every shared worker is reviewed by hand before it is listed in the Foundry.' }); }
+      case 'foundry_fork': { await limit(`fdfork:${who.sub}`, 20, 3600, 'forks'); return json(res, 201, await foundry.fork(who, String(b.handle ?? ''), String(b.name ?? ''), b.as ? String(b.as) : undefined)); }
       default: return json(res, 400, { error: 'Unknown action.' });
     }
   } catch (e: any) { return fail(res, e); }
@@ -142,4 +152,58 @@ async function invoke(req: any, res: any, q: URLSearchParams) {
     await reply.pending;
     return;
   } catch (e: any) { return fail(res, e); }
+}
+
+/** Who is liking: an account (session), a claimed secret key, or just this browser. */
+async function identityOf(req: any, vid?: string): Promise<string> {
+  const s = readSession(req); if (s) return 'a:' + s.sub;
+  const key = extractKey(req);
+  if (key && redis && (await redis.exists('key:' + hash(key)))) return 'k:' + hash(key).slice(0, 40);
+  return /^[A-Za-z0-9-]{8,64}$/.test(String(vid ?? '')) ? 'v:' + vid : '';
+}
+
+/** Actions that need no account: the anonymous demo, and everything public in the Foundry. Returns true when it answered. */
+async function publicRoute(req: any, res: any, action: string, q: URLSearchParams, b: any): Promise<boolean> {
+  const get = req.method === 'GET';
+  if (action === 'demo') {
+    if (req.method !== 'POST') { json(res, 405, { error: 'POST { source, params }' }); return true; }
+    const out = await runDemo(req, b); json(res, out.status, out.body, out.headers); return true;
+  }
+  if (action === 'foundry_list') {
+    const handle = (q.get('handle') ?? '').toLowerCase(); if (handle && !/^[a-z0-9][a-z0-9-]{0,38}$/.test(handle)) { json(res, 400, { error: 'Bad handle.' }); return true; }
+    res.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=60');
+    const items = await foundry.list({ sort: q.get('sort') ?? 'popular', handle: handle || undefined, tag: q.get('tag') ?? '', q: q.get('q') ?? '', limit: Number(q.get('limit')) || 48 });
+    json(res, 200, { items: items.map(foundry.publicView), handle: handle || null, totalLikes: handle ? items.reduce((a, e) => a + e.likes, 0) : undefined }); return true;
+  }
+  if (action === 'foundry_liked') { // which of these the viewer has liked (not cacheable: depends on who is asking)
+    const ids = String(q.get('ids') ?? '').split(',').filter(Boolean).slice(0, 100);
+    const who = await identityOf(req, q.get('vid') ?? ''); json(res, 200, { liked: who ? await foundry.likedBy(ids, who) : [], signedIn: !!readSession(req) }); return true;
+  }
+  if (action === 'foundry_get') {
+    const e = await foundry.getApproved(String(q.get('handle') ?? '').toLowerCase(), String(q.get('name') ?? '').toLowerCase());
+    if (!e) { json(res, 404, { error: 'No such shared worker.' }); return true; }
+    res.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=60');
+    json(res, 200, { ...foundry.publicView(e), source: await foundry.getSource(e.id) }); return true;
+  }
+  if (action === 'foundry_img') {
+    const png = await foundry.getImage(String(q.get('id') ?? '')); if (!png) { json(res, 404, { error: 'No image.' }); return true; }
+    res.setHeader('Content-Type', 'image/png'); res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400'); res.status(200).send(png); return true;
+  }
+  if (action === 'foundry_review') {
+    const id = String(get ? q.get('id') : b.id ?? ''), sig = String(get ? q.get('sig') : b.sig ?? '');
+    if (!foundry.checkSig(id, sig)) { json(res, 403, { error: 'Invalid review link.' }); return true; }
+    if (get) {
+      const e = await foundry.getById(id); if (!e) { res.status(404).send('Unknown submission.'); return true; }
+      res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.status(200).send(foundry.reviewPage(e, await foundry.getSource(id), id, sig)); return true;
+    }
+    if (b.decision !== 'approve' && b.decision !== 'reject') { json(res, 400, { error: 'approve or reject' }); return true; }
+    json(res, 200, await foundry.decide(id, b.decision)); return true;
+  }
+  if (action === 'foundry_like') {
+    if (req.method !== 'POST') { json(res, 405, { error: 'POST' }); return true; }
+    if (readSession(req) && !sameOrigin(req)) { json(res, 403, { error: 'Cross-origin request blocked.' }); return true; }
+    await limit(`fdlike:${hash(clientIp(req))}`, 120, 3600, 'likes');
+    const who = await identityOf(req, b.vid); json(res, 200, await foundry.like(String(b.id ?? ''), who)); return true;
+  }
+  return false; // foundry_share and foundry_fork need an account: they are handled after manager()
 }

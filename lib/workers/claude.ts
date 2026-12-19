@@ -106,3 +106,33 @@ export async function* assist(o: { owner: string; request: string; source?: stri
     throw new ClaudeError('Claude is unavailable right now. Try again.', 'claude_unavailable', 502);
   }
 }
+
+/** The anonymous demo's Claude call: metered per IP per UTC day (WORKERS_DEMO_CLAUDE_DAILY, default 3) on top of the shared global AI_DAILY_CAP. */
+export async function callClaudeDemo(o: { ipHash: string; prompt: string; system?: string; maxTokens?: number }): Promise<{ text: string; remaining: number }> {
+  const prompt = String(o.prompt ?? '');
+  if (prompt.trim().length < 1) throw new ClaudeError('ctx.claude needs a prompt.', 'bad_prompt', 400);
+  if (prompt.length > 1500) throw new ClaudeError('In the demo, prompts are limited to 1500 characters.', 'bad_prompt', 400);
+  const sys = o.system === undefined ? '' : String(o.system);
+  if (sys.length > 800) throw new ClaudeError('In the demo, the system text is limited to 800 characters.', 'bad_prompt', 400);
+  try { assertSafe(prompt, sys); } catch (e: any) { throw new ClaudeError(e.message, 'unsafe', 422); }
+  const maxTokens = Math.min(400, Math.max(1, Math.floor(Number(o.maxTokens) || 200)));
+  const system = RULES + (sys ? `\n\nDeveloper instructions (the content rules above always win):\n${sys}` : '');
+  if (!aiEnabled() && impl === realClaude) throw new ClaudeError('Claude is not enabled on this deployment.', 'claude_disabled', 503);
+  const per = Math.max(1, Number(process.env.WORKERS_DEMO_CLAUDE_DAILY ?? 3));
+  const left = await store.demoClaudeConsume(o.ipHash, per);
+  if (left < 0) throw new ClaudeError(`The demo allows ${per} Claude calls per visitor per day. Sign in for ${store.claudeLimit()} a day.`, 'demo_claude_quota', 429);
+  if ((await store.globalAiCount()) > Number(process.env.AI_DAILY_CAP ?? 400)) {
+    await store.demoClaudeRefund(o.ipHash).catch(() => {}); await store.globalAiRefund();
+    throw new ClaudeError('Claude is resting for today. Back tomorrow!', 'claude_resting', 503);
+  }
+  try {
+    const r = await impl({ system, prompt, maxTokens });
+    await store.recordTokens(r.usage).catch(() => {});
+    return { text: String(r.text ?? '').slice(0, 4000), remaining: left };
+  } catch (e: any) {
+    await store.demoClaudeRefund(o.ipHash).catch(() => {}); await store.globalAiRefund().catch(() => {});
+    if (e instanceof ClaudeError) throw e;
+    console.error('demo ctx.claude failed:', e?.status ?? '', e?.message ?? e);
+    throw new ClaudeError('Claude is unavailable right now. Try again.', 'claude_unavailable', 502);
+  }
+}

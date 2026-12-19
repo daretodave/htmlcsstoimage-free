@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.w3.org/2000/sitemap/0.9">
   <url><loc>https://hcf.kit.dave.blue/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://hcf.kit.dave.blue/foundry</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hcf.kit.dave.blue/foundry/hcf/stat-card</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://hcf.kit.dave.blue/foundry/hcf/claude-poster</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://hcf.kit.dave.blue/foundry/hcf/fetch-card</loc><changefreq>monthly</changefreq></url>
   <url><loc>https://hcf.kit.dave.blue/llms.txt</loc></url>
   <url><loc>https://hcf.kit.dave.blue/openapi.json</loc></url>
   <url><loc>https://hcf.kit.dave.blue/privacy</loc></url>

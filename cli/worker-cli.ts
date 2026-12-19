@@ -16,7 +16,7 @@ const die = (m: string): never => { console.error('error: ' + m); process.exit(1
 const OPTS = {
   server: { type: 'string' }, key: { type: 'string' }, stdin: { type: 'boolean' }, name: { type: 'string' }, public: { type: 'boolean' }, private: { type: 'boolean' },
   cache: { type: 'string' }, pk: { type: 'boolean' }, 'no-pk': { type: 'boolean' }, note: { type: 'string' }, template: { type: 'string', short: 't' }, out: { type: 'string', short: 'o' },
-  param: { type: 'string', short: 'p', multiple: true }, format: { type: 'string' }, file: { type: 'string', short: 'f' }, yes: { type: 'boolean', short: 'y' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+  param: { type: 'string', short: 'p', multiple: true }, title: { type: 'string' }, description: { type: 'string' }, tags: { type: 'string' }, version: { type: 'string' }, format: { type: 'string' }, file: { type: 'string', short: 'f' }, yes: { type: 'boolean', short: 'y' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
 } as const;
 
 export const WORKER_HELP = `hcf worker: TypeScript functions that make images, GIFs and video when their URL is called
@@ -30,6 +30,9 @@ export const WORKER_HELP = `hcf worker: TypeScript functions that make images, G
   hcf worker run <name> [-p k=v ...] [-o out.png] [--format png|gif|mp4|webm|svg] [-f draft.ts]
   hcf worker logs <name> [--json]                    last 50 runs (parameter names only)
   hcf worker rm <name> [--yes]
+  hcf worker fork <handle>/<name> [--name x]         copy a shared worker from the Foundry into your account (private; secrets are never copied)
+  hcf worker share <name> --title T --description D [--tags a,b] [--version n]
+                                                     share a deployed version in the Foundry (reviewed by hand before it is listed)
   hcf worker types                                   print the Ctx type declarations (put them next to your .ts for editor IntelliSense)
 
   hcf secret set <worker> NAME [--stdin]             value comes from stdin or a hidden prompt, never from arguments
@@ -119,10 +122,25 @@ export async function workerMain(argv: string[]): Promise<void> {
         writeFileSync(file, t.source);
         return console.log(`wrote ${file}. Deploy it with: hcf worker deploy ${file}${t.settings.cache !== 'none' ? ` --cache ${t.settings.cache}` : ''}${t.settings.public ? ' --public' : ''}`);
       }
+      if (sub === 'fork') {
+        const m = String(arg1 || '').toLowerCase().replace(/^.*\/foundry\//, '').match(/^@?([a-z0-9][a-z0-9-]*)\/([a-z0-9][a-z0-9-]*)$/);
+        if (!m) die('usage: hcf worker fork <handle>/<name> [--name x]   (browse them at ' + creds(a).server + '/foundry)');
+        const j = await api(a, 'foundry_fork', { handle: m[1], name: m[2], ...(a.name ? { as: String(a.name) } : {}) });
+        console.log(`forked ${j.forkedFrom} as ${j.name} v${j.version} (private)\n${j.url}.png\nedit it: ${j.ide}`);
+        if (j.secrets?.length) console.log(`it expects secrets (values are never shared): ${j.secrets.join(', ')}\n  set yours with: hcf secret set ${j.name} ${j.secrets[0]}`);
+        return;
+      }
+      if (sub === 'share') {
+        const name = String(arg1 || ''); if (!name || !a.title) die('usage: hcf worker share <name> --title "..." --description "..." [--tags a,b] [--version n]');
+        const j = await api(a, 'foundry_share', { name, title: String(a.title), description: String(a.description || ''), tags: a.tags ? String(a.tags) : [], ...(a.version ? { version: Number(a.version) } : {}) });
+        console.log(`${j.duplicate ? 'already submitted' : 'submitted for review'}: ${j.status}\n${j.note}`);
+        if (j.secrets?.length) console.log('expects secrets (names only are shared): ' + j.secrets.join(', '));
+        return;
+      }
       if (sub === 'ls') {
         const j = await api(a, 'list');
         if (!j.workers.length) return console.log('no workers yet. Try: hcf worker new hello -t hello');
-        console.log(table([['NAME', 'VER', 'ACCESS', 'CACHE', 'UPDATED', 'URL'], ...j.workers.map((w: any) => [w.name, 'v' + w.version, w.settings.public ? 'public' : 'private' + (w.settings.publicKeyAllowed ? '+pk' : ''), w.settings.cache, ago(w.updated), w.url + '.png'])]));
+        console.log(table([['NAME', 'VER', 'ACCESS', 'CACHE', 'UPDATED', 'URL'], ...j.workers.map((w: any) => [w.name, 'v' + w.version, w.settings.public ? 'public' : 'private' + (w.settings.publicKeyAllowed ? '+pk' : ''), w.settings.cache, ago(w.updated), w.url + '.png' + (w.forkedFrom ? '  (fork of ' + w.forkedFrom + ')' : '')])]));
         return console.log(`\nClaude calls left today: ${j.claudeRemaining}/${j.claudePerDay}`);
       }
       if (sub === 'deploy') {

@@ -56,8 +56,13 @@ Tools:
 - render_svg(html, css?, width?, height?): SVG text.
 - get_image_url(html, css?, width?, height?, format?): cacheable GET URL, no rendering.
 - css_support(): supported/unsupported CSS cheat sheet.
+- foundry_list(query?, tag?, sort?): browse The Foundry, the gallery of shared Workers (no key needed; returns page URLs and the fork command).
 - worker_list(), worker_run(name, params?, format?): your own Workers (needs Authorization: Bearer hcf_... on /mcp).
 Prompts: pr_image(title, repo?, number?, additions?, deletions?, author?), og_image(title, subtitle?, site?).
+
+## The Foundry (shared Workers)
+https://hcf.kit.dave.blue/foundry lists Workers that people shared. Pages: /foundry, /foundry/{handle}, /foundry/{handle}/{name} (syntax-highlighted TypeScript source, a Run panel, like, fork). Sharing: Dashboard > Workers > "Share to the Foundry" (or `hcf worker share <name> --title ... --description ...`); the deployed version is snapshotted, secret values are never shared (only their names), and the owner approves each submission by hand before it is public. Fork: `hcf worker fork {handle}/{name} [--name x]` copies it into your account as a private worker with forkedFrom attribution. API on /api/workers: GET action=foundry_list|foundry_get (public), POST foundry_like, POST foundry_share and foundry_fork (session or secret key).
+Anonymous demo: POST /api/workers?action=demo with {"source": "<TypeScript>", "params": {...}} runs a worker with no account: 8 KB source, 1.5 s CPU, 32 MB, PNG only, 2 renders, no secrets, no ctx.fetch, 1 ctx.claude call per run and 3 per IP per UTC day, 20 runs per minute and 200 per day per IP. Returns {ok, data (base64 PNG), ms, cpuMs, logs, error, line}.
 
 ## Workers
 A Worker is one TypeScript file owned by an account: `export default async function (ctx: Ctx): Promise<Result> { return ctx.render({ html, css, width, height }); }`. It runs in a QuickJS/WebAssembly sandbox (4 s CPU, 64 MB, no network except ctx.fetch). Create and edit it in Dashboard > Workers (Monaco editor with IntelliSense, test panel, versions, secrets) or with the CLI: `npx @davidkit/hcf login`, `worker new|ls|deploy|run|logs|rm`, `secret set|ls|rm`, `worker types` (prints the ctx type declarations).
