@@ -17,16 +17,16 @@ Free HTML & CSS to image API. Source: https://github.com/daretodave/htmlcsstoima
 ## Auth and limits
 No auth required. Anonymous: 30 requests/minute per IP. Free key: `POST /api/keys` with `{"email":"you@example.com"}` returns `{"key":"hcf_..."}` (shown once). Send it as `Authorization: Bearer <key>`, `x-api-key: <key>` or `?key=<key>`: 300 requests/minute. Responses include X-RateLimit-Limit/Remaining/Reset. GET responses are cached by the CDN for a year per unique URL; cache hits do not count against limits.
 
-Create a key with no account and no email: `curl -X POST https://htmlcsstoimage.app/api/keys -H 'content-type: application/json' -d '{}'` returns `{"key","claimCode","claimUrl"}`. The key works immediately. To manage it later (history, rotate, revoke), sign in at the `claimUrl` (or paste the `claimCode`, the secret key, or a publishable key's management token into Dashboard > Claim a key). A key can be claimed once; claim codes are single-use and expire after 30 days. "email" is optional.
+Create a key with no account and no email: `curl -X POST https://hcf.kit.dave.blue/api/keys -H 'content-type: application/json' -d '{}'` returns `{"key","claimCode","claimUrl"}`. The key works immediately. To manage it later (history, rotate, revoke), sign in at the `claimUrl` (or paste the `claimCode`, the secret key, or a publishable key's management token into Dashboard > Claim a key). A key can be claimed once; claim codes are single-use and expire after 30 days. "email" is optional.
 
 Publishable keys: `POST /api/keys {"email","type":"public","origins":["https://myapp.com","https://*.myapp.com","http://localhost:*"]}` returns `hcf_pk_...` (safe to embed in browser code) and a private `managementToken`. Publishable keys only work when the request's Origin/Referer matches an allowed origin, can only call render endpoints (not key/template creation), and are limited to 120/min (60/min per visitor IP). Revoke: `DELETE /api/keys {"token"}`; change origins: `PATCH /api/keys {"token","origins"}`. Server-side code should use a secret key (`hcf_...`).
 
 ## Examples
 curl:
-    curl -X POST https://htmlcsstoimage.app/api/render -H 'content-type: application/json' \
+    curl -X POST https://hcf.kit.dave.blue/api/render -H 'content-type: application/json' \
       -d '{"html":"<h1>Hello</h1>","css":"h1{color:tomato}","width":1200,"height":630}' -o hello.png
 HTML (works as og:image):
-    <img src="https://htmlcsstoimage.app/api/render?width=600&html=%3Ch1%3EHi%3C%2Fh1%3E">
+    <img src="https://hcf.kit.dave.blue/api/render?width=600&html=%3Ch1%3EHi%3C%2Fh1%3E">
 
 ## What CSS works
 Works: flexbox, absolute/relative positioning, gradients, box-shadow, borders, border-radius, transforms, opacity, text styling (font-size, weight, line-height, letter-spacing, text-align, text-shadow), overflow hidden, remote <img> and background-image URLs (PNG, JPEG, WebP, GIF), text-overflow ellipsis.
@@ -44,9 +44,9 @@ Tips: set `height:100%` on a root element to fill a fixed height; use `display:f
 `format=gif` on /api/render (or /t/{id}). Put {{t}} (0..1), {{i}}, {{n}} and math in html/css: + - * / % ( ) sin cos abs round floor ceil sqrt min max pi. Params: frameCount (2-60, default 24), fps (1-30, default 12), background (default #ffffff; GIF has no alpha). Or send frames: [html, html, ...]. Max 1000px.
 
 ## MCP server
-Remote, stateless, Streamable HTTP (JSON-RPC 2.0 over POST): `https://htmlcsstoimage.app/mcp`
-Claude Code: `claude mcp add --transport http htmlcsstoimage https://htmlcsstoimage.app/mcp`
-Generic JSON config: `{"mcpServers":{"htmlcsstoimage":{"url":"https://htmlcsstoimage.app/mcp"}}}`
+Remote, stateless, Streamable HTTP (JSON-RPC 2.0 over POST): `https://hcf.kit.dave.blue/mcp`
+Claude Code: `claude mcp add --transport http htmlcsstoimage https://hcf.kit.dave.blue/mcp`
+Generic JSON config: `{"mcpServers":{"htmlcsstoimage":{"url":"https://hcf.kit.dave.blue/mcp"}}}`
 Tools:
 - render_template(template, values?, width?, height?): built-in or saved template; returns image + permanent URL. For PR images use template "pr-banner" and put the URL in the PR body as ![](URL).
 - list_templates(): templates and their variables.

@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/banner.svg" alt="htmlcsstoimage-free: HTML & CSS to image, free" width="100%"></p>
 
 <p align="center">
-  <a href="https://htmlcsstoimage.app"><img alt="Live" src="https://img.shields.io/badge/live-htmlcsstoimage.app-7c3aed?style=for-the-badge"></a>
+  <a href="https://hcf.kit.dave.blue"><img alt="Live" src="https://img.shields.io/badge/live-htmlcsstoimage.app-7c3aed?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ff7a59?style=for-the-badge"></a>
   <img alt="Price: $0" src="https://img.shields.io/badge/price-%240%20forever-34d399?style=for-the-badge">
 </p>
@@ -16,28 +16,44 @@
 </p>
 
 <p align="center">
-  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png"><img alt="Deploy with Vercel" src="https://vercel.com/button"></a>
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API&demo-url=https%3A%2F%2Fhcf.kit.dave.blue&demo-image=https%3A%2F%2Fhcf.kit.dave.blue%2Fog.png"><img alt="Deploy with Vercel" src="https://vercel.com/button"></a>
   <a href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free"><img alt="Deploy to Render" src="https://render.com/images/deploy-to-render-button.svg" height="32"></a>
   <a href="https://codespaces.new/daretodave/htmlcsstoimage-free"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg"></a>
 </p>
 
+<p align="center"><a href="https://sumi.kit.dave.blue"><img src="https://hcf.kit.dave.blue/sumi-live.svg" alt="Sumi dancing, with the live render count and total render time" width="560"></a></p>
+<p align="center"><sub>Sumi, our renderer, dancing for every image served. The numbers are live: they refresh whenever this page loads.</sub></p>
+
 <h3 align="center">HTML + CSS in, PNG / GIF / MP4 out. No signup. No watermark. No headless browser.</h3>
 
 <p align="center">
-  <a href="https://htmlcsstoimage.app">Playground</a> ·
+  <a href="https://hcf.kit.dave.blue">Playground</a> ·
   <a href="#-api">API</a> ·
   <a href="#-templates">Templates</a> ·
   <a href="#-add-us-to-claude-for-epic-pr-images">Claude</a> ·
   <a href="#-unlimited-renders-clone-us">Self-host</a> ·
-  <a href="https://htmlcsstoimage.app/llms.txt">llms.txt</a>
+  <a href="https://hcf.kit.dave.blue/llms.txt">llms.txt</a>
 </p>
 
 ---
 
+## 🖋 Powered by Sumi
+
+Every render here is drawn by **[Sumi](https://sumi.kit.dave.blue)**, our own MIT-licensed Rust renderer (HTML parse, CSS cascade, flexbox layout, text shaping and painting in one call, no headless browser). Pick the approach that fits where your code runs:
+
+| Approach | Where it runs | Use it when | How |
+|---|---|---|---|
+| **Hosted API** | Our servers (Sumi WebAssembly) | You want an image from any language with one HTTP call | `POST https://hcf.kit.dave.blue/api/render` |
+| **Instant edge render** | Cloudflare's edge, Sumi compiled into a Rust Worker, cached per URL | You want an `<img src>` that renders on the fly, close to your users | `https://now.hcf.kit.dave.blue/?html=<h1>Hi</h1>&w=600&h=200` |
+| **In the browser** | The visitor's device (WebAssembly from a CDN) | No server, no key, nothing leaves the page | `import Hcf from 'https://cdn.kit.dave.blue/hcf/latest/hcf.js'` |
+| **Native, in your app** | Your Node process (napi) or Rust program | Highest throughput, about 11 ms per OG card | `npm i @davidkit/sumi` or `cargo add sumi-render` |
+
+Sumi lives at [github.com/daretodave/sumi](https://github.com/daretodave/sumi), with a live playground at [sumi.kit.dave.blue](https://sumi.kit.dave.blue).
+
 ## ⚡ Quick start
 
 ```bash
-curl -X POST https://htmlcsstoimage.app/api/render \
+curl -X POST https://hcf.kit.dave.blue/api/render \
   -H 'content-type: application/json' \
   -d '{"html":"<h1>Hello</h1>","css":"h1{color:tomato}","width":1200,"height":630}' \
   -o hello.png
@@ -46,7 +62,7 @@ curl -X POST https://htmlcsstoimage.app/api/render \
 Or drop a URL straight into an `<img>` / `og:image` (cached at the CDN for a year per unique input):
 
 ```html
-<img src="https://htmlcsstoimage.app/api/render?width=600&html=%3Ch1%3EHi%3C%2Fh1%3E">
+<img src="https://hcf.kit.dave.blue/api/render?width=600&html=%3Ch1%3EHi%3C%2Fh1%3E">
 ```
 
 ## 📦 CLI: `npx @davidkit/hcf`
@@ -111,14 +127,14 @@ npx @davidkit/hcf setup --domain img.example.com      # prints systemd + Caddy/n
 | `format` | `png` | `png` or `svg` (the SVG wraps the rendered PNG as an embedded image; it is not vector) |
 | `background` | transparent | Any CSS color |
 
-`GET` and `POST /api/render` · `POST /api/keys {"email"}` for a free key · [OpenAPI spec](https://htmlcsstoimage.app/openapi.json)
+`GET` and `POST /api/render` · `POST /api/keys {"email"}` for a free key · [OpenAPI spec](https://hcf.kit.dave.blue/openapi.json)
 
 ## 🧱 Templates
 
 Pick a design, send values, get an image: `/t/<id>?var=value`. Built in: `pr-banner`, `og-card`, `quote`, `stat`.
 
 ```html
-<img src="https://htmlcsstoimage.app/t/pr-banner?title=Add%20dark%20mode&repo=acme/web&number=42&additions=120&deletions=8">
+<img src="https://hcf.kit.dave.blue/t/pr-banner?title=Add%20dark%20mode&repo=acme/web&number=42&additions=120&deletions=8">
 ```
 
 Save your own (needs Redis): `POST /api/templates {"name","html","css","width","height"}` with `{{name|default}}` variables, or hit **Save as template** in the playground. `GET /api/templates` lists the gallery.
@@ -133,7 +149,7 @@ Save your own (needs Redis): `POST /api/templates {"name","html","css","width","
 `format=gif` with `{{t}}` (0→1), `{{i}}`, `{{n}}` and math (`+ - * / % ( )`, `sin cos abs round floor ceil sqrt min max pi`):
 
 ```bash
-curl -X POST https://htmlcsstoimage.app/api/render -H 'content-type: application/json' -d '{
+curl -X POST https://hcf.kit.dave.blue/api/render -H 'content-type: application/json' -d '{
   "format":"gif","width":300,"height":200,"fps":15,"frameCount":24,"background":"#0e0f13",
   "html":"<div style=\"display:flex;width:100%;height:100%;align-items:center;justify-content:center\"><div style=\"display:flex;width:80px;height:80px;background:#ff7a59;border-radius:{{ 10+t*30 }}px;transform:rotate({{ t*360 }}deg)\"></div></div>"
 }' -o spin.gif
@@ -152,23 +168,23 @@ Max 60 frames and 1000 px. Or pass `frames: ["<html>…", …]`.
 
 ## 🤖 Add us to Claude for epic PR images
 
-Remote, stateless, Streamable HTTP MCP server, no keys: `https://htmlcsstoimage.app/mcp`
+Remote, stateless, Streamable HTTP MCP server, no keys: `https://hcf.kit.dave.blue/mcp`
 
 | Client | Setup |
 |---|---|
-| **Claude Code** | `claude mcp add --transport http htmlcsstoimage https://htmlcsstoimage.app/mcp` |
+| **Claude Code** | `claude mcp add --transport http htmlcsstoimage https://hcf.kit.dave.blue/mcp` |
 | **Claude Desktop / claude.ai** | Settings → Connectors → *Add custom connector* → the URL above |
-| **Cursor / Windsurf / others** | `{"mcpServers":{"htmlcsstoimage":{"url":"https://htmlcsstoimage.app/mcp"}}}` |
+| **Cursor / Windsurf / others** | `{"mcpServers":{"htmlcsstoimage":{"url":"https://hcf.kit.dave.blue/mcp"}}}` |
 
 Then say **"make an epic PR image for this pull request"** (or run the `pr_image` prompt). Claude calls `render_template("pr-banner")` and puts the permanent URL in your PR description as `![](url)`. Nothing to upload or commit.
 
-Tools: `render_template` · `list_templates` · `render_image` · `render_gif` · `url_card` · `render_svg` · `get_image_url` · `css_support`. Prompts: `pr_image`, `og_image`. Model-friendly docs: [`/llms.txt`](https://htmlcsstoimage.app/llms.txt), [`/llms-full.txt`](https://htmlcsstoimage.app/llms-full.txt).
+Tools: `render_template` · `list_templates` · `render_image` · `render_gif` · `url_card` · `render_svg` · `get_image_url` · `css_support`. Prompts: `pr_image`, `og_image`. Model-friendly docs: [`/llms.txt`](https://hcf.kit.dave.blue/llms.txt), [`/llms-full.txt`](https://hcf.kit.dave.blue/llms-full.txt).
 
 ## ♾️ Unlimited renders: clone us
 
 Rate limits only exist when Redis is configured. Run your own copy and there are none.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png)  [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free)  [![Open in Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/daretodave/htmlcsstoimage-free)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API&demo-url=https%3A%2F%2Fhcf.kit.dave.blue&demo-image=https%3A%2F%2Fhcf.kit.dave.blue%2Fog.png)  [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free)  [![Open in Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/daretodave/htmlcsstoimage-free)
 
 ```bash
 git clone https://github.com/daretodave/htmlcsstoimage-free && cd htmlcsstoimage-free
@@ -187,15 +203,15 @@ The home page hero has a lazy-loaded card where **Claude Haiku 5.5** suggests al
 ## 🔑 Make a key with one call (claim it later)
 
 ```bash
-curl -X POST https://htmlcsstoimage.app/api/keys -H 'content-type: application/json' -d '{}'
-# → { "key": "hcf_…", "claimCode": "hcf_cl_…", "claimUrl": "https://htmlcsstoimage.app/dashboard?claim=hcf_cl_…" }
+curl -X POST https://hcf.kit.dave.blue/api/keys -H 'content-type: application/json' -d '{}'
+# → { "key": "hcf_…", "claimCode": "hcf_cl_…", "claimUrl": "https://hcf.kit.dave.blue/dashboard?claim=hcf_cl_…" }
 ```
 
 No account or email needed; the key works immediately. Open the `claimUrl` and sign in to attach it to your account for history, rotation and revoke. Keys made through the API or the homepage form can be claimed from **Dashboard → Claim a key** with the claim code, the secret key itself, or (for publishable keys) the management token. Each key can be claimed once.
 
 ## 📊 Dashboard
 
-Sign in at [/dashboard](https://htmlcsstoimage.app/dashboard) with GitHub or Google to see render history, render-time charts (p50/p95), renders per hour, where requests come from (country and city only, never your IP), and to create, **rotate** or **revoke** keys. Self-hosting? Set `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `SESSION_SECRET`, `PUBLIC_ORIGIN` plus the Upstash vars.
+Sign in at [/dashboard](https://hcf.kit.dave.blue/dashboard) with GitHub or Google to see render history, render-time charts (p50/p95), renders per hour, where requests come from (country and city only, never your IP), and to create, **rotate** or **revoke** keys. Self-hosting? Set `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `SESSION_SECRET`, `PUBLIC_ORIGIN` plus the Upstash vars.
 
 ## 🎨 What CSS works
 
@@ -233,4 +249,4 @@ npm test           # renders out/smoke.png
 npx vercel dev     # site + API locally
 ```
 
-<p align="center"><sub>MIT licensed · made with ♥ · <a href="https://htmlcsstoimage.app">htmlcsstoimage.app</a></sub></p>
+<p align="center"><sub>MIT licensed · made with ♥ · <a href="https://hcf.kit.dave.blue">htmlcsstoimage.app</a></sub></p>

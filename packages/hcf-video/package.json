@@ -8,7 +8,7 @@
   "files": ["index.js", "index.d.ts", "README.md"],
   "keywords": ["ffmpeg", "html-to-video", "mp4", "webm", "hcf"],
   "license": "MIT",
-  "homepage": "https://htmlcsstoimage.app",
+  "homepage": "https://hcf.kit.dave.blue",
   "repository": { "type": "git", "url": "git+https://github.com/daretodave/htmlcsstoimage-free.git", "directory": "packages/hcf-video" },
   "publishConfig": { "access": "public" },
   "engines": { "node": ">=20" },

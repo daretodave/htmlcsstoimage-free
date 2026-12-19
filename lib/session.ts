@@ -26,7 +26,7 @@ export function parseCookies(h?: string): Record<string, string> {
 }
 export const setCookie = (name: string, val: string, maxAge: number) =>
   `${name}=${encodeURIComponent(val)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
-export const origin = () => (process.env.PUBLIC_ORIGIN || 'https://htmlcsstoimage.app').replace(/\/$/, '');
+export const origin = () => (process.env.PUBLIC_ORIGIN || 'https://hcf.kit.dave.blue').replace(/\/$/, '');
 /** State-changing requests must come from our own origin (cookie auth + SameSite=Lax + this). */
 export function sameOrigin(req: any): boolean {
   const o = req.headers?.origin;

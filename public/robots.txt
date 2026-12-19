@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://htmlcsstoimage.app/sitemap.xml
+Sitemap: https://hcf.kit.dave.blue/sitemap.xml

@@ -5,7 +5,7 @@ import { record } from '../lib/stats.js';
 import { GALLERY, loadTemplate, fillTemplate, variablesOf } from '../lib/templates.js';
 
 import { origin } from '../lib/session.js';
-const DEFAULT_ORIGIN = 'https://htmlcsstoimage.app';
+const DEFAULT_ORIGIN = 'https://hcf.kit.dave.blue';
 const O = () => origin();
 const PROTOCOL = '2025-06-18';
 
@@ -138,7 +138,7 @@ export default async function handler(req: any, res: any) {
   res.setHeader('Access-Control-Allow-Methods', 'POST, GET, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'content-type, accept, authorization, x-api-key, mcp-session-id, mcp-protocol-version');
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (req.method === 'GET' || req.method === 'DELETE') return res.status(405).setHeader('Allow', 'POST').json({ error: 'Stateless MCP server: POST JSON-RPC to this URL (Streamable HTTP). See https://htmlcsstoimage.app/llms-full.txt' });
+  if (req.method === 'GET' || req.method === 'DELETE') return res.status(405).setHeader('Allow', 'POST').json({ error: 'Stateless MCP server: POST JSON-RPC to this URL (Streamable HTTP). See https://hcf.kit.dave.blue/llms-full.txt' });
   if (req.method !== 'POST') return res.status(405).end();
   const g = await gate(req);
   for (const [k, v] of Object.entries(g.headers)) res.setHeader(k, v);

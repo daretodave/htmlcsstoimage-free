@@ -46,7 +46,7 @@
     "url": "git+https://github.com/daretodave/htmlcsstoimage-free.git",
     "directory": "browser"
   },
-  "homepage": "https://htmlcsstoimage.app",
+  "homepage": "https://hcf.kit.dave.blue",
   "publishConfig": {
     "access": "public"
   }

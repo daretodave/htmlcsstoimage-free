@@ -17,7 +17,7 @@ export async function record(req: any, e: { route: string; ms: number; bytes?: n
     const p = redis.pipeline();
     const hk = `stat:h:${hh}`;
     p.hincrby(hk, 'n', 1); p.hincrby(hk, 'ms', ms); p.hincrby(hk, 'b' + bucketOf(ms), 1); if (e.status >= 400) p.hincrby(hk, 'err', 1); p.expire(hk, 8 * 86400);
-    if (e.status < 400) p.incr('total:renders'); // all-time counter shown live on the home page
+    if (e.status < 400) { p.incr('total:renders'); p.incrby('total:ms', Math.max(0, ms)); } // all-time counters shown live on the home page
     const ck = `stat:c:${dd}`; p.hincrby(ck, g.cc, 1); p.expire(ck, 8 * 86400);
     const key = extractKey(req);
     if (key && e.status < 400) {

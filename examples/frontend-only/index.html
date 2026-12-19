@@ -40,7 +40,7 @@
 <script type="module">
 // Override the engine location with ?lib=<url to hcf.js> (handy for local testing).
 const LIB = new URLSearchParams(location.search).get('lib') || 'https://www.dave.blue/lib/hcf/hcf.js';
-const API = new URLSearchParams(location.search).get('api') || 'https://htmlcsstoimage.app/api/render';
+const API = new URLSearchParams(location.search).get('api') || 'https://hcf.kit.dave.blue/api/render';
 const $ = (id) => document.getElementById(id);
 let tab = 'engine', dataUrl = '', engine;
 const OPTS = { width: 800, height: 400 };

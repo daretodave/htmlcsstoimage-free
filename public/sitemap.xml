@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.w3.org/2000/sitemap/0.9">
-  <url><loc>https://htmlcsstoimage.app/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://htmlcsstoimage.app/llms.txt</loc></url>
-  <url><loc>https://htmlcsstoimage.app/openapi.json</loc></url>
-  <url><loc>https://htmlcsstoimage.app/privacy</loc></url>
-  <url><loc>https://htmlcsstoimage.app/terms</loc></url>
+  <url><loc>https://hcf.kit.dave.blue/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://hcf.kit.dave.blue/llms.txt</loc></url>
+  <url><loc>https://hcf.kit.dave.blue/openapi.json</loc></url>
+  <url><loc>https://hcf.kit.dave.blue/privacy</loc></url>
+  <url><loc>https://hcf.kit.dave.blue/terms</loc></url>
 </urlset>

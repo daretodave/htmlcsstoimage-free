@@ -11,24 +11,24 @@
 <meta name="author" content="htmlcsstoimage.app">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#0e0f13">
-<link rel="canonical" href="https://htmlcsstoimage.app/">
+<link rel="canonical" href="https://hcf.kit.dave.blue/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="/openapi.json" title="OpenAPI">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="htmlcsstoimage.app">
-<meta property="og:url" content="https://htmlcsstoimage.app/">
+<meta property="og:url" content="https://hcf.kit.dave.blue/">
 <meta property="og:title" content="Free HTML &amp; CSS to Image API — no signup, no watermark">
 <meta property="og:description" content="Turn HTML and CSS into PNG or SVG with one request. Free forever, open source, MCP-ready.">
-<meta property="og:image" content="https://htmlcsstoimage.app/og-live.png">
+<meta property="og:image" content="https://hcf.kit.dave.blue/og-live.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="htmlcsstoimage.app: create images at $0.00">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free HTML &amp; CSS to Image API">
 <meta name="twitter:description" content="HTML/CSS in, PNG/SVG out. Free, no signup, open source, MCP server included.">
-<meta name="twitter:image" content="https://htmlcsstoimage.app/og-live.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"htmlcsstoimage.app","url":"https://htmlcsstoimage.app/"},{"@type":"SoftwareApplication","name":"htmlcsstoimage.app","applicationCategory":"DeveloperApplication","operatingSystem":"Any","description":"Free HTML/CSS to image API and playground. Turn markup into PNG or SVG with one request or a plain <img> URL. No signup, no watermark, open source. Includes an MCP server for AI agents.","url":"https://htmlcsstoimage.app/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/daretodave/htmlcsstoimage-free"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is htmlcsstoimage.app really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No signup is needed for 30 renders per minute per IP, and a free API key raises that to 300 per minute."}},{"@type":"Question","name":"What does it render with?","acceptedAnswer":{"@type":"Answer","text":"a lightweight purpose-built renderer, not a headless browser. It supports flexbox layout, gradients, shadows, borders, transforms and text styling. CSS grid, float, calc() and media queries are not supported."}},{"@type":"Question","name":"Can AI agents use it?","acceptedAnswer":{"@type":"Answer","text":"Yes. The remote MCP server at https://htmlcsstoimage.app/mcp exposes render tools over Streamable HTTP."}}]}]}</script>
+<meta name="twitter:image" content="https://hcf.kit.dave.blue/og-live.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"htmlcsstoimage.app","url":"https://hcf.kit.dave.blue/"},{"@type":"SoftwareApplication","name":"htmlcsstoimage.app","applicationCategory":"DeveloperApplication","operatingSystem":"Any","description":"Free HTML/CSS to image API and playground. Turn markup into PNG or SVG with one request or a plain <img> URL. No signup, no watermark, open source. Includes an MCP server for AI agents.","url":"https://hcf.kit.dave.blue/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/daretodave/htmlcsstoimage-free"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is htmlcsstoimage.app really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No signup is needed for 30 renders per minute per IP, and a free API key raises that to 300 per minute."}},{"@type":"Question","name":"What does it render with?","acceptedAnswer":{"@type":"Answer","text":"a lightweight purpose-built renderer, not a headless browser. It supports flexbox layout, gradients, shadows, borders, transforms and text styling. CSS grid, float, calc() and media queries are not supported."}},{"@type":"Question","name":"Can AI agents use it?","acceptedAnswer":{"@type":"Answer","text":"Yes. The remote MCP server at https://hcf.kit.dave.blue/mcp exposes render tools over Streamable HTTP."}}]}]}</script>
 <style>
 :root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--fg:#e8e9ee;--mut:#8b90a0;--acc:#ff7a59;--acc2:#7c3aed}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -163,6 +163,8 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .seg button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
 .treq summary{cursor:pointer;color:var(--mut);font-size:13px}.treq pre{max-height:180px;overflow:auto;font-size:11px;margin:8px 0 0}
 @media(max-width:1000px){.th-in{grid-template-columns:minmax(0,1fr);padding-top:70px}}
+.th-in>*,.th-panel,.th-panel>*,.treq,.two>*{min-width:0;max-width:100%}.th-panel input,.th-panel select{min-width:0;max-width:100%;box-sizing:border-box}.treq pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}.theater{overflow-x:hidden}
+.ways{max-width:1100px;margin:70px auto;padding:0 20px}.ways-h{display:flex;gap:24px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:22px}.ways-h h2{margin:0 0 6px;font-size:clamp(26px,4vw,38px);letter-spacing:-.02em}.ways-h p{margin:0;color:var(--mut);max-width:560px}.ways-h img{width:min(420px,100%);height:auto;border-radius:16px}.ways-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.way{background:#101118;border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:8px;align-content:start;min-width:0}.way b{font-size:17px}.way span.k{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--acc)}.way p{margin:0;color:var(--mut);font-size:14px}.way code{display:block;background:#0a0b0f;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font:12px/1.5 ui-monospace,Consolas,monospace;color:#d6dbe8;overflow-wrap:anywhere;white-space:pre-wrap}
 @media(hover:none){.vdrawer{display:none}}
 @media(max-width:760px){
   .vh{min-height:0}.vh-in{padding:112px 16px 56px}.vh .sticker{left:16px;top:26px}
@@ -216,6 +218,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .rcount .live i{width:8px;height:8px;border-radius:50%;background:#34d399;animation:livep 1.8s infinite}
 @keyframes livep{0%{box-shadow:0 0 0 0 #34d39999}70%,100%{box-shadow:0 0 0 10px #34d39900}}
 .rcount .num{font-size:clamp(24px,2.8vw,38px);font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1;min-width:2ch;display:inline-block}
+.rcount .nums{display:grid;gap:5px}.rcount .rtime{font:600 12px/1 ui-monospace,Consolas,monospace;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}.rcount .rtime b{color:#a5b4fc;font-weight:700}.rcount .rtime:empty{display:none}
 .rcount .lbl{font-size:12.5px;line-height:1.2;color:var(--mut)}
 .rcount.bump .num{animation:bump .45s cubic-bezier(.2,.9,.2,1)}
 @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.14);color:#7dfbc4;text-shadow:0 0 24px #34d399aa}100%{transform:scale(1)}}
@@ -295,7 +298,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <div class="sticker">Free</div>
       <div class="rcount" id="rcount" hidden title="Every render served by this API, from everyone, live">
         <span class="live"><i></i>LIVE</span>
-        <span class="num" id="rnum">0</span>
+        <span class="nums"><span class="num" id="rnum">0</span><span class="rtime" id="rtime" title="Total time our renderer has spent drawing your images"></span></span>
         <span class="lbl">renders served<br>to everyone</span>
       </div>
     </div>
@@ -370,7 +373,20 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <span class="fe-ms" id="fems"></span>
       <div class="fe-out" id="feout"></div>
     </div>
-    <p class="fe-foot">No server calls, no key. <a href="/lib/hcf/">Playground</a> · about 1.3 MB once (Brotli), cached.</p>
+    <p class="fe-foot">No server calls, no key. <a href="/lib/hcf/">Playground</a> · about 0.7 MB of code once (Brotli), plus the fonts you use, then cached.</p>
+  </div>
+</section>
+
+<section class="ways" id="ways" aria-labelledby="wayh">
+  <div class="ways-h">
+    <div><h2 id="wayh">One engine, four ways to render</h2><p>Everything here is drawn by <a href="https://sumi.kit.dave.blue">Sumi</a>, our open-source Rust renderer. Pick where your code runs.</p></div>
+    <a href="https://sumi.kit.dave.blue"><img src="/sumi-live.svg" alt="Sumi dancing, with the live render count and total render time" width="420" height="165" loading="lazy" decoding="async"></a>
+  </div>
+  <div class="ways-g">
+    <div class="way"><span class="k">HOSTED API</span><b>One HTTP call</b><p>Any language, any platform. Free, no signup.</p><code>POST /api/render</code></div>
+    <div class="way"><span class="k">EDGE · INSTANT</span><b>An img tag that renders</b><p>Sumi inside a Rust Worker at Cloudflare's edge, cached per URL.</p><code>now.hcf.kit.dave.blue/?html=&lt;h1&gt;Hi&lt;/h1&gt;</code></div>
+    <div class="way"><span class="k">IN THE BROWSER</span><b>No server at all</b><p>WebAssembly from a CDN, rendering on your visitor's device.</p><code>import Hcf from 'https://cdn.kit.dave.blue/hcf/latest/hcf.js'</code></div>
+    <div class="way"><span class="k">NATIVE</span><b>Inside your app</b><p>The fastest path: about 11 ms per OG card on a laptop.</p><code>npm i @davidkit/sumi\ncargo add sumi-render</code></div>
   </div>
 </section>
 
@@ -430,12 +446,12 @@ details.fun summary small{color:var(--mut);font-weight:400}
 <section class="docs">
   <h2 id="api">API</h2>
   <p>Same engine as the playground. <code>GET</code> returns an image you can drop straight into an <code>&lt;img&gt;</code> tag or an <code>og:image</code> meta tag; responses are cached forever per unique input.</p>
-<pre><code>curl -X POST https://htmlcsstoimage.app/api/render \
+<pre><code>curl -X POST https://hcf.kit.dave.blue/api/render \
   -H 'content-type: application/json' \
   -d '{"html":"&lt;h1&gt;Hello&lt;/h1&gt;","css":"h1{color:tomato}","width":1200,"height":630}' \
   -o hello.png
 
-&lt;img src="https://htmlcsstoimage.app/api/render?width=600&amp;html=%3Ch1%3EHi%3C%2Fh1%3E"&gt;</code></pre>
+&lt;img src="https://hcf.kit.dave.blue/api/render?width=600&amp;html=%3Ch1%3EHi%3C%2Fh1%3E"&gt;</code></pre>
   <table>
     <tr><th>Param</th><th>Default</th><th></th></tr>
     <tr><td><code>html</code></td><td>required</td><td>Markup. <code>&lt;style&gt;</code> blocks are honored.</td></tr>
@@ -478,7 +494,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
   <div class="sec" id="gif">
     <h2>Animated GIFs <span class="pill">new</span></h2>
     <p>Use <code>{{t}}</code> (0 → 1 progress), <code>{{i}}</code>, <code>{{n}}</code> and math in your HTML/CSS, then ask for <code>format=gif</code>. Pick GIF in the playground above for a live example.</p>
-<pre><code>curl -X POST https://htmlcsstoimage.app/api/render -H 'content-type: application/json' -d '{
+<pre><code>curl -X POST https://hcf.kit.dave.blue/api/render -H 'content-type: application/json' -d '{
   "format": "gif", "width": 300, "height": 200, "fps": 15, "frameCount": 24, "background": "#0e0f13",
   "html": "&lt;div style=\"display:flex;width:100%;height:100%;align-items:center;justify-content:center\"&gt;&lt;div style=\"display:flex;width:80px;height:80px;background:#ff7a59;border-radius:{{ 10+t*30 }}px;transform:rotate({{ t*360 }}deg)\"&gt;&lt;/div&gt;&lt;/div&gt;"
 }' -o spin.gif</code></pre>
@@ -490,10 +506,10 @@ details.fun summary small{color:var(--mut);font-weight:400}
     <p>Our MCP server lets Claude (or Cursor, or any MCP client) generate header images for your pull requests, releases and posts, then drop a permanent URL into the description. No uploads, no keys.</p>
     <div class="steps" style="margin-top:22px">
       <div class="step"><b>Claude Code</b><pre><code>claude mcp add --transport http \
-  htmlcsstoimage https://htmlcsstoimage.app/mcp</code></pre></div>
-      <div class="step"><b>Claude Desktop / claude.ai</b><br><small style="color:var(--mut)">Settings → Connectors → Add custom connector →</small><pre><code>https://htmlcsstoimage.app/mcp</code></pre></div>
+  htmlcsstoimage https://hcf.kit.dave.blue/mcp</code></pre></div>
+      <div class="step"><b>Claude Desktop / claude.ai</b><br><small style="color:var(--mut)">Settings → Connectors → Add custom connector →</small><pre><code>https://hcf.kit.dave.blue/mcp</code></pre></div>
       <div class="step"><b>Cursor, Windsurf &amp; others</b><pre><code>{ "mcpServers": { "htmlcsstoimage": {
-  "url": "https://htmlcsstoimage.app/mcp" } } }</code></pre></div>
+  "url": "https://hcf.kit.dave.blue/mcp" } } }</code></pre></div>
     </div>
     <p style="margin-top:18px"><b>Then just say:</b> <code>make an epic PR image for this pull request</code> or use the built-in prompt <code>/mcp__htmlcsstoimage__pr_image</code>. Claude calls <code>render_template("pr-banner")</code> and embeds the URL as <code>![](url)</code>.</p>
     <p style="font-size:13px;margin-bottom:0">Tools: <code>render_template</code> · <code>list_templates</code> · <code>render_image</code> · <code>render_gif</code> · <code>url_card</code> · <code>render_svg</code> · <code>get_image_url</code> · <code>css_support</code></p>
@@ -512,7 +528,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
   <div style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0">
     <b>Need no limits? Clone us.</b> Rate limits only exist when Redis is configured, so your own copy renders as much as your server can take.
     <div class="deploys">
-      <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API&demo-url=https%3A%2F%2Fhtmlcsstoimage.app&demo-image=https%3A%2F%2Fhtmlcsstoimage.app%2Fog.png"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
+      <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free&project-name=htmlcsstoimage-free&repository-name=htmlcsstoimage-free&demo-title=htmlcsstoimage.app&demo-description=Free%20HTML%20%26%20CSS%20to%20image%20API&demo-url=https%3A%2F%2Fhcf.kit.dave.blue&demo-image=https%3A%2F%2Fhcf.kit.dave.blue%2Fog.png"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
       <a class="btn ghost" href="https://render.com/deploy?repo=https%3A%2F%2Fgithub.com%2Fdaretodave%2Fhtmlcsstoimage-free">Deploy to Render</a>
       <a class="btn ghost" href="https://codespaces.new/daretodave/htmlcsstoimage-free">Open in Codespaces</a>
       <a class="btn ghost" href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a>
@@ -523,10 +539,10 @@ docker build -t hcf . &amp;&amp; docker run -p 3000:3000 hcf</code></pre>
   </div>
 
   <h2 id="mcp">MCP server for AI agents</h2>
-  <p>Let Claude, Cursor or any MCP client draw images for you. Remote, stateless, free: <code>https://htmlcsstoimage.app/mcp</code>. Tools: <code>render_image</code>, <code>render_svg</code>, <code>get_image_url</code>, <code>css_support</code>. Docs for models: <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/openapi.json">OpenAPI</a>.</p>
-<pre><code>claude mcp add --transport http htmlcsstoimage https://htmlcsstoimage.app/mcp
+  <p>Let Claude, Cursor or any MCP client draw images for you. Remote, stateless, free: <code>https://hcf.kit.dave.blue/mcp</code>. Tools: <code>render_image</code>, <code>render_svg</code>, <code>get_image_url</code>, <code>css_support</code>. Docs for models: <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/openapi.json">OpenAPI</a>.</p>
+<pre><code>claude mcp add --transport http htmlcsstoimage https://hcf.kit.dave.blue/mcp
 
-{ "mcpServers": { "htmlcsstoimage": { "url": "https://htmlcsstoimage.app/mcp" } } }</code></pre>
+{ "mcpServers": { "htmlcsstoimage": { "url": "https://hcf.kit.dave.blue/mcp" } } }</code></pre>
 
   <h2 id="limits">What's supported</h2>
   <p>Rendering uses Sumi, a Rust layout and paint engine compiled to WebAssembly, not a browser. That makes it fast and free to run, but it means a <em>subset</em> of CSS: flexbox layout, absolute positioning, gradients, shadows, borders, border-radius, transforms, opacity, text styling, and remote <code>&lt;img&gt;</code> / <code>background-image</code> URLs. Not supported: real CSS grid, inline <svg>, list markers, <code>float</code>, <code>calc()</code>, pseudo-elements/classes, media queries, JavaScript. Selectors: tag, <code>.class</code>, <code>#id</code>, lists and descendant/child combinators. Bundled font: Inter.</p>
@@ -650,7 +666,7 @@ const lazyOnce = (el, fn) => { if (!el || !('IntersectionObserver' in window)) r
 lazyOnce(document.getElementById('gallery'), () => fetch('/api/templates').then((r) => r.json()).then(({ templates }) => {
   $('gallery').innerHTML = templates.map((t) => {
     const q = new URLSearchParams(t.defaults || {}).toString();
-    const url = location.origin + t.url.replace('https://htmlcsstoimage.app', '') + '?' + q;
+    const url = location.origin + t.url.replace('https://hcf.kit.dave.blue', '') + '?' + q;
     return '<div class="tcard"><img loading="lazy" src="/t/' + t.id + '?' + q + '&scale=' + (600 / t.width).toFixed(3) + '" alt="' + t.name + '"><div class="b"><b>' + t.name + '</b><small>' + t.description + ' · ' + t.width + '×' + t.height + '</small><small>vars: ' + t.variables.join(', ') + '</small><div class="row"><button class="ghost" style="padding:4px 10px;font-size:12px" data-url="' + url + '">Copy URL</button><a class="btn ghost" style="padding:4px 10px;font-size:12px" href="' + url + '" target="_blank">Open</a></div></div></div>';
   }).join('');
   $('gallery').onclick = async (e) => { const u = e.target.dataset?.url; if (u) { await navigator.clipboard.writeText(u); e.target.textContent = 'Copied!'; setTimeout(() => (e.target.textContent = 'Copy URL'), 1200); } };
@@ -659,7 +675,7 @@ lazyOnce(document.getElementById('gallery'), () => fetch('/api/templates').then(
 function makeCard() {
   const q = new URLSearchParams({ url: $('uurl').value.trim(), theme: $('utheme').value });
   $('uimg').src = '/api/url?' + q;
-  $('ucode').textContent = 'GET https://htmlcsstoimage.app/api/url?' + q;
+  $('ucode').textContent = 'GET https://hcf.kit.dave.blue/api/url?' + q;
 }
 $('uform').onsubmit = (e) => { e.preventDefault(); makeCard(); };
 $('uimg').onerror = () => { fetch($('uimg').src).then((r) => r.json()).then((j) => ($('ucode').textContent = 'Error: ' + j.error)).catch(() => {}); };
@@ -676,7 +692,7 @@ $('keyform').onsubmit = async (e) => {
   const j = await r.json(); const o = $('keyout'); o.hidden = false;
   if (!r.ok) { o.textContent = j.error; return; }
   o.textContent = type === 'public'
-    ? 'PUBLISHABLE KEY (ship it):\n' + j.key + '\n\nMANAGEMENT TOKEN (keep private, shown once):\n' + j.managementToken + '\n\nAllowed origins: ' + j.origins.join(', ') + '\n\n<img src="https://htmlcsstoimage.app/api/render?key=' + j.key + '&html=…">\n\nOptional: claim it on your account (history, rotate, revoke):\n' + j.claimUrl
+    ? 'PUBLISHABLE KEY (ship it):\n' + j.key + '\n\nMANAGEMENT TOKEN (keep private, shown once):\n' + j.managementToken + '\n\nAllowed origins: ' + j.origins.join(', ') + '\n\n<img src="https://hcf.kit.dave.blue/api/render?key=' + j.key + '&html=…">\n\nOptional: claim it on your account (history, rotate, revoke):\n' + j.claimUrl
     : 'SECRET KEY (server-side only):\n' + j.key + '\n\nSave it now: it is shown once.\ncurl -H "Authorization: Bearer ' + j.key + '" ...\n\nOptional: claim it on your account (history, rotate, revoke):\n' + j.claimUrl;
 };
 // ---- video hero: edge tab -> off-screen drawer (hover) -> full-screen theater (click) + live "make your own" demo ----
@@ -772,7 +788,7 @@ $('keyform').onsubmit = async (e) => {
     const format = $h('tfmt').value, fps = Number($h('tfps').value), duration = Number($h('tdur').value);
     return { format, html, css, width: w, height: h, duration, fps, background: '#0b0c12' };
   }
-  const showReq = () => { $h('treq').textContent = "curl -X POST https://htmlcsstoimage.app/api/render \\\n  -H 'content-type: application/json' \\\n  -d '" + JSON.stringify(build(), null, 2) + "' -o clip." + $h('tfmt').value; };
+  const showReq = () => { $h('treq').textContent = "curl -X POST https://hcf.kit.dave.blue/api/render \\\n  -H 'content-type: application/json' \\\n  -d '" + JSON.stringify(build(), null, 2) + "' -o clip." + $h('tfmt').value; };
   document.querySelectorAll('#tpreset button').forEach((b) => (b.onclick = () => { document.querySelectorAll('#tpreset button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); preset = b.dataset.p; showReq(); }));
   for (const id of ['ttext', 'tca', 'tcb', 'tdur', 'tfps', 'tsize', 'tfmt']) $h(id).addEventListener('input', showReq);
   showReq();
@@ -901,8 +917,30 @@ $('keyform').onsubmit = async (e) => {
 {
   const box = document.getElementById('rcount');
   if (box) {
-    const num = document.getElementById('rnum');
-    let shown = null, target = null, raf = 0, timer = 0;
+    const num = document.getElementById('rnum'), rtime = document.getElementById('rtime');
+    let shown = null, target = null, raf = 0, timer = 0, msShown = null, msTarget = null, msRaf = 0;
+    // render time, in the unit that fits: ms -> s -> min -> h -> days -> months -> years
+    const dur = (ms) => {
+      const s = ms / 1000;
+      if (ms < 1000) return Math.round(ms) + ' ms';
+      if (s < 60) return s.toFixed(1) + ' s';
+      const m = Math.floor(s / 60), r = Math.floor(s % 60);
+      if (m < 60) return m + ' min ' + r + ' s';
+      const h = Math.floor(m / 60), mm = m % 60;
+      if (h < 24) return h + ' h ' + mm + ' min';
+      const d = Math.floor(h / 24), hh = h % 24;
+      if (d < 30) return d + ' d ' + hh + ' h';
+      if (d < 365) return Math.floor(d / 30) + ' mo ' + (d % 30) + ' d';
+      return Math.floor(d / 365) + ' y ' + Math.floor((d % 365) / 30) + ' mo';
+    };
+    const showMs = (v) => { rtime.innerHTML = '<b>' + dur(v) + '</b> spent rendering'; };
+    function rollMs(to) {
+      cancelAnimationFrame(msRaf);
+      if (msShown == null || matchMedia('(prefers-reduced-motion: reduce)').matches) { msShown = to; showMs(to); return; }
+      const from = msShown, t0 = performance.now(), d = 900;
+      const step = (now) => { const p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3); msShown = from + (to - from) * e; showMs(msShown); if (p < 1) msRaf = requestAnimationFrame(step); };
+      msRaf = requestAnimationFrame(step);
+    }
     const fmt = (n) => n.toLocaleString('en-US');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function roll(to) {
@@ -921,9 +959,10 @@ $('keyform').onsubmit = async (e) => {
     }
     async function poll() {
       try {
-        const r = await fetch('/api/count', { cache: 'no-store' }); const { total } = await r.json();
+        const r = await fetch('/api/count', { cache: 'no-store' }); const { total, ms } = await r.json();
         if (total == null) { box.hidden = true; return; }
         box.hidden = false;
+        if (typeof ms === 'number' && ms !== msTarget) { msTarget = ms; rollMs(ms); }
         if (target == null) { shown = target = total; num.textContent = fmt(total); }
         else if (total > target) { plus(total - target); target = total; roll(total); }
       } catch {}
@@ -988,7 +1027,7 @@ window.hcfHL = (() => {
   if (root) {
     const $f = (id) => document.getElementById(id);
     const code = $f('fecode'), srcLbl = $f('fesrc'), run = $f('ferun'), HL = window.hcfHL;
-    const CDN = 'https://htmlcsstoimage.app/lib/hcf/hcf.js';
+    const CDN = 'https://hcf.kit.dave.blue/lib/hcf/hcf.js';
     const SAMPLE = {
       title: 'sample card',
       html: "<div class='card'>\n  <h1>Hello, <b>frontend</b></h1>\n  <p>Rendered in your browser. No server.</p>\n</div>",

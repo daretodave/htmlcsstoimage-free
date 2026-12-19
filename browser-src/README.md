@@ -1,6 +1,6 @@
 # hcf in the browser
 
-HTML + CSS to PNG, SVG and MP4, rendered entirely on the page with [Sumi](https://github.com/daretodave/sumi) (Rust compiled to WebAssembly). The same engine and CSS support as [htmlcsstoimage.app](https://htmlcsstoimage.app). No server, no upload, no API key.
+HTML + CSS to PNG, SVG and MP4, rendered entirely on the page with [Sumi](https://github.com/daretodave/sumi) (Rust compiled to WebAssembly). The same engine and CSS support as [htmlcsstoimage.app](https://hcf.kit.dave.blue). No server, no upload, no API key.
 
 ## One script tag
 

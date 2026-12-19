@@ -69,6 +69,10 @@
       "destination": "/api/og"
     },
     {
+      "source": "/sumi-live.svg",
+      "destination": "/api/avatar"
+    },
+    {
       "source": "/templates",
       "destination": "/templates.html"
     },

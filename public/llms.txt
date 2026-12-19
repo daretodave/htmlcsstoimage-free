@@ -2,14 +2,14 @@
 
 > Free HTML & CSS to image API and playground. Send HTML (and optional CSS), get a PNG, GIF, MP4 or SVG (a PNG wrapped in SVG) back. No signup, no watermark, open source (MIT). Rendered by Sumi, a Rust engine compiled to WebAssembly (not a headless browser), so it supports a CSS subset (flexbox, gradients, shadows, borders, transforms, text styling; no real grid/float/calc/media queries/inline svg).
 
-Base URL: https://htmlcsstoimage.app
+Base URL: https://hcf.kit.dave.blue
 Rate limits: 30 renders/min per IP anonymously; 300/min with a free API key (POST /api/keys {"email"}). Identical GET URLs are CDN-cached and do not count.
 
 ## Use it
-- [Playground](https://htmlcsstoimage.app/): live editor, preview, download
-- [Full docs for LLMs](https://htmlcsstoimage.app/llms-full.txt): parameters, examples, CSS support, MCP setup
-- [OpenAPI spec](https://htmlcsstoimage.app/openapi.json): machine-readable API description
-- [MCP server](https://htmlcsstoimage.app/mcp): remote Streamable HTTP MCP endpoint with render tools
+- [Playground](https://hcf.kit.dave.blue/): live editor, preview, download
+- [Full docs for LLMs](https://hcf.kit.dave.blue/llms-full.txt): parameters, examples, CSS support, MCP setup
+- [OpenAPI spec](https://hcf.kit.dave.blue/openapi.json): machine-readable API description
+- [MCP server](https://hcf.kit.dave.blue/mcp): remote Streamable HTTP MCP endpoint with render tools
 
 ## More endpoints
 - GET /t/{template}?var=value : templates (pr-banner, og-card, quote, stat; saved ids)
@@ -18,8 +18,8 @@ Rate limits: 30 renders/min per IP anonymously; 300/min with a free API key (POS
 - POST /mcp : MCP server. Best for "epic PR images": call render_template "pr-banner" and embed the URL.
 
 ## Quick example
-`GET https://htmlcsstoimage.app/api/render?width=600&height=315&html=%3Ch1%3EHello%3C%2Fh1%3E` returns image/png.
-`POST https://htmlcsstoimage.app/api/render` with JSON `{"html","css","width","height","scale","format":"png|svg","background"}`.
+`GET https://hcf.kit.dave.blue/api/render?width=600&height=315&html=%3Ch1%3EHello%3C%2Fh1%3E` returns image/png.
+`POST https://hcf.kit.dave.blue/api/render` with JSON `{"html","css","width","height","scale","format":"png|svg","background"}`.
 
 ## Source
 - [GitHub](https://github.com/daretodave/htmlcsstoimage-free): MIT licensed
