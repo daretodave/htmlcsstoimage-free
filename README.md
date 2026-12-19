@@ -37,3 +37,9 @@ MIT licensed.
 
 ## Rate limits & keys
 Anonymous: 30 renders/min per IP. Free API key (`POST /api/keys {"email"}`): 300/min, sent as `Authorization: Bearer hcf_…`. Backed by Upstash Redis (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`); with no Redis configured the API runs open. Keys are stored hashed.
+
+## MCP server
+Remote, stateless Streamable HTTP MCP at `https://htmlcsstoimage.app/mcp` (tools: `render_image`, `render_svg`, `get_image_url`, `css_support`).
+`claude mcp add --transport http htmlcsstoimage https://htmlcsstoimage.app/mcp`
+
+Also: `/llms.txt`, `/llms-full.txt`, `/openapi.json`.

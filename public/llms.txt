@@ -1,0 +1,22 @@
+# htmlcsstoimage.app
+
+> Free HTML & CSS to image API and playground. Send HTML (and optional CSS), get a PNG or SVG back. No signup, no watermark, open source (MIT). Rendered with Satori + resvg, not a headless browser, so it supports a CSS subset (flexbox, gradients, shadows, borders, transforms, text styling; no grid/float/calc/media queries).
+
+Base URL: https://htmlcsstoimage.app
+Rate limits: 30 renders/min per IP anonymously; 300/min with a free API key (POST /api/keys {"email"}). Identical GET URLs are CDN-cached and do not count.
+
+## Use it
+- [Playground](https://htmlcsstoimage.app/): live editor, preview, download
+- [Full docs for LLMs](https://htmlcsstoimage.app/llms-full.txt): parameters, examples, CSS support, MCP setup
+- [OpenAPI spec](https://htmlcsstoimage.app/openapi.json): machine-readable API description
+- [MCP server](https://htmlcsstoimage.app/mcp): remote Streamable HTTP MCP endpoint with render tools
+
+## Quick example
+`GET https://htmlcsstoimage.app/api/render?width=600&height=315&html=%3Ch1%3EHello%3C%2Fh1%3E` returns image/png.
+`POST https://htmlcsstoimage.app/api/render` with JSON `{"html","css","width","height","scale","format":"png|svg","background"}`.
+
+## Source
+- [GitHub](https://github.com/daretodave/htmlcsstoimage-free): MIT licensed
+
+## Optional
+- [Satori](https://github.com/vercel/satori): the layout engine used

@@ -1,0 +1,10 @@
+process.loadEnvFile('.env');
+const { default: h } = await import('../api/mcp.js');
+const call = (body: any) => new Promise<any>((r) => { const res: any = { h: {}, setHeader(k: string, v: string) { this.h[k] = v; }, status(c: number) { this.c = c; return this; }, json(o: any) { r([this.c, o]); }, send(b: string) { r([this.c, JSON.parse(b)]); }, end() { r([this.c]); } }; h({ method: 'POST', url: '/mcp', headers: { 'x-forwarded-for': 'mcp-test-' + Date.now() }, body }, res); });
+console.log((await call({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }))[1].result.serverInfo);
+console.log('notif', (await call({ jsonrpc: '2.0', method: 'notifications/initialized' }))[0]);
+console.log('tools', (await call({ jsonrpc: '2.0', id: 2, method: 'tools/list' }))[1].result.tools.map((t: any) => t.name));
+const r = (await call({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'render_image', arguments: { html: '<h1>Hi</h1>', width: 300, height: 100 } } }))[1].result;
+console.log('render_image', r.content.map((c: any) => c.type + ':' + (c.mimeType ?? c.text?.slice(0, 60))), r.content[0].data.length);
+console.log('err', JSON.stringify((await call({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'render_svg', arguments: {} } }))[1].result));
+process.exit(0);

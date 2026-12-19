@@ -1,0 +1,25 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "htmlcsstoimage.app", "version": "1.0.0", "description": "Free HTML & CSS to image API powered by Satori. No signup required.", "license": { "name": "MIT" } },
+  "servers": [{ "url": "https://htmlcsstoimage.app" }],
+  "paths": {
+    "/api/render": {
+      "get": { "operationId": "renderGet", "summary": "Render HTML to an image (query params)", "parameters": [
+        { "name": "html", "in": "query", "required": true, "schema": { "type": "string" } },
+        { "name": "css", "in": "query", "schema": { "type": "string" } },
+        { "name": "width", "in": "query", "schema": { "type": "integer", "minimum": 16, "maximum": 4000, "default": 1200 } },
+        { "name": "height", "in": "query", "schema": { "type": "integer", "minimum": 16, "maximum": 4000 } },
+        { "name": "scale", "in": "query", "schema": { "type": "number", "minimum": 0.25, "maximum": 4, "default": 1 } },
+        { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["png", "svg"], "default": "png" } },
+        { "name": "background", "in": "query", "schema": { "type": "string" } }
+      ], "responses": { "200": { "description": "Image", "content": { "image/png": {}, "image/svg+xml": {} } }, "429": { "description": "Rate limited" } } },
+      "post": { "operationId": "renderPost", "summary": "Render HTML to an image (JSON body)", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["html"], "properties": { "html": { "type": "string" }, "css": { "type": "string" }, "width": { "type": "integer" }, "height": { "type": "integer" }, "scale": { "type": "number" }, "format": { "type": "string", "enum": ["png", "svg"] }, "background": { "type": "string" } } } } } },
+        "responses": { "200": { "description": "Image", "content": { "image/png": {}, "image/svg+xml": {} } }, "429": { "description": "Rate limited" } } }
+    },
+    "/api/keys": {
+      "post": { "operationId": "createKey", "summary": "Get a free API key (300 req/min)", "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["email"], "properties": { "email": { "type": "string", "format": "email" } } } } } },
+        "responses": { "201": { "description": "Key, shown once", "content": { "application/json": { "schema": { "type": "object", "properties": { "key": { "type": "string" } } } } } } } }
+    }
+  },
+  "components": { "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer" } } }
+}

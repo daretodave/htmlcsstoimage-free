@@ -1,0 +1,41 @@
+# htmlcsstoimage.app: full documentation
+
+Free HTML & CSS to image API. Source: https://github.com/daretodave/htmlcsstoimage-free (MIT).
+
+## Endpoint
+`/api/render` accepts GET (query params) or POST (JSON body). Returns `image/png` (default) or `image/svg+xml`. Errors are JSON: `{"error": "..."}` with status 400 (missing html), 401 (bad key), 413 (over 200 KB), 422 (render error), 429 (rate limited).
+
+## Parameters
+- html (required): markup. <style> blocks are honored.
+- css: extra stylesheet.
+- width: pixels, 16-4000, default 1200.
+- height: pixels, 16-4000, default auto.
+- scale: PNG pixel ratio 0.25-4, default 1.
+- format: png | svg, default png.
+- background: any CSS color, default transparent.
+
+## Auth and limits
+No auth required. Anonymous: 30 requests/minute per IP. Free key: `POST /api/keys` with `{"email":"you@example.com"}` returns `{"key":"hcf_..."}` (shown once). Send it as `Authorization: Bearer <key>`, `x-api-key: <key>` or `?key=<key>`: 300 requests/minute. Responses include X-RateLimit-Limit/Remaining/Reset. GET responses are cached by the CDN for a year per unique URL; cache hits do not count against limits.
+
+## Examples
+curl:
+    curl -X POST https://htmlcsstoimage.app/api/render -H 'content-type: application/json' \
+      -d '{"html":"<h1>Hello</h1>","css":"h1{color:tomato}","width":1200,"height":630}' -o hello.png
+HTML (works as og:image):
+    <img src="https://htmlcsstoimage.app/api/render?width=600&html=%3Ch1%3EHi%3C%2Fh1%3E">
+
+## What CSS works (Satori)
+Works: flexbox, absolute/relative positioning, gradients, box-shadow, borders, border-radius, transforms, opacity, text styling (font-size, weight, line-height, letter-spacing, text-align, text-shadow), overflow hidden, remote <img> and background-image URLs, inline <svg>.
+Does not work: CSS grid, float, calc(), pseudo-elements/classes, media queries, JavaScript, custom web fonts (bundled font: Inter 400/700).
+Selectors supported in <style>/css: tag, .class, #id, selector lists, descendant (a b) and child (a > b) combinators. Block elements default to flex column; give a row with `flex-direction: row`.
+Tips: set `height:100%` on a root element to fill a fixed height; use `display:flex` explicitly when in doubt; every element with multiple children needs display:flex.
+
+## MCP server
+Remote, stateless, Streamable HTTP (JSON-RPC 2.0 over POST): `https://htmlcsstoimage.app/mcp`
+Claude Code: `claude mcp add --transport http htmlcsstoimage https://htmlcsstoimage.app/mcp`
+Generic JSON config: `{"mcpServers":{"htmlcsstoimage":{"url":"https://htmlcsstoimage.app/mcp"}}}`
+Tools:
+- render_image(html, css?, width?, height?, scale?, background?): returns the PNG as an image content block plus a permanent GET URL.
+- render_svg(html, css?, width?, height?): returns SVG markup as text.
+- get_image_url(html, css?, width?, height?, format?): returns a cacheable GET URL, with no rendering, for embedding in <img>/og:image.
+- css_support(): returns the supported/unsupported CSS cheat sheet.
