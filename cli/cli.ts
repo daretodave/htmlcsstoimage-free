@@ -5,10 +5,10 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const VERSION: string = (() => { try { return require('../package.json').version; } catch { return require('./package.json').version; } })();
 
-const HELP = `htmlcsstoimage-free ${VERSION}: free HTML & CSS to image, powered by Satori
+const HELP = `@davidkit/hcf ${VERSION}: free HTML & CSS to image, powered by Satori
 
 USAGE
-  npx htmlcsstoimage-free <command> [options]
+  npx @davidkit/hcf <command> [options]
 
 COMMANDS
   serve                 Run the whole app (site, API, MCP server, dashboard) on this machine
@@ -40,13 +40,13 @@ IMAGE OPTIONS (convert, card, template)
       --fps <n> --frames <n>   GIF speed / frame count (use {{t}} placeholders)
 
 EXAMPLES
-  npx htmlcsstoimage-free serve --port 8080
-  npx htmlcsstoimage-free serve --host 0.0.0.0 --domain img.example.com
-  npx htmlcsstoimage-free setup --domain img.example.com
-  npx htmlcsstoimage-free convert card.html -o card.png --width 1200 --height 630
-  echo '<h1>Hi</h1>' | npx htmlcsstoimage-free convert - -o hi.png
-  npx htmlcsstoimage-free card https://github.com/vercel/satori -o satori.png
-  npx htmlcsstoimage-free template pr-banner title="Add dark mode" repo=acme/web number=42 -o pr.png
+  npx @davidkit/hcf serve --port 8080
+  npx @davidkit/hcf serve --host 0.0.0.0 --domain img.example.com
+  npx @davidkit/hcf setup --domain img.example.com
+  npx @davidkit/hcf convert card.html -o card.png --width 1200 --height 630
+  echo '<h1>Hi</h1>' | npx @davidkit/hcf convert - -o hi.png
+  npx @davidkit/hcf card https://github.com/vercel/satori -o satori.png
+  npx @davidkit/hcf template pr-banner title="Add dark mode" repo=acme/web number=42 -o pr.png
 `;
 
 const opts = {
@@ -86,7 +86,7 @@ Description=htmlcsstoimage-free
 After=network.target
 
 [Service]
-ExecStart=/usr/bin/env npx --yes htmlcsstoimage-free serve --port ${port} --domain ${domain}
+ExecStart=/usr/bin/env npx --yes @davidkit/hcf serve --port ${port} --domain ${domain}
 Environment=HOST=127.0.0.1
 # Optional: rate limits, keys, templates, dashboard history
 # Environment=UPSTASH_REDIS_REST_URL=...

@@ -1,0 +1,28 @@
+name: release
+# Tag a version (git tag v0.1.0 && git push --tags) to test, build and publish @davidkit/hcf to npm.
+# Needs the repo secret NPM_TOKEN (an npm automation token with publish rights to the @davidkit scope).
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, registry-url: 'https://registry.npmjs.org' }
+      - run: npm ci
+      - run: npx tsc -p .
+      - run: npm test
+      - run: npm run build:cli
+      - run: node scripts/check-pack.mjs
+      - name: Smoke-test the built CLI
+        run: |
+          echo '<h1>ci</h1>' | node dist/cli.js convert - -o ci.png --width 300 --height 100
+          test -s ci.png
+      - run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
