@@ -11,6 +11,7 @@ import { decodePng, encodePng } from './png.mjs';
 mkdirSync('out/cache', { recursive: true });
 const args = process.argv.slice(2);
 const kinds = args.filter((a) => a === 'workers' || a === 'templates');
+const tag = args.find((a) => a.startsWith('--tag='))?.slice(6) ?? 'x';
 const only = (args.find((a) => a.startsWith('--only='))?.slice(7) ?? '').split(',').filter(Boolean);
 const key = (x: unknown) => createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 16);
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
@@ -82,6 +83,6 @@ async function build(kind: 'workers' | 'templates') {
   const base = 'out/' + kind;
   if (!only.length) await sheet(items, { cols: 10, cellW: 300, imgH: 190, name: base + '-sheet.png' });
   const per = 9;
-  for (let i = 0; i < items.length; i += per) await sheet(items.slice(i, i + per), { cols: 3, cellW: 540, imgH: 330, name: `${base}-detail-${only.length ? 'x' : i / per + 1}.png` });
+  for (let i = 0; i < items.length; i += per) await sheet(items.slice(i, i + per), { cols: 3, cellW: 540, imgH: 330, name: `${base}-detail-${only.length ? tag : i / per + 1}.png` });
 }
 for (const k of kinds.length ? kinds : (['workers', 'templates'] as const)) await build(k as any);

@@ -37,14 +37,15 @@ const forbidden = (markup: string) => FORBIDDEN.filter(([re]) => re.test(markup)
 
 // ------------------------------------------------------------------ type-check the worker sources against the real Ctx declarations (tsc CLI: TypeScript 7 has no JS API)
 function typecheck(items: { name: string; source: string }[]): Record<string, string[]> {
-  const dir = 'out/typecheck'; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir + '/w', { recursive: true });
+  const dir = 'out/typecheck-' + process.pid; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir + '/w', { recursive: true });
   writeFileSync(dir + '/ctx.d.ts', CTX_DTS);
   for (const it of items) writeFileSync(`${dir}/w/${it.name}.ts`, it.source);
   writeFileSync(dir + '/tsconfig.json', JSON.stringify({ compilerOptions: { target: 'ES2022', lib: ['ES2022'], module: 'ESNext', moduleResolution: 'Bundler', strict: true, noEmit: true, skipLibCheck: false, types: [] }, include: ['ctx.d.ts', 'w/*.ts'] }));
   let out = '';
   try { execFileSync(process.execPath, ['node_modules/typescript/lib/tsc.js', '-p', dir], { encoding: 'utf8', stdio: 'pipe' }); } catch (e: any) { out = String(e.stdout ?? '') + String(e.stderr ?? ''); }
+  rmSync(dir, { recursive: true, force: true });
   const errs: Record<string, string[]> = {};
-  for (const line of out.split('\n')) { const m = line.match(/^(?:w|out[\\/]typecheck[\\/]w)[\\/](.+?)\.ts\((\d+),(\d+)\): (error .*)$/) ?? line.match(/^(ctx)\.d\.ts\((\d+),(\d+)\): (error .*)$/); if (m) (errs[m[1]] ??= []).push(`${m[2]}:${m[3]} ${m[4]}`); }
+  for (const line of out.split('\n')) { const m = line.match(/^(?:w|out[\\/]typecheck-\d+[\\/]w)[\\/](.+?)\.ts\((\d+),(\d+)\): (error .*)$/) ?? line.match(/^(ctx)\.d\.ts\((\d+),(\d+)\): (error .*)$/); if (m) (errs[m[1]] ??= []).push(`${m[2]}:${m[3]} ${m[4]}`); }
   return errs;
 }
 
