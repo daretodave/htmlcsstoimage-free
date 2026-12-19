@@ -1,11 +1,12 @@
 {
   "name": "@davidkit/hcf",
   "version": "0.1.0",
-  "description": "Free HTML & CSS to image: CLI, self-hostable API, MCP server and dashboard. No headless browser.",
+  "description": "Free HTML & CSS to image: CLI, self-hostable API, MCP server and dashboard. Powered by Sumi (Rust + WebAssembly). No headless browser.",
   "scripts": {
     "start": "tsx cli/cli.ts serve",
     "dev": "vercel dev",
-    "test": "node scripts/smoke.js && node scripts/dataurl-test.js",
+    "test": "tsx scripts/smoke.js && tsx scripts/dataurl-test.js && tsx scripts/engine-test.mjs && tsx scripts/fidelity.mjs --max 5",
+    "bench": "tsx scripts/bench.mjs",
     "build:browser": "node scripts/build-browser.mjs",
     "test:browser": "node scripts/build-browser.mjs && tsx scripts/browser-parity.mjs",
     "build:cli": "node scripts/build-cli.mjs",
@@ -18,7 +19,7 @@
     "og-image",
     "open-graph",
     "screenshot",
-    "resvg",
+    "webassembly",
     "mcp",
     "mcp-server",
     "gif",
@@ -31,22 +32,17 @@
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
-    "@resvg/resvg-js": "^2.6.2",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
-    "gifenc": "^1.0.3",
-    "satori": "^0.67.1",
-    "satori-html": "^0.3.2",
     "undici": "^8.14.1"
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
-    "@fontsource/inter": "^5.3.2",
-    "@resvg/resvg-wasm": "^2.6.2",
     "@vercel/node": "^42.0.0",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "mp4-muxer": "^5.2.2"
   },
   "homepage": "https://htmlcsstoimage.app",
   "repository": {
@@ -74,7 +70,7 @@
   },
   "files": [
     "dist",
-    "fonts",
+    "vendor/sumi",
     "public",
     "!public/hero.mp4",
     "!public/hero.webm",

@@ -1,22 +1,22 @@
 {
   "functions": {
     "api/render.ts": {
-      "includeFiles": "{fonts/**,node_modules/@ffmpeg-installer/**}",
+      "includeFiles": "{vendor/sumi/**,node_modules/@ffmpeg-installer/**}",
       "maxDuration": 30,
       "memory": 1536
     },
     "api/mcp.ts": {
-      "includeFiles": "{fonts/**,node_modules/@ffmpeg-installer/**}",
+      "includeFiles": "{vendor/sumi/**,node_modules/@ffmpeg-installer/**}",
       "maxDuration": 30,
       "memory": 1536
     },
     "api/t.ts": {
-      "includeFiles": "{fonts/**,node_modules/@ffmpeg-installer/**}",
+      "includeFiles": "{vendor/sumi/**,node_modules/@ffmpeg-installer/**}",
       "maxDuration": 30,
       "memory": 1536
     },
     "api/url.ts": {
-      "includeFiles": "fonts/**",
+      "includeFiles": "vendor/sumi/**",
       "maxDuration": 30
     },
     "api/auth.ts": {
@@ -26,7 +26,7 @@
       "maxDuration": 60
     },
     "api/og.ts": {
-      "includeFiles": "fonts/**",
+      "includeFiles": "vendor/sumi/**",
       "maxDuration": 15
     },
     "api/oneshot.ts": {
