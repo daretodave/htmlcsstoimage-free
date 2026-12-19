@@ -79,9 +79,14 @@
     return out;
   };
 
-  const url = (s) => esc(s).replace(/^(https?:\/\/)([^\/?#\s]+)([^?#\s]*)(\?[^#\s]*)?/, (_, sch, host, path, q) =>
-    '<span class="tk-pun">' + sch + '</span><span class="tk-tag">' + host + '</span><span class="tk-str">' + path + '</span>' +
-    (q ? q.replace(/([?&])([^=&]+)(=)?([^&]*)/g, (__, a, k, eq, v) => '<span class="tk-pun">' + a + '</span><span class="tk-attr">' + k + '</span>' + (eq ? '<span class="tk-pun">=</span><span class="tk-str">' + v + '</span>' : '')) : ''));
+  // works on the RAW string and escapes each piece itself, so the visible text is never altered
+  const url = (s) => {
+    const m = s.match(/^(https?:\/\/)([^\/?#\s]+)([^?#\s]*)(\?[^#\s]*)?([\s\S]*)$/);
+    if (!m) return esc(s);
+    const q = m[4] || '';
+    return sp('pun', m[1]) + sp('tag', m[2]) + sp('str', m[3]) +
+      q.replace(/([?&])([^=&]*)(=)?([^&]*)/g, (_, a, k, eq, v) => sp('pun', a) + sp('attr', k) + (eq ? sp('pun', '=') + sp('str', v) : '')) + esc(m[5]);
+  };
 
   const sh = (src) => src.split('\n').map((line) => {
     if (/^\s*#/.test(line)) return sp('com', line);
@@ -133,7 +138,7 @@
   };
   const LANG = { html, css, js, rust, sh, tree, url, http, generic };
   const render = (src, lang) => {
-    if (lang === 'auto') return src.split(/\n{2,}/).map((part) => render(part, detect(part))).join('\n\n');
+    if (lang === 'auto') return src.split(/(\n{2,})/).map((part, i) => (i % 2 ? esc(part) : render(part, detect(part)))).join('');
     const f = LANG[lang];
     return f ? f(src) : esc(src);
   };
@@ -143,8 +148,15 @@
     if (pre.__src === src) return;
     const lang = pre.dataset.lang || 'auto';
     pre.__src = src;
+    const now = Date.now();
+    pre.__n = (pre.__t && now - pre.__t < 1000 ? pre.__n : 0) + 1; pre.__t = now;
     pre.__busy = true;
-    pre.innerHTML = render(src, lang);
+    if (pre.__n > 8) { pre.textContent = src; }   // runaway guard: show plain text
+    else {
+      const html = render(src, lang);
+      pre.innerHTML = html;
+      if (pre.textContent !== src) { pre.textContent = src; pre.__plain = true; }  // a tokenizer altered the text: keep the original
+    }
     pre.__busy = false;
   }
 
