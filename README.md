@@ -43,7 +43,7 @@
 
 ## ✨ What you get
 
-| | |
+| Feature | What it does |
 |---|---|
 | 🖼 **Images, GIFs and video** | PNG, SVG, animated GIF and MP4/WebM from one request. Math in your HTML (`{{t}}`, `sin()`, `abs()`) makes loops. |
 | ⚡ **Fast and cached** | A 1200×630 social card in tens of milliseconds. Identical URLs are served from the edge cache forever. |
