@@ -32,17 +32,20 @@
   "type": "module",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
+    "@jitl/quickjs-wasmfile-release-sync": "^0.32.0",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
+    "quickjs-emscripten-core": "^0.32.0",
+    "sucrase": "^3.35.1",
     "undici": "^8.14.1"
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
     "@vercel/node": "^42.0.0",
     "esbuild": "^0.28.2",
+    "mp4-muxer": "^5.2.2",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2",
-    "mp4-muxer": "^5.2.2"
+    "typescript": "^7.1.2"
   },
   "homepage": "https://htmlcsstoimage.app",
   "repository": {
