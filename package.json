@@ -41,6 +41,7 @@
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@types/node": "^24.19.5",
     "@vercel/node": "^42.0.0",
     "esbuild": "^0.28.2",
     "mp4-muxer": "^5.2.2",

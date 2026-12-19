@@ -246,7 +246,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .fe-tabs .fe-copy{margin-left:auto;background:transparent}
 .fe-code{margin:0;background:#08090d;border:1px solid #20222d;border-radius:12px;padding:14px 16px;font:12.5px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c9cfe0;overflow:auto;max-height:330px;white-space:pre;tab-size:2;min-height:150px}
 .tk-tag{color:#ff8f6b}.tk-attr{color:#e9c46a}.tk-str{color:#9be37f}.tk-pun{color:#6f7690}.tk-com{color:#5d647c;font-style:italic}
-.tk-sel{color:#c4a1ff}.tk-prop{color:#7dd3fc}.tk-num{color:#f6a8ff}.tk-fn{color:#82aaff}.tk-kw{color:#ff79c6}.tk-type{color:#f0abfc}.tk-expr{color:#34d399;background:#34d39914;border-radius:4px;padding:0 2px}
+.tk-sel{color:#c4a1ff}.tk-prop{color:#7dd3fc}.tk-num{color:#f6a8ff}.tk-fn{color:#82aaff}.tk-kw{color:#ff79c6}.tk-type{color:#f0abfc}.ed{position:relative;display:block;width:100%}.ed>textarea{position:relative;display:block;background:transparent!important;color:transparent!important;caret-color:#e9ecf3;overflow:auto;white-space:pre;resize:vertical}.ed>textarea::selection{background:#ff7a5955;color:transparent}.ed>textarea::placeholder{color:#5d647c}.ed>pre.ed-hl{position:absolute;margin:0;overflow:hidden;pointer-events:none;white-space:pre;border:0;color:var(--fg,#e9ecf3)}.tk-expr{color:#34d399;background:#34d39914;border-radius:4px;padding:0 2px}
 .fe-run{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fe-run button{padding:7px 13px;font-size:13px}.fe-ms{font-size:12px;color:var(--mut)}
 .fe-out{flex-basis:100%}.fe-out img{display:block;width:100%;max-width:420px;border-radius:10px;border:1px solid var(--line);animation:tilein .4s both}
@@ -328,8 +328,8 @@ details.fun summary small{color:var(--mut);font-weight:400}
           <div class="sbx-row"><input id="sbxprompt" maxlength="200" autocomplete="off" placeholder="e.g. a neon launch card for my app, with a moving glow"><button type="button" id="sbxgo">✦ Generate</button></div>
           <div class="sbx-chips" id="sbxchips"><button type="button">launch card with a moving glow</button><button type="button">retro sunset product badge</button><button type="button">calm gradient quote card</button></div>
           <div class="sbx-tabs"><div class="seg2" id="sbxmode"><button type="button" class="on" data-m="image">Image</button><button type="button" data-m="video">Video</button></div><div class="seg2" id="sbxtab"><button type="button" class="on" data-t="html">HTML</button><button type="button" data-t="css">CSS</button></div></div>
-          <textarea id="sbxhtml" class="sbx-code" spellcheck="false" aria-label="HTML"></textarea>
-          <textarea id="sbxcss" class="sbx-code" spellcheck="false" aria-label="CSS" hidden></textarea>
+          <textarea id="sbxhtml" class="sbx-code" data-lang="html" spellcheck="false" aria-label="HTML"></textarea>
+          <textarea id="sbxcss" class="sbx-code" data-lang="css" spellcheck="false" aria-label="CSS" hidden></textarea>
           <div class="sbx-actions"><button type="button" id="sbxrender">Render</button><button type="button" class="ghost" id="sbxurl">Get a URL</button><button type="button" class="ghost" id="sbxshort" title="A short go.kit.dave.blue link to this render">Short link</button><button type="button" class="ghost" id="sbxsub">Submit to gallery</button><span id="sbxstat" class="sbx-stat" aria-live="polite"></span></div>
           <div class="sbx-sub" id="sbxsubf" hidden>
             <b>Share it with everyone</b>
@@ -431,8 +431,8 @@ details.fun summary small{color:var(--mut);font-weight:400}
 <main class="app" id="app">
   <div class="card">
     <h3>Markup <span id="msg"></span></h3>
-    <textarea id="html" spellcheck="false"></textarea>
-    <textarea id="css" spellcheck="false" placeholder="/* optional CSS */"></textarea>
+    <textarea id="html" data-lang="html" spellcheck="false"></textarea>
+    <textarea id="css" data-lang="css" spellcheck="false" placeholder="/* optional CSS */"></textarea>
     <div class="opts">
       <label>Width<input id="width" type="number" value="1200" min="16" max="4000"></label>
       <label>Height<input id="height" type="number" placeholder="auto" min="16" max="4000"></label>
@@ -551,7 +551,7 @@ docker build -t hcf . &amp;&amp; docker run -p 3000:3000 hcf</code></pre>
 { "mcpServers": { "htmlcsstoimage": { "url": "https://hcf.kit.dave.blue/mcp" } } }</code></pre>
 
   <h2 id="limits">What's supported</h2>
-  <p>Rendering uses Sumi, a Rust layout and paint engine compiled to WebAssembly, not a browser. That makes it fast and free to run, but it means a <em>subset</em> of CSS: flexbox layout, absolute positioning, gradients, shadows, borders, border-radius, transforms, opacity, text styling, and remote <code>&lt;img&gt;</code> / <code>background-image</code> URLs. Not supported: real CSS grid, inline <svg>, list markers, <code>float</code>, <code>calc()</code>, pseudo-elements/classes, media queries, JavaScript. Selectors: tag, <code>.class</code>, <code>#id</code>, lists and descendant/child combinators. Bundled font: Inter.</p>
+  <p>Rendering uses Sumi, a Rust layout and paint engine compiled to WebAssembly, not a browser. That makes it fast and free to run, but it means a <em>subset</em> of CSS: flexbox layout, absolute positioning, gradients, shadows, borders, border-radius, transforms, opacity, text styling, and remote <code>&lt;img&gt;</code> / <code>background-image</code> URLs. Not supported: real CSS grid, inline <code>&lt;svg&gt;</code>, list markers, <code>float</code>, <code>calc()</code>, pseudo-elements/classes, media queries, JavaScript. Selectors: tag, <code>.class</code>, <code>#id</code>, lists and descendant/child combinators. Bundled font: Inter.</p>
 </section>
 
 <footer>Made with love. Open source (MIT) · <a href="https://github.com/daretodave/htmlcsstoimage-free">GitHub</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a></footer>

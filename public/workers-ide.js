@@ -53,6 +53,11 @@ const EXTS = ['png', 'gif', 'mp4', 'webm', 'svg'];
 
 export async function mount(root, { origin }) {
   if (!$('#wk-css')) { const st = document.createElement('style'); st.id = 'wk-css'; st.textContent = CSS; document.head.appendChild(st); }
+  // Monaco plus its TypeScript service needs a few hundred MB: phones and small tablets crash on it, so they get a pointer instead of the editor
+  if (matchMedia('(max-width: 900px)').matches || (navigator.deviceMemory && navigator.deviceMemory <= 2)) {
+    root.innerHTML = '<div class="card"><h2>Workers</h2><p class="note">The worker editor (Monaco, with full TypeScript IntelliSense) is too heavy for a phone, so it only loads on a larger screen. Open this page on a laptop or desktop to write and deploy workers.</p><p class="note">From anywhere you can still run them: <code>hcf worker run &lt;name&gt;</code>, or open a worker URL such as <code>/w/&lt;handle&gt;/&lt;name&gt;.png</code>. Browse shared ones in <a href="/foundry">the Foundry</a>.</p></div>';
+    return;
+  }
   root.innerHTML = '<p class="note">Loading the editor…</p>';
   const call = async (action, body, qs = '') => {
     const r = body === undefined ? await fetch('/api/workers?action=' + action + qs, { credentials: 'same-origin' }) : await fetch('/api/workers', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...body }) });

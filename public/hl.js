@@ -155,17 +155,23 @@
 
   function editor(ta) {
     if (ta.__ed) return; ta.__ed = true;
+    const cs = getComputedStyle(ta);
     const wrap = document.createElement('div'); wrap.className = 'ed';
     const pre = document.createElement('pre'); pre.className = 'ed-hl'; pre.setAttribute('aria-hidden', 'true');
+    // mirror the textarea's own box so the colours line up exactly
+    const bw = cs.borderTopWidth;
+    Object.assign(pre.style, { inset: bw, padding: cs.padding, fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, lineHeight: cs.lineHeight, letterSpacing: cs.letterSpacing, tabSize: cs.tabSize, background: cs.backgroundColor, borderRadius: cs.borderRadius });
     ta.parentNode.insertBefore(wrap, ta); wrap.append(pre, ta);
     ta.setAttribute('wrap', 'off');
+    wrap.hidden = ta.hidden;
+    new MutationObserver(() => { wrap.hidden = ta.hidden; }).observe(ta, { attributes: true, attributeFilter: ['hidden'] });
     const lang = ta.dataset.lang || 'auto';
     const sync = () => { pre.innerHTML = render(ta.value, lang) + '\n'; pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; };
     ta.addEventListener('input', sync);
     ta.addEventListener('scroll', () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; });
     // programmatic .value changes do not fire "input": patch the setter so the colours follow
     const d = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
-    Object.defineProperty(ta, 'value', { get() { return d.get.call(this); }, set(v) { d.set.call(this, v); sync(); } });
+    Object.defineProperty(ta, 'value', { get() { return d.get.call(this); }, set(v) { d.set.call(this, v); sync(); }, configurable: true });
     sync();
   }
 
