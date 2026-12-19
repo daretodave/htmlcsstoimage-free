@@ -39,7 +39,7 @@ export default async function handler(req: any, res: any) {
         if (last?.length) { for (const i of last) send({ idea: i }); send({ done: true, cached: true, note: 'daily AI budget reached, showing the latest ideas' }); return res.end(); }
         send({ error: 'AI ideas are resting for today. Back tomorrow!' }); return res.end();
       }
-      try { await issueLimit(req, 'ai', fresh ? 6 : 10); } catch { send({ error: 'Easy there: a few idea refreshes per hour per visitor.' }); return res.end(); }
+      try { await issueLimit(req, fresh ? 'ai-fresh' : 'ai-miss', fresh ? 6 : 10); } catch { send({ error: 'Easy there: a few idea refreshes per hour per visitor.' }); return res.end(); }
     }
     res.setHeader('X-Cache', 'MISS');
     const seed = fresh ? Math.floor(Math.random() * 1000) : 0;
