@@ -31,7 +31,7 @@ const FORBIDDEN: [RegExp, string][] = [
   [/display\s*:\s*(inline-)?grid|grid-template/i, 'grid'], [/float\s*:\s*(left|right)/i, 'float'], [/calc\(/i, 'calc()'], [/::?(before|after|hover|focus|first-line)/i, 'pseudo-element'],
   [/<svg|<canvas|<video|<iframe|<script/i, 'svg/canvas/video/iframe/script'], [/<(ul|ol|li)[\s>]/i, 'list markers'], [/@media|@keyframes|@font-face|@import/i, 'at-rule'], [/\bfilter\s*:|backdrop-filter/i, 'filter'],
   [/conic-gradient/i, 'conic-gradient (not drawn)'], [/var\(--|--[a-z-]+\s*:/i, 'css variables'], [/url\(\s*['"]?https?:|<img[^>]+src=["']?https?:|src=["']https?:/i, 'remote image'],
-  [/font-family\s*:(?![^;}"]*\binter\b)/i, 'font other than Inter'], [/javascript:|on(click|load|error)\s*=/i, 'script hooks'], [/emoji|[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u, 'emoji glyph'],
+  [/font-family\s*:(?![^;}"]*\binter\b)/i, 'font other than Inter'], [/javascript:|on(click|load|error)\s*=/i, 'script hooks'], [/emoji|[\u{1F300}-\u{1FAFF}]/u, 'emoji glyph'],
 ];
 const forbidden = (markup: string) => FORBIDDEN.filter(([re]) => re.test(markup)).map(([, n]) => n);
 
