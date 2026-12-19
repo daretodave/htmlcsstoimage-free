@@ -29,7 +29,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"htmlcsstoimage.app","url":"https://htmlcsstoimage.app/"},{"@type":"SoftwareApplication","name":"htmlcsstoimage.app","applicationCategory":"DeveloperApplication","operatingSystem":"Any","description":"Free HTML/CSS to image API and playground. Turn markup into PNG or SVG with one request or a plain <img> URL. No signup, no watermark, open source, powered by Satori. Includes an MCP server for AI agents.","url":"https://htmlcsstoimage.app/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT","codeRepository":"https://github.com/daretodave/htmlcsstoimage-free"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is htmlcsstoimage.app really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. No signup is needed for 30 renders per minute per IP, and a free API key raises that to 300 per minute."}},{"@type":"Question","name":"What does it render with?","acceptedAnswer":{"@type":"Answer","text":"Satori and resvg, not a headless browser. It supports flexbox layout, gradients, shadows, borders, transforms and text styling. CSS grid, float, calc() and media queries are not supported."}},{"@type":"Question","name":"Can AI agents use it?","acceptedAnswer":{"@type":"Answer","text":"Yes. The remote MCP server at https://htmlcsstoimage.app/mcp exposes render tools over Streamable HTTP."}}]}]}</script>
 <style>
 :root{--bg:#0e0f13;--panel:#16181f;--line:#272a35;--fg:#e8e9ee;--mut:#8b90a0;--acc:#ff7a59;--acc2:#7c3aed}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 a{color:var(--acc)}
 header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line)}
@@ -69,8 +69,8 @@ details.fun summary small{color:var(--mut);font-weight:400}
 @media(max-width:860px){.fun-grid{grid-template-columns:1fr}}
 .fun-grid pre{margin:0}.fun-prev{background:repeating-conic-gradient(#1b1d25 0 25%,#14161c 0 50%) 0 0/20px 20px;border-radius:10px;padding:12px;display:grid;place-items:center}
 .fun-prev svg{max-width:100%;height:auto;border-radius:6px}
-.hero{position:relative;max-width:1300px;margin:auto;padding:70px 22px 30px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
-@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:90px}}
+.hero{position:relative;max-width:1300px;margin:auto;padding:120px 22px 30px;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:100px}.result{margin-right:20px}}
 .hero .sticker{position:absolute;top:18px;left:22px;font-size:clamp(40px,7vw,84px);font-weight:900;letter-spacing:-.05em;line-height:1;padding:2px 20px 10px;border-radius:16px;background:#fff;color:var(--acc2);transform:rotate(-5deg);box-shadow:0 7px 0 var(--acc),0 18px 40px #0008}
 .eyebrow{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.22em;color:var(--acc);text-transform:uppercase;margin:0 0 14px}
 .hero h1{font-size:clamp(40px,6vw,78px);line-height:.98;letter-spacing:-.045em;margin:0 0 18px}
@@ -80,14 +80,14 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .stats{display:flex;gap:26px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px;margin-bottom:16px;color:var(--mut)}.stats b{color:var(--fg)}
 .checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;color:var(--mut);font-size:14px}
 .checks li::before{content:"✓";color:#34d399;margin-right:8px;font-weight:700}
-.stack{position:relative;padding:0 0 70px}
+.stack{position:relative;padding:0 0 20px}
 .win{background:#0a0b0f;border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 70px #000a;overflow:hidden;transform:rotate(1deg)}
 .win .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line)}
 .win .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.win .bar i:nth-child(2){background:#febc2e}.win .bar i:nth-child(3){background:#28c840}
 .win .bar span{margin-left:auto;font:11px ui-monospace,Consolas,monospace;letter-spacing:.18em;color:var(--mut)}
-.win pre{border:0;border-radius:0;background:transparent;margin:0;padding:18px 18px 60px;font-size:13px}
+.win pre{border:0;border-radius:0;background:transparent;margin:0;padding:18px 18px 56px;font-size:13px}
 .k{color:#7dd3fc}.v{color:#fde68a}.n{color:#c4b5fd}.m{color:#34d399;font-weight:700}
-.result{position:absolute;left:-14px;right:60px;bottom:0;background:#fff;color:#111;border-radius:12px;padding:12px 12px 10px;box-shadow:10px 10px 0 var(--acc2),0 24px 60px #000a;transform:rotate(-1.5deg)}
+.result{position:relative;margin:-44px 56px 0 -14px;background:#fff;color:#111;border-radius:12px;padding:12px 12px 10px;box-shadow:10px 10px 0 var(--acc2),0 24px 60px #000a;transform:rotate(-1.5deg)}
 .result .hd{display:flex;justify-content:space-between;font:11px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#667;margin-bottom:8px}.result .hd b{color:#059669}
 .result img{display:block;width:100%;height:auto;border-radius:6px;background:#eee;aspect-ratio:16/9}
 .result .ft{display:flex;justify-content:space-between;margin-top:8px;font-weight:700;font-size:14px}.result .ft span{font:11px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#667;font-weight:400}
