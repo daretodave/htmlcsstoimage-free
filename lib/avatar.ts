@@ -67,12 +67,12 @@ export function avatarSvg(renders: number | null, ms: number | null): string {
 </g>
 <g fill="#ff7a59" font-family="Georgia,serif" font-weight="700"><text class="n1" x="170" y="86" font-size="26">♪</text><text class="n2" x="40" y="70" font-size="22" fill="#a78bfa">♫</text><text class="n3" x="176" y="110" font-size="20" fill="#34d399">♪</text></g>
 <g font-family="Inter,Segoe UI,system-ui,-apple-system,sans-serif">
- <circle class="live" cx="248" cy="46" r="5" fill="#34d399"/>
- <text x="260" y="50" font-size="12" font-weight="700" letter-spacing="2.4" fill="#34d399">LIVE · SUMI</text>
- <text x="246" y="98" font-size="40" font-weight="800" fill="#fff" letter-spacing="-1">${r}</text>
- <text x="248" y="118" font-size="13" fill="#9aa3b5">renders served to everyone</text>
- <text x="246" y="162" font-size="30" font-weight="800" fill="url(#hot)" letter-spacing="-.5">${t} ms</text>
- <text x="248" y="182" font-size="13" fill="#9aa3b5">spent rendering${h ? ' · ' + h : ''}</text>
+ <circle class="live" cx="248" cy="46" r="6" fill="#4ade80"/>
+ <text x="262" y="52" font-size="15" font-weight="800" letter-spacing="2.2" fill="#4ade80">LIVE · SUMI</text>
+ <text x="246" y="104" font-size="50" font-weight="800" fill="#fff" letter-spacing="-1">${r}</text>
+ <text x="248" y="128" font-size="17" font-weight="600" fill="#e2e8f5">renders served to everyone</text>
+ <text x="246" y="170" font-size="38" font-weight="800" fill="#ff9a7d" letter-spacing="-.5">${t} ms</text>
+ <text x="248" y="194" font-size="17" font-weight="600" fill="#e2e8f5">spent rendering${h ? ' · ' + h : ''}</text>
 </g>
 <g fill="url(#hot)"><rect class="bar" x="500" y="34" width="6" height="22" rx="3"/><rect class="bar" x="510" y="34" width="6" height="22" rx="3"/><rect class="bar" x="520" y="34" width="6" height="22" rx="3"/><rect class="bar" x="530" y="34" width="6" height="22" rx="3"/><rect class="bar" x="540" y="34" width="6" height="22" rx="3"/></g>
 </svg>`;
