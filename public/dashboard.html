@@ -38,6 +38,14 @@ svg text{font:11px system-ui,sans-serif;fill:var(--mut)}.axis{stroke:var(--line)
 .empty{color:var(--mut);padding:18px 0;text-align:center}
 @media(max-width:760px){header{flex-wrap:wrap;gap:8px;padding:12px 16px}main{padding:16px}.signin{margin:36px auto}.grid2{grid-template-columns:minmax(0,1fr)}.bars .r{grid-template-columns:96px 1fr 36px}input,select{max-width:100%}}
 .brandg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-size:20px;font-weight:800;color:var(--fg,#e9ecf3);text-decoration:none}.pby{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut,#9aa3b5);border:1px solid var(--line,#262a35);border-radius:99px;padding:4px 11px 4px 10px;text-decoration:none;transition:border-color .2s,color .2s}.pby b{color:var(--fg,#e9ecf3);font-weight:700}.pby:hover{border-color:var(--acc,#ff7a59);color:var(--fg,#e9ecf3)}.pby svg{width:15px;height:15px;flex:none}
+.climb{padding:22px 22px 14px;overflow:hidden;position:relative;background:radial-gradient(70% 90% at 0% 0%,rgba(124,58,237,.18),rgba(0,0,0,0) 60%),radial-gradient(60% 80% at 100% 100%,rgba(255,122,89,.13),rgba(0,0,0,0) 60%),var(--card,#12131a)}
+.cl-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;position:relative}.cl-k{font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.16em;color:#34d399;display:flex;align-items:center;gap:8px}.cl-k i{width:8px;height:8px;border-radius:50%;background:#34d399;animation:clp 1.8s infinite}
+.cl-n{font-size:clamp(46px,9vw,84px);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#fff,#ffd8c9 60%,#ffb08a);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:6px}
+.cl-s b{display:block;font-size:28px;color:#fff;font-variant-numeric:tabular-nums;text-align:right}.cl-s span{font-size:13px;color:var(--mut,#9aa3b5)}
+.cl-chart{margin-top:8px}.cl-chart svg{display:block;width:100%;height:auto;overflow:visible}.cl-ring{transform-box:fill-box;transform-origin:center;animation:clr 1.8s ease-out infinite}
+.cl-foot{font-size:13px;color:var(--mut,#9aa3b5);margin-top:4px}.cl-plus{position:absolute;right:6px;top:-6px;font:800 22px system-ui;color:#34d399;text-shadow:0 2px 14px #34d399aa;animation:clup 1.6s ease-out forwards;pointer-events:none}
+@keyframes clp{50%{opacity:.3}}@keyframes clr{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}@keyframes clup{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cl-k i,.cl-ring,.cl-plus{animation:none}}
 </style>
 </head>
 <body>
@@ -121,12 +129,47 @@ function signedOut() {
   renderService($('#svc'));
 }
 
+// Signed-out view: renders climbing. Real data (renders per hour, cumulative), drawn in with a glowing line; no timings on purpose.
 async function renderService(el) {
-  const s = await (await fetch('/api/stats')).json();
+  const [s, c] = await Promise.all([fetch('/api/stats').then((r) => r.json()), fetch('/api/count').then((r) => r.json()).catch(() => ({}))]);
   if (!s.enabled) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="card"><div class="ch"><h2>Service status · last 24 hours</h2></div><div class="tiles" style="margin:0 0 10px"><div class="tile"><div class="v">${s.total24h.toLocaleString()}</div><div class="l">renders</div></div><div class="tile"><div class="v">≤${s.p50} ms</div><div class="l">median render</div></div><div class="tile"><div class="v">≤${s.p95} ms</div><div class="l">p95 render</div></div><div class="tile"><div class="v">${s.errors24h}</div><div class="l">errors</div></div></div><div id="svch"></div></div>`;
-  const bars = s.hours.map((h) => ({ v: h.n, l: new Date(h.t).toLocaleTimeString([], { hour: '2-digit' }), h }));
-  barChart($('#svch', el), bars, { tipHtml: (b) => `<b>${b.v} renders</b><span>${new Date(b.h.t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })}<br>${b.h.p50 == null ? 'no traffic' : `median ≤${b.h.p50} ms · p95 ≤${b.h.p95} ms`}</span>` });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fmt = (n) => Math.round(n).toLocaleString('en-US');
+  let total = typeof c.total === 'number' ? c.total : s.total24h;
+  // successful renders only (the hourly stats also count failed requests), and never more than the all-time total
+  let per = s.hours.map((h) => Math.max(0, h.n - (h.err || 0))); const sum = per.reduce((a, b) => a + b, 0);
+  if (sum > total) per = per.map((n) => (n * total) / (sum || 1));
+  const day = Math.round(per.reduce((a, b) => a + b, 0)), base = Math.max(0, total - day);
+  const pts = [{ t: s.hours[0] ? new Date(s.hours[0].t).getTime() - 3600e3 : Date.now() - 25 * 3600e3, v: base }]; let acc = base;
+  s.hours.forEach((h, i) => { acc += per[i]; pts.push({ t: new Date(h.t).getTime(), v: acc }); });
+  pts.push({ t: Date.now(), v: Math.max(acc, total) });
+  const W = 900, H = 320, PL = 14, PR = 22, PT = 26, PB = 34;
+  el.innerHTML = '<div class="climb card"><div class="cl-top"><div><div class="cl-k"><i></i>RENDERS SERVED · ALL TIME</div><div class="cl-n" id="cln">0</div></div><div class="cl-side"><div class="cl-s"><b id="cl24">+0</b><span>in the last 24 hours</span></div></div></div>' +
+    '<div class="cl-chart"><svg id="clsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Chart: total renders served climbing over the last 24 hours"><defs><linearGradient id="clf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59" stop-opacity=".55"/><stop offset=".6" stop-color="#7c3aed" stop-opacity=".18"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></linearGradient><linearGradient id="cls" x1="0" x2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset=".6" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffd08a"/></linearGradient><filter id="clg" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="6"/></filter><clipPath id="clc"><rect id="clr" x="0" y="0" width="' + (reduce ? W : 0) + '" height="' + H + '"/></clipPath></defs><g id="clgrid"></g><g clip-path="url(#clc)"><path id="clarea" fill="url(#clf)"/><path id="clglow" fill="none" stroke="#ff7a59" stroke-width="9" opacity=".45" filter="url(#clg)" stroke-linecap="round"/><path id="clline" fill="none" stroke="url(#cls)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><g id="cldot" opacity="' + (reduce ? 1 : 0) + '"><circle class="cl-ring" r="9" fill="none" stroke="#ffd08a" stroke-width="2"/><circle r="6" fill="#fff"/></g></svg></div><div class="cl-foot">Every render served by the free API, from everyone, updating live.</div></div>';
+  const svg = $('#clsvg', el), q = (id) => svg.querySelector('#' + id);
+  const X = (t) => PL + ((t - pts[0].t) / (pts[pts.length - 1].t - pts[0].t || 1)) * (W - PL - PR);
+  let lo, hi, Y;
+  const scale = () => { lo = Math.min(...pts.map((p) => p.v)); hi = Math.max(...pts.map((p) => p.v)); if (hi - lo < 4) { lo = Math.max(0, hi - 4); } const pad = (hi - lo) * 0.12; lo = Math.max(0, lo - pad * 0.4); hi += pad; Y = (v) => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB); };
+  const smooth = (P) => { let d = 'M' + P[0][0] + ' ' + P[0][1]; for (let i = 0; i < P.length - 1; i++) { const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2; const t = 0.18; d += ' C' + (p1[0] + (p2[0] - p0[0]) * t).toFixed(1) + ' ' + Math.min(H - PB, Math.max(PT - 8, p1[1] + (p2[1] - p0[1]) * t)).toFixed(1) + ',' + (p2[0] - (p3[0] - p1[0]) * t).toFixed(1) + ' ' + Math.min(H - PB, Math.max(PT - 8, p2[1] - (p3[1] - p1[1]) * t)).toFixed(1) + ',' + p2[0] + ' ' + p2[1]; } return d; };
+  const draw = () => {
+    scale(); const P = pts.map((p) => [+X(p.t).toFixed(1), +Y(p.v).toFixed(1)]), d = smooth(P);
+    q('clline').setAttribute('d', d); q('clglow').setAttribute('d', d); q('clarea').setAttribute('d', d + ' L' + P[P.length - 1][0] + ' ' + (H - PB) + ' L' + P[0][0] + ' ' + (H - PB) + ' Z');
+    q('cldot').setAttribute('transform', 'translate(' + P[P.length - 1][0] + ',' + P[P.length - 1][1] + ')');
+    let g = ''; for (let i = 0; i <= 3; i++) { const v = lo + ((hi - lo) * i) / 3, y = Y(v); g += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y + '" y2="' + y + '" stroke="#ffffff" stroke-opacity=".07"/><text x="' + (W - PR) + '" y="' + (y - 6) + '" text-anchor="end" fill="#8a91a5" font-size="12">' + fmt(v) + '</text>'; }
+    for (let h = 0; h <= 24; h += 6) { const t = pts[0].t + ((pts[pts.length - 1].t - pts[0].t) * h) / 24; g += '<text x="' + X(t) + '" y="' + (H - 10) + '" text-anchor="middle" fill="#8a91a5" font-size="12">' + (h === 24 ? 'now' : new Date(t).toLocaleTimeString([], { hour: '2-digit' })) + '</text>'; }
+    q('clgrid').innerHTML = g;
+  };
+  draw();
+  const nEl = $('#cln', el), dEl = $('#cl24', el); let shown = 0;
+  const roll = (to, ms) => { const from = shown, t0 = performance.now(); if (reduce || ms <= 0) { shown = to; nEl.textContent = fmt(to); return; } const step = (now) => { const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 4); shown = from + (to - from) * e; nEl.textContent = fmt(shown); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  dEl.textContent = '+' + fmt(day);
+  if (reduce) { roll(total, 0); q('cldot').setAttribute('opacity', 1); }
+  else {
+    const rect = q('clr'); rect.style.transition = 'width 2.6s cubic-bezier(.22,.8,.2,1)'; requestAnimationFrame(() => requestAnimationFrame(() => { rect.setAttribute('width', W); }));
+    roll(total, 2600); setTimeout(() => q('cldot').setAttribute('opacity', 1), 2300);
+  }
+  // live: the end of the line keeps climbing as renders happen
+  const poll = async () => { try { const r = await (await fetch('/api/count', { cache: 'no-store' })).json(); if (typeof r.total === 'number' && r.total > total) { const d = r.total - total; total = r.total; pts[pts.length - 1] = { t: Date.now(), v: total }; draw(); roll(total, 900); const cur = Number(dEl.textContent.replace(/\D/g, '')) + d; dEl.textContent = '+' + fmt(cur); const f = document.createElement('div'); f.className = 'cl-plus'; f.textContent = '+' + d; $('.cl-top', el).appendChild(f); setTimeout(() => f.remove(), 1600); } } catch {} };
+  clearInterval(window.__clpoll); window.__clpoll = setInterval(() => { if (document.visibilityState === 'visible' && document.getElementById('clsvg')) poll(); }, 3500);
 }
 
 function paint() {
