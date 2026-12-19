@@ -1,0 +1,7 @@
+# built by scripts/build-browser.mjs (npm run build:browser)
+hcf.js
+hcf.js.map
+hcf.d.ts
+*.wasm
+fonts/
+LICENSE

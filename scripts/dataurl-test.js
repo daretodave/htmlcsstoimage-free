@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { renderImage, renderDataURL } from '../lib/render.js';
+const opts = { html: '<h1 style="color:tomato">Hi</h1>', width: 200, height: 100 };
+const url = await renderDataURL(opts);
+assert.match(url, /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/);
+const { body } = await renderImage(opts);
+assert.equal(url, 'data:image/png;base64,' + body.toString('base64'));
+assert.deepEqual([...Buffer.from(url.split(',')[1], 'base64').subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+const svg = await renderDataURL({ ...opts, format: 'svg' });
+assert.match(svg, /^data:image\/svg\+xml;base64,/);
+assert.match(Buffer.from(svg.split(',')[1], 'base64').toString(), /^<svg/);
+console.log('renderDataURL ok', url.length, 'chars');

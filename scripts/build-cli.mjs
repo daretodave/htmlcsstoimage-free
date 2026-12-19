@@ -8,6 +8,8 @@ try { chmodSync('dist/cli.js', 0o755); } catch {}
 writeFileSync('dist/index.d.ts', `export interface RenderOptions { html: string; css?: string; width?: number; height?: number; scale?: number; format?: 'png' | 'svg' | 'gif'; background?: string; fps?: number; frameCount?: number; frames?: string[] }
 export interface RenderResult { body: Buffer; type: string }
 export function renderImage(opts: RenderOptions): Promise<RenderResult>;
+/** Same options as renderImage; resolves to a data:image/png;base64,... URL (or svg/gif per format). */
+export function renderDataURL(opts: RenderOptions): Promise<string>;
 export function renderLinkCard(url: string, opts?: { width?: number; height?: number; theme?: 'dark' | 'light'; format?: 'png' | 'svg'; scale?: number }): Promise<RenderResult & { info: { title: string; description: string; host: string; image?: string } }>;
 export interface Template { id?: string; name: string; description?: string; html: string; css?: string; width: number; height: number; vars?: Record<string, string> }
 export const GALLERY: Record<string, Template>;

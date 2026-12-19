@@ -1,0 +1,24 @@
+{
+  "name": "@davidkit/hcf-browser",
+  "version": "0.1.0",
+  "description": "HTML & CSS to PNG/SVG entirely in the browser (Satori + resvg-wasm). One script tag, data-URL output, no server.",
+  "type": "module",
+  "main": "hcf.js",
+  "module": "hcf.js",
+  "types": "hcf.d.ts",
+  "exports": {
+    ".": { "types": "./hcf.d.ts", "import": "./hcf.js", "default": "./hcf.js" },
+    "./hcf.js": "./hcf.js",
+    "./layout.wasm": "./layout.wasm",
+    "./resvg.wasm": "./resvg.wasm",
+    "./fonts/*": "./fonts/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["hcf.js", "hcf.js.map", "hcf.d.ts", "layout.wasm", "resvg.wasm", "fonts", "README.md", "LICENSE"],
+  "sideEffects": true,
+  "keywords": ["html-to-image", "html-to-png", "satori", "resvg", "wasm", "browser", "data-url", "og-image"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/daretodave/htmlcsstoimage-free.git", "directory": "browser" },
+  "homepage": "https://htmlcsstoimage.app",
+  "publishConfig": { "access": "public" }
+}

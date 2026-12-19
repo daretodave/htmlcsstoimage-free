@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hcf: HTML &amp; CSS to image, in your browser</title>
+<style>
+  :root{--bg:#0b0d12;--panel:#12151c;--line:#232836;--fg:#e8eaf0;--mut:#8b93a7;--acc:#ff7a59;--acc2:#7c3aed}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+  header{padding:22px 28px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+  h1{margin:0;font-size:20px;letter-spacing:-.3px}
+  h1 b{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{margin:0;color:var(--mut)}
+  main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1.1fr);gap:20px;padding:20px 28px;max-width:1500px;margin:auto}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+  label:first-child{margin-top:0}
+  textarea,input,select{width:100%;background:#0b0d12;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  textarea{min-height:170px;resize:vertical}
+  textarea.short{min-height:70px}
+  input,select{font-family:inherit;font-size:14px}
+  textarea:focus,input:focus,select:focus{outline:2px solid var(--acc2);outline-offset:-1px}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tabs button,.btn{background:#1a1f2b;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:600 13px system-ui,sans-serif;cursor:pointer}
+  .tabs button[aria-pressed=true]{background:linear-gradient(90deg,var(--acc),var(--acc2));border-color:transparent}
+  .btn:hover{border-color:var(--mut)} .btn.primary{background:linear-gradient(90deg,var(--acc),var(--acc2));border-color:transparent}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .stage{background:repeating-conic-gradient(#1b1f2a 0% 25%,#151922 0% 50%) 0 0/20px 20px;border:1px solid var(--line);border-radius:10px;min-height:160px;display:grid;place-items:center;padding:12px;overflow:auto}
+  .stage img{max-width:100%;height:auto;display:block;box-shadow:0 6px 30px #0008}
+  .stats{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0 0;color:var(--mut);font-size:13px}
+  .stats b{color:var(--fg);font-variant-numeric:tabular-nums}
+  .err{color:#ff8a8a;white-space:pre-wrap;font:12px ui-monospace,monospace;margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px} td,th{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right} th:first-child,td:first-child{text-align:left} th{color:var(--mut);font-weight:500}
+  pre{background:#0b0d12;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12.5px;margin:8px 0 0}
+  h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+  .vars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>hcf</b> in the browser</h1>
+  <p>HTML &amp; CSS to PNG with Satori + resvg-wasm. Everything renders on this page, nothing is uploaded.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="tabs" role="group" aria-label="Mode">
+      <button id="m-html" aria-pressed="true">HTML</button>
+      <button id="m-tpl" aria-pressed="false">Template</button>
+    </div>
+    <div id="p-html">
+      <label for="html">HTML</label><textarea id="html" spellcheck="false"></textarea>
+      <label for="css">CSS (optional)</label><textarea id="css" class="short" spellcheck="false"></textarea>
+    </div>
+    <div id="p-tpl" hidden>
+      <label for="tpl">Template</label><select id="tpl"></select>
+      <div class="vars" id="vars"></div>
+    </div>
+    <div class="row">
+      <div><label for="width">Width</label><input id="width" type="number" min="16" max="4000"></div>
+      <div><label for="height">Height</label><input id="height" type="number" min="16" max="4000" placeholder="auto"></div>
+      <div><label for="scale">Scale</label><input id="scale" type="number" min="0.25" max="4" step="0.25" value="1"></div>
+      <div><label for="bg">Background</label><input id="bg" placeholder="transparent"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="go">Render</button>
+      <button class="btn" id="copy-url">Copy data URL</button>
+      <button class="btn" id="copy-link">Copy permalink</button>
+      <button class="btn" id="dl">Download PNG</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Result</h2>
+    <div class="stage"><img id="out" alt="Rendered output" hidden><span id="ph" style="color:var(--mut)">Loading engine...</span></div>
+    <div class="stats"><span>Render <b id="ms">-</b></span><span>PNG <b id="bytes">-</b></span><span>Image <b id="dim">-</b></span><span id="cold"></span></div>
+    <div class="err" id="err"></div>
+    <h2 style="margin-top:18px">Bundle (served as static files)</h2>
+    <table id="sizes"><tr><th>File</th><th>Raw</th><th>gzip</th><th>brotli</th></tr></table>
+    <h2 style="margin-top:18px">Use it on any page</h2>
+    <pre id="snip"></pre>
+  </section>
+</main>
+<script type="module">
+import Hcf from './hcf.js?auto=0';
+const $ = (id) => document.getElementById(id);
+const kb = (n) => (n / 1024 < 100 ? (n / 1024).toFixed(1) : Math.round(n / 1024)) + ' KB';
+const DEFAULT_HTML = `<div class="card">\n  <h1>Hello, <span>world</span></h1>\n  <p>Rendered in your browser &amp; nothing was uploaded.</p>\n</div>`;
+const DEFAULT_CSS = `.card{height:100%;padding:56px;justify-content:center;background:linear-gradient(135deg,#ff7a59,#7c3aed);color:#fff}\nh1{font-size:64px;margin:0}\nh1 span{color:#fde68a}\np{font-size:26px;opacity:.9}`;
+let mode = 'html', lastUrl = '', lastBytes = null, first = true, timer;
+
+for (const [id, t] of Object.entries(Hcf.templates)) $('tpl').add(new Option(`${t.name} (${t.width}x${t.height})`, id));
+
+function renderVars() {
+  const t = Hcf.templates[$('tpl').value];
+  $('vars').replaceChildren(...Object.entries(t.vars).map(([k, v]) => {
+    const w = document.createElement('div');
+    w.innerHTML = `<label>${k}</label><input data-var="${k}">`;
+    w.querySelector('input').value = v; return w;
+  }));
+}
+function setMode(m) {
+  mode = m;
+  $('m-html').setAttribute('aria-pressed', m === 'html'); $('m-tpl').setAttribute('aria-pressed', m === 'tpl');
+  $('p-html').hidden = m !== 'html'; $('p-tpl').hidden = m !== 'tpl';
+  if (m === 'tpl') { const t = Hcf.templates[$('tpl').value]; $('width').value = t.width; $('height').value = t.height; }
+}
+function query() {
+  const q = new URLSearchParams();
+  if (mode === 'tpl') {
+    q.set('template', $('tpl').value);
+    document.querySelectorAll('[data-var]').forEach((i) => { if (i.value !== Hcf.templates[$('tpl').value].vars[i.dataset.var]) q.set(i.dataset.var, i.value); });
+  } else { q.set('html', $('html').value); if ($('css').value.trim()) q.set('css', $('css').value); }
+  if ($('width').value) q.set('width', $('width').value);
+  if ($('height').value) q.set('height', $('height').value);
+  if ($('scale').value && $('scale').value !== '1') q.set('scale', $('scale').value);
+  if ($('bg').value) q.set('bg', $('bg').value);
+  return '?' + q.toString();
+}
+function loadFromUrl() {
+  const q = new URLSearchParams(location.search);
+  $('html').value = q.get('html') ?? DEFAULT_HTML; $('css').value = q.get('css') ?? (q.has('html') ? '' : DEFAULT_CSS);
+  $('width').value = q.get('width') ?? 800; $('height').value = q.get('height') ?? 400; $('scale').value = q.get('scale') ?? 1; $('bg').value = q.get('bg') ?? '';
+  if (q.has('template')) {
+    $('tpl').value = q.get('template'); setMode('tpl'); renderVars();
+    q.forEach((v, k) => { const i = document.querySelector(`[data-var="${k}"]`); if (i) i.value = v; });
+    $('width').value = q.get('width') ?? Hcf.templates[$('tpl').value].width; $('height').value = q.get('height') ?? Hcf.templates[$('tpl').value].height;
+  } else renderVars();
+}
+function snippet() {
+  $('snip').textContent = `<script type="module" src="${new URL('./hcf.js', location.href).href}"><\/script>\n\n<img data-hcf="${query().replace(/"/g, '&quot;')}">`;
+}
+async function go() {
+  clearTimeout(timer); $('err').textContent = '';
+  const qs = query(); snippet();
+  history.replaceState(null, '', qs.length < 6000 ? location.pathname + qs : location.pathname);
+  try {
+    const t0 = performance.now();
+    lastUrl = await Hcf.fromQuery(qs);
+    const ms = performance.now() - t0;
+    $('out').src = lastUrl; $('out').hidden = false; $('ph').hidden = true;
+    await $('out').decode();
+    lastBytes = null;
+    $('ms').textContent = ms.toFixed(0) + ' ms'; $('cold').textContent = first ? '(first render includes loading wasm + fonts)' : '';
+    first = false;
+    $('bytes').textContent = kb(Math.round((lastUrl.length - 22) * 3 / 4));
+    $('dim').textContent = $('out').naturalWidth + ' x ' + $('out').naturalHeight;
+  } catch (e) { $('err').textContent = String(e?.stack || e); }
+}
+const later = () => { clearTimeout(timer); timer = setTimeout(go, 350); };
+document.querySelectorAll('textarea,input,select').forEach((el) => el.addEventListener('input', later));
+$('tpl').addEventListener('change', () => { const t = Hcf.templates[$('tpl').value]; $('width').value = t.width; $('height').value = t.height; renderVars(); document.querySelectorAll('[data-var]').forEach((i) => i.addEventListener('input', later)); later(); });
+$('m-html').onclick = () => { setMode('html'); later(); };
+$('m-tpl').onclick = () => { setMode('tpl'); renderVars(); document.querySelectorAll('[data-var]').forEach((i) => i.addEventListener('input', later)); later(); };
+$('go').onclick = go;
+const flash = (b, t) => { const o = b.textContent; b.textContent = t; setTimeout(() => (b.textContent = o), 1200); };
+$('copy-url').onclick = async () => { await navigator.clipboard.writeText(lastUrl); flash($('copy-url'), 'Copied'); };
+$('copy-link').onclick = async () => { await navigator.clipboard.writeText(location.origin + location.pathname + query()); flash($('copy-link'), 'Copied'); };
+$('dl').onclick = () => { const a = document.createElement('a'); a.href = lastUrl; a.download = 'hcf.png'; a.click(); };
+
+try {
+  const s = await (await fetch('./sizes.json')).json();
+  $('sizes').insertAdjacentHTML('beforeend', Object.entries(s).map(([f, v]) => `<tr><td>${f}</td><td>${kb(v.raw)}</td><td>${kb(v.gzip)}</td><td>${kb(v.br)}</td></tr>`).join(''));
+} catch { $('sizes').hidden = true; }
+
+loadFromUrl();
+document.querySelectorAll('[data-var]').forEach((i) => i.addEventListener('input', later));
+snippet();
+await go();
+window.__hcfReady = true;
+</script>
+</body>
+</html>

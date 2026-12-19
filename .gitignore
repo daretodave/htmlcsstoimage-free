@@ -8,3 +8,9 @@ out
 .idea
 .vscode
 dist
+
+# built CDN bundles (regenerate with npm run build:browser)
+dist-cdn/
+browser/hcf.js
+browser/*.wasm
+browser/fonts/

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTML to image, frontend only</title>
+<style>
+  body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#0b0d12;color:#e8eaf0}
+  .wrap{max-width:980px;margin:auto;padding:24px}
+  h1{font-size:22px;margin:0 0 4px} p.sub{color:#8b93a7;margin:0 0 18px}
+  .tabs{display:flex;gap:6px;border-bottom:1px solid #232836}
+  .tab{background:none;border:0;color:#8b93a7;padding:10px 16px;font:600 14px system-ui;cursor:pointer;border-bottom:2px solid transparent}
+  .tab[aria-selected=true]{color:#fff;border-color:#ff7a59}
+  textarea{width:100%;height:180px;background:#12151c;color:#e8eaf0;border:1px solid #232836;border-radius:8px;padding:10px;font:13px ui-monospace,Consolas,monospace;margin-top:14px}
+  button.b{background:#1a1f2b;color:#fff;border:1px solid #232836;border-radius:8px;padding:8px 14px;font:600 13px system-ui;cursor:pointer;margin:10px 8px 0 0}
+  button.b.p{background:linear-gradient(90deg,#ff7a59,#7c3aed);border:0}
+  .out{margin-top:16px;background:repeating-conic-gradient(#1b1f2a 0% 25%,#151922 0% 50%) 0 0/20px 20px;border:1px solid #232836;border-radius:10px;padding:12px;min-height:120px}
+  .out img{max-width:100%;display:block}
+  .meta{color:#8b93a7;font-size:13px;margin-top:8px} .meta b{color:#fff} .err{color:#ff8a8a}
+  code{background:#12151c;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>HTML to image, frontend only</h1>
+  <p class="sub">Two ways to turn HTML into a PNG <code>&lt;img&gt;</code> without any backend of your own.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-engine" aria-selected="true">In-browser engine</button>
+    <button class="tab" role="tab" id="t-api" aria-selected="false">Hosted API</button>
+  </div>
+  <p class="sub" id="blurb" style="margin-top:14px"></p>
+  <textarea id="html" spellcheck="false"><div style="display:flex;flex-direction:column;justify-content:center;height:100%;padding:48px;background:linear-gradient(135deg,#ff7a59,#7c3aed);color:#fff">
+  <div style="font-size:56px;font-weight:700">Hello &amp; welcome</div>
+  <div style="font-size:24px;opacity:.9">Rendered with zero backend of my own.</div>
+</div></textarea>
+  <button class="b p" id="go">Render</button><button class="b" id="copy">Copy data URL</button><button class="b" id="dl">Download PNG</button>
+  <div class="out"><img id="img" alt="" hidden><span id="msg" style="color:#8b93a7">Press Render.</span></div>
+  <div class="meta" id="meta"></div>
+</div>
+<script type="module">
+// Override the engine location with ?lib=<url to hcf.js> (handy for local testing).
+const LIB = new URLSearchParams(location.search).get('lib') || 'https://www.dave.blue/lib/hcf/hcf.js';
+const API = new URLSearchParams(location.search).get('api') || 'https://htmlcsstoimage.app/api/render';
+const $ = (id) => document.getElementById(id);
+let tab = 'engine', dataUrl = '', engine;
+const OPTS = { width: 800, height: 400 };
+
+const blurbs = {
+  engine: 'Runs Satori + resvg (WebAssembly) on this page. No network request to render; the first render downloads ~4 MB of wasm once, then it is cached.',
+  api: 'POSTs to the hosted API (CORS allows any origin), then turns the PNG blob into a data URL with FileReader.',
+};
+function select(t) {
+  tab = t;
+  $('t-engine').setAttribute('aria-selected', t === 'engine'); $('t-api').setAttribute('aria-selected', t === 'api');
+  $('blurb').textContent = blurbs[t];
+}
+
+// (a) in-browser engine
+async function viaEngine(html) {
+  engine ??= (await import(LIB)).default;
+  return engine.toDataURL(html, OPTS);
+}
+// (b) hosted API -> blob -> FileReader -> data URL
+async function viaApi(html) {
+  const res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ html, ...OPTS }) });
+  if (!res.ok) throw new Error('API ' + res.status + ': ' + (await res.text()).slice(0, 200));
+  const blob = await res.blob();
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+}
+
+async function go() {
+  $('msg').hidden = false; $('msg').className = ''; $('msg').textContent = 'Rendering...'; $('img').hidden = true;
+  const t0 = performance.now();
+  try {
+    dataUrl = await (tab === 'engine' ? viaEngine : viaApi)($('html').value);
+    const ms = performance.now() - t0;
+    $('img').src = dataUrl; $('img').hidden = false; $('msg').hidden = true;
+    $('meta').innerHTML = `${tab === 'engine' ? 'In-browser' : 'Hosted API'}: <b>${ms.toFixed(0)} ms</b> &middot; data URL <b>${(dataUrl.length / 1024).toFixed(1)} KB</b> &middot; ${tab === 'engine' ? '0' : '1'} server request(s) to render`;
+  } catch (e) { $('msg').className = 'err'; $('msg').textContent = String(e.message || e); }
+}
+$('t-engine').onclick = () => select('engine'); $('t-api').onclick = () => select('api');
+$('go').onclick = go;
+$('copy').onclick = async () => { if (dataUrl) { await navigator.clipboard.writeText(dataUrl); $('copy').textContent = 'Copied'; setTimeout(() => ($('copy').textContent = 'Copy data URL'), 1200); } };
+$('dl').onclick = () => { if (!dataUrl) return; const a = document.createElement('a'); a.href = dataUrl; a.download = 'render.png'; a.click(); };
+select('engine');
+</script>
+</body>
+</html>

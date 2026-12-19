@@ -61,7 +61,29 @@ npx @davidkit/hcf template pr-banner title="Add dark mode" repo=acme/web number=
 npx @davidkit/hcf serve                                                     # the whole app on :3000
 ```
 
-Also a library: `import { renderImage } from '@davidkit/hcf'`.
+Also a library: `import { renderImage, renderDataURL } from '@davidkit/hcf'`.
+
+## 🌐 In the browser (no server at all)
+
+```html
+<script type="module" src="https://www.dave.blue/lib/hcf/hcf.js"></script>
+<img data-hcf="?html=<h1>Hi</h1>&css=h1{color:tomato}&width=600&height=300&scale=2">
+<img data-hcf="?template=pr-banner&title=Hi&repo=a/b">
+```
+
+```js
+import Hcf from 'https://www.dave.blue/lib/hcf/hcf.js';
+const url = await Hcf.toDataURL('<h1>Hi</h1>', { width: 600 });   // data:image/png;base64,...
+```
+
+The same pipeline runs on the page via WebAssembly (Satori + resvg-wasm): `render`, `toSvg`, `toBlob`, `toDataURL`, `toCanvas`, `template`, `fromQuery`, `<img data-hcf>`, `<hcf-img>`. Package: `@davidkit/hcf-browser` (`browser/`), build: `npm run build:browser` -> `dist-cdn/hcf/` (upload that folder to any static host with CORS), parity check: `npm run test:browser`. Frontend-only demo with an in-browser tab and a hosted-API tab: [`examples/frontend-only/index.html`](examples/frontend-only/index.html) (`?lib=<url to hcf.js>` points it at a local build). Details: [browser-src/README.md](browser-src/README.md).
+
+### Node: data URLs
+
+```js
+import { renderDataURL } from '@davidkit/hcf';
+const src = await renderDataURL({ html: '<h1>Hi</h1>', width: 600 });  // "data:image/png;base64,..."  (format: 'svg' -> data:image/svg+xml)
+```
 
 ## 🖥 Run it on your own box
 

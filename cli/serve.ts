@@ -72,7 +72,7 @@ export async function startServer(o: ServeOptions = {}) {
       res.end(data);
     } catch {
       // the hero video/poster are not shipped in the npm package (size): fall back to the hosted copy
-      if (/^\/hero(-poster)?\.(mp4|webm|jpg)$/.test(p)) { res.statusCode = 302; res.setHeader('Location', DEFAULT_ORIGIN + p); return res.end(); }
+      if (/^\/hero(-poster)?\.(mp4|webm|jpg)$/.test(p) || p.startsWith('/lib/')) { res.statusCode = 302; res.setHeader('Location', DEFAULT_ORIGIN + p); return res.end(); }
       res.statusCode = 404; res.end('Not found');
     }
   };
