@@ -217,6 +217,42 @@ details.fun summary small{color:var(--mut);font-weight:400}
 }
 @media(max-width:1180px){.vh-copy{display:contents}}
 
+/* ---- shared live card: lives beside the ideas card (stacked layouts) or under the headline (two-column hero) ---- */
+.vh-live{position:relative;z-index:2;min-width:0;background:linear-gradient(180deg,#14151d,#0e0f15);border:1px solid #2b2e3c;border-radius:18px;padding:16px;box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff08 inset;animation:aiin .7s .3s cubic-bezier(.2,.9,.2,1) both}
+.vh-live[hidden]{display:none}
+.lv-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.lv-h b{letter-spacing:-.01em;display:inline-flex;align-items:center}
+.lv-dot{width:8px;height:8px;border-radius:50%;background:#34d399;margin-right:9px;animation:livep 1.8s infinite;flex:none}
+.lv-here{font:600 11.5px ui-monospace,Consolas,monospace;color:#34d399;border:1px solid #1f5c47;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.lv-sub{margin:6px 0 12px;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.lv-stage{position:relative;aspect-ratio:600/315;border-radius:12px;overflow:hidden;background:#0b0c10;border:1px solid var(--line)}
+.lv-stage img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lv-stage.flash::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:0 0 0 2px #34d399 inset;animation:lvflash 1.2s ease-out forwards;pointer-events:none}
+@keyframes lvflash{from{opacity:1}to{opacity:0}}
+.lv-meta{display:flex;justify-content:space-between;gap:10px;margin:8px 2px 10px;font-size:11.5px;color:var(--mut)}.lv-meta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lv-tabs{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.lv-tabs button{background:#0b0c10;border:1px solid var(--line);color:var(--mut);padding:5px 11px;font-size:12px;font-weight:600;border-radius:8px;cursor:pointer}
+.lv-tabs button.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+.lv-cnt{margin-left:auto;font-size:11px;color:#6f7487;font-variant-numeric:tabular-nums}
+.vh-live textarea{display:block;width:100%;box-sizing:border-box;min-height:128px;resize:vertical;background:#08090d;border:1px solid #20222d;border-radius:12px;padding:12px 14px;font:12.5px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c9cfe0;tab-size:2}
+.vh-live textarea:focus{outline:2px solid #7c3aed66;outline-offset:1px}
+.lv-act{display:flex;gap:8px;align-items:center;margin-top:10px}.lv-act .btn{padding:8px 16px;font-size:13px}.lv-act .btn:disabled{opacity:.45;cursor:default}
+.lv-ghost{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer}
+.lv-msg{min-height:18px;margin:8px 0 0;font-size:12px;line-height:1.4;color:var(--mut)}.lv-msg.ok{color:#34d399}.lv-msg.err{color:#f0a0a0}.lv-msg.note{color:#fbbf77}
+.lv-link{background:none;border:0;padding:0;color:#a5b4fc;text-decoration:underline;cursor:pointer;font:inherit}
+.lv-feed{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px;font-size:12px;color:var(--mut)}
+.lv-feed li{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.lv-feed b{color:#c9cfe0;font-weight:600}.lv-feed time{color:#6f7487}
+.lv-feed button{margin-left:auto;background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:6px;padding:1px 8px;font-size:11px;cursor:pointer}.lv-feed button:disabled{opacity:.4}
+.lv-foot{margin:12px 0 0;font-size:11.5px;color:#6f7487;line-height:1.45}
+/* stacked hero (under 1181px): the two cards sit side by side when there is room, one under the other when there is not */
+@media(max-width:1180px){.vh-in{display:flex;flex-direction:column;align-items:stretch}.vh-in>.vh-side{order:9}.vh-in>.ctas,.vh-in>.btn{align-self:flex-start}}
+.vh-side{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;margin-top:34px}
+.vh-side>.vh-ai{margin:0;flex:1 1 340px;width:auto;max-width:560px}
+.vh-side>.vh-live{flex:1 1 340px;max-width:560px}
+@media(min-width:1181px){.vh-side{display:contents}.vh-side>.vh-ai{grid-row:1 / span 2;align-self:center;margin-top:26px}.vh-side>.vh-live{grid-column:1;grid-row:2;max-width:640px;margin-top:6px}}
+@media(max-width:760px){.vh-side{gap:18px}.vh-live textarea{font-size:16px}.lv-feed button{padding:4px 10px}}
+@media(prefers-reduced-motion:reduce){.vh-live,.lv-dot,.lv-stage.flash::after{animation:none}}
+
+
 /* ---- live render counter, next to the Free sticker ---- */
 .vh-top{position:absolute;top:34px;left:22px;display:flex;align-items:center;gap:22px;z-index:3}
 .vh .vh-top .sticker{position:static}
@@ -393,6 +429,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
         <span class="lbl">renders served<br>to everyone<br><em>counting since Dec 19</em></span>
       </div>
     </div>
+    <div class="vh-side">
     <aside class="vh-ai" id="vhai" aria-label="AI ideas for this hero" hidden>
       <div class="ai-h"><b><span aria-hidden="true">✦</span> Ideas for this hero</b><span class="ai-by">Claude Haiku 5.5</span></div>
       <div class="ai-tools">
@@ -402,6 +439,23 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <div class="ai-list" id="ailist" aria-live="polite"></div>
       <p class="ai-foot">Written live by Claude. Pick one and we render it here for free, from the same hero.</p>
     </aside>
+    <aside class="vh-live" id="vhlive" aria-label="A card everyone on this page edits together, live" hidden>
+      <div class="lv-h"><b><span class="lv-dot" aria-hidden="true"></span>Edit this with everyone</b><span class="lv-here" id="lvhere">● live</span></div>
+      <p class="lv-sub">One public card. Change the HTML or CSS, hit Publish, and every visitor on this page sees it update.</p>
+      <div class="lv-stage" id="lvstage"><img id="lvimg" alt="The shared card, as it looks right now" width="600" height="315"></div>
+      <div class="lv-meta"><span id="lvby">The starting card</span><span id="lvyou"></span></div>
+      <div class="lv-tabs" role="tablist" aria-label="Card source">
+        <button type="button" role="tab" class="on" data-t="html">HTML</button>
+        <button type="button" role="tab" data-t="css">CSS</button>
+        <span class="lv-cnt" id="lvcnt">0 / 2000</span>
+      </div>
+      <textarea id="lvta" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="7" maxlength="2000" aria-label="Card source code"></textarea>
+      <div class="lv-act"><button class="btn" id="lvpub" type="button" disabled>Publish edit</button><button class="lv-ghost" id="lvreset" type="button" title="Put the starting card back">Reset</button></div>
+      <p class="lv-msg" id="lvmsg" role="status" aria-live="polite"></p>
+      <ol class="lv-feed" id="lvfeed" aria-label="Recent edits"></ol>
+      <p class="lv-foot">Public and live. Text and CSS only (no images or links), safe for work. Anyone can restore an earlier version.</p>
+    </aside>
+    </div>
         <div class="sbx" id="sbx" hidden>
       <div class="sbx-bar">
         <span class="sbx-tok" id="sbxtok">Making your free token...</span>
@@ -1394,5 +1448,6 @@ window.hcfHL = (() => {
 })();
 </script>
 <script src="/hl.js" defer></script>
+<script src="/live.js" defer></script>
 </body>
 </html>
