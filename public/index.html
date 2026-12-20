@@ -129,7 +129,7 @@ details.fun summary small{color:var(--mut);font-weight:400}
 .vh .sticker{position:absolute;top:34px;left:22px;font-size:clamp(40px,7vw,84px);font-weight:900;letter-spacing:-.05em;line-height:1;padding:2px 20px 10px;border-radius:16px;background:#fff;color:var(--acc2);transform:rotate(-5deg);box-shadow:0 7px 0 var(--acc),0 18px 40px #0008}
 .vh-h1{font-size:clamp(54px,11.5vw,170px);line-height:.9;letter-spacing:-.06em;margin:6px 0 26px;font-weight:800;max-width:11em}
 .vh-h1 .ln{display:inline-block;margin-right:.18em}
-.vh-h1 .acc{background:linear-gradient(95deg,var(--acc) 5%,#d04bd0 45%,var(--acc2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vh-h1 .acc{padding-right:.08em;background:linear-gradient(95deg,var(--acc) 5%,#d04bd0 45%,var(--acc2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vh .sub{font-size:clamp(17px,2vw,24px);color:#b4b8c6;max-width:640px;margin:0 0 30px}
 .vh .ctas .btn{padding:14px 22px;font-size:16px}
 .vh .stats{font-size:15px}.vh .checks{max-width:620px}
@@ -178,6 +178,8 @@ details.fun summary small{color:var(--mut);font-weight:400}
   .vh .ctas .btn{flex:1 1 150px;text-align:center;justify-content:center}
   .th-in{padding:64px 14px 28px}.th-panel{padding:16px}
 }
+/* phones: size the headline to the screen so it always sets as two even lines (Images. GIFs. / Video. $0.00) */
+@media(max-width:760px){.vh-h1{font-size:clamp(36px,14.2vw,100px);margin:4px 0 20px}.vh-h1 .ln{margin-right:.1em}.vh .eyebrow{font-size:13.5px;letter-spacing:.2em;margin-bottom:12px}}
 @media(prefers-reduced-motion:reduce){.rise,.vh-h1 .ln{animation:none;opacity:1;transform:none}.vbtn .vplay::after{display:none}.theater,.theater.open,.th-in,.vdrawer,.vtab{transition-duration:.01s!important}}
 
 /* ---- AI ideas card (lazy, lives in the hero's free space) ---- */
