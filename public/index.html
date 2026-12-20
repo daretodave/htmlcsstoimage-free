@@ -224,12 +224,12 @@ details.fun summary small{color:var(--mut);font-weight:400}
 @keyframes livep{0%{box-shadow:0 0 0 0 #34d39999}70%,100%{box-shadow:0 0 0 10px #34d39900}}
 .rcount .num{font-size:clamp(24px,2.8vw,38px);font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1;min-width:2ch;display:inline-block}
 .rcount .nums{display:grid;gap:5px}.rcount .rtime{font:600 12px/1 ui-monospace,Consolas,monospace;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}.rcount .rtime b{color:#a5b4fc;font-weight:700}.rcount .rtime:empty{display:none}
-.rcount .lbl{font-size:12.5px;line-height:1.2;color:var(--mut)}
+.rcount .lbl{font-size:12.5px;line-height:1.2;color:var(--mut)}.rcount .lbl em{font:600 10.5px/1 ui-monospace,Consolas,monospace;font-style:normal;letter-spacing:.04em;color:#6b7184;display:inline-block;margin-top:4px}.rcount .since{display:none;font:600 10.5px/1 ui-monospace,Consolas,monospace;letter-spacing:.04em;color:#6b7184;white-space:nowrap}
 .rcount.bump .num{animation:bump .45s cubic-bezier(.2,.9,.2,1)}
 @keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.14);color:#7dfbc4;text-shadow:0 0 24px #34d399aa}100%{transform:scale(1)}}
 .rcount .plus{position:absolute;right:26px;top:-4px;pointer-events:none;white-space:nowrap;font:800 20px/1 system-ui,sans-serif;color:#34d399;text-shadow:0 2px 14px #34d399aa;animation:floatup 1.6s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes floatup{0%{opacity:0;transform:translateY(10px) scale(.5)}14%{opacity:1;transform:translateY(-6px) scale(1.35)}100%{opacity:0;transform:translateY(-46px) scale(1)}}
-@media(max-width:760px){.vh-top{top:24px;left:16px;gap:12px;flex-wrap:wrap}.rcount{padding:8px 14px 8px 12px;gap:9px}.rcount .lbl{display:none}}
+@media(max-width:760px){.vh-top{top:24px;left:16px;gap:12px;flex-wrap:wrap}.rcount{padding:8px 14px 8px 12px;gap:9px}.rcount .lbl{display:none}.rcount .since{display:block}}
 @media(prefers-reduced-motion:reduce){.rcount .live i,.rcount.bump .num,.rcount .plus{animation:none}}
 
 /* ---- "Want to do it in the frontend?" code block: left gutter on wide screens, below the hero otherwise ---- */
@@ -387,8 +387,8 @@ details.fun summary small{color:var(--mut);font-weight:400}
       <div class="sticker">Free</div>
       <div class="rcount" id="rcount" hidden title="Every render served by this API, from everyone, live">
         <span class="live"><i></i>LIVE</span>
-        <span class="nums"><span class="num" id="rnum">0</span><span class="rtime" id="rtime" title="Total time our renderer has spent drawing your images"></span></span>
-        <span class="lbl">renders served<br>to everyone</span>
+        <span class="nums"><span class="num" id="rnum">0</span><span class="rtime" id="rtime" title="Total time our renderer has spent drawing your images"></span><span class="since">since Dec 19</span></span>
+        <span class="lbl">renders served<br>to everyone<br><em>counting since Dec 19</em></span>
       </div>
     </div>
     <aside class="vh-ai" id="vhai" aria-label="AI ideas for this hero" hidden>
