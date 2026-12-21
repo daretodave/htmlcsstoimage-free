@@ -81,6 +81,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "standards",
+            "in": "query",
+            "description": "Browser-style layout (block and inline flow, default margins, list markers). Default: block elements are flex columns.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -150,6 +159,11 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "standards": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Browser-style layout (block and inline flow, default margins, list markers)."
                   }
                 }
               }

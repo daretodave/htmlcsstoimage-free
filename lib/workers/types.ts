@@ -24,6 +24,8 @@ declare interface RenderOptions {
   frameCount?: number;
   /** CSS color behind the image. GIF/video default white. */
   background?: string;
+  /** Browser-style layout: block and inline flow, default margins, list markers. Default false (block elements are flex columns). */
+  standards?: boolean;
 }
 
 /** What ctx.render() returns. Return it from your function to answer the request. */

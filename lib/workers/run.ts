@@ -31,6 +31,7 @@ export function cleanRender(o: any): Record<string, any> {
   set('width', num(o.width, 16, 4000, 'width')); set('height', num(o.height, 16, 4000, 'height')); set('scale', num(o.scale, 0.25, 4, 'scale'));
   set('duration', num(o.duration, 0.1, 6, 'duration')); set('fps', num(o.fps, 1, 30, 'fps')); set('frameCount', num(o.frameCount, 2, 60, 'frameCount'));
   if (o.background !== undefined) { const b = String(o.background); if (!/^[#\w(),.%\s-]{1,64}$/.test(b)) throw new Error('background must be a CSS color.'); out.background = b; }
+  if (o.standards === true) out.standards = true;
   if ((out.width ?? 1200) * (out.height ?? 630) * (out.scale ?? 1) ** 2 > 16_000_000) throw new Error('That image is too large (16 megapixels max).');
   return out;
 }

@@ -80,4 +80,26 @@ for (const format of ['mp4', 'webm']) {
   assert.equal(type, format === 'mp4' ? 'video/mp4' : 'video/webm');
   assert.ok(format === 'mp4' ? body.subarray(4, 8).toString() === 'ftyp' : body[0] === 0x1a && body[1] === 0x45, format + ' container signature');
 }
+// CSS the engine gained with the conformance work: each case checks a pixel that is only right when the feature is really applied.
+{
+  const at = async (opts, x, y) => { const { png } = await renderPng({ width: 200, height: 100, background: '#ffffff', ...opts }); const d = decodePng(png); const w = d.width ?? d.w, px = d.data ?? d.rgba ?? d.px; const i = (y * w + x) * 4; return [px[i], px[i + 1], px[i + 2]]; };
+  const near = (p, q, t = 24) => p.every((v, i) => Math.abs(v - q[i]) <= t);
+  // grid: second column of a 2-column grid is blue (flex-column fallback would put it below, off the sampled spot)
+  assert.ok(near(await at({ html: '<div style="display:grid;grid-template-columns:1fr 1fr;height:100%"><div style="background:#f00"></div><div style="background:#00f"></div></div>' }, 150, 50), [0, 0, 255]), 'display:grid lays out columns');
+  // calc()
+  assert.ok(near(await at({ html: '<div style="width:calc(50% + 50px);height:100px;background:#0a0"></div>' }, 140, 50), [0, 170, 0]) && near(await at({ html: '<div style="width:calc(50% + 50px);height:100px;background:#0a0"></div>' }, 170, 50), [255, 255, 255]), 'calc() widths');
+  // inline <svg>
+  assert.ok(near(await at({ html: '<svg width="200" height="100" viewBox="0 0 200 100"><circle cx="100" cy="50" r="40" fill="#e11d48"/></svg>' }, 100, 50), [225, 29, 72]), 'inline svg draws');
+  // ::before content box
+  assert.ok(near(await at({ html: '<div class="b"></div>', css: '.b{display:flex}.b::before{content:"";width:200px;height:100px;background:#7c3aed}' }, 100, 50), [124, 58, 237]), '::before generates a box');
+  // clip-path
+  assert.ok(near(await at({ html: '<div style="width:200px;height:100px;background:#111;clip-path:circle(40px at 100px 50px)"></div>' }, 5, 5), [255, 255, 255]), 'clip-path clips');
+  // conic gradient: right side red-ish quadrant vs left side blue
+  assert.ok(near(await at({ html: '<div style="width:200px;height:100px;background:conic-gradient(#f00 0 25%,#0f0 0 50%,#00f 0 75%,#ff0 0)"></div>' }, 190, 10), [255, 0, 0]), 'conic-gradient');
+  // standards mode: body gets its 8px margin and a block div fills the width; default mode has no margin
+  const std = { html: '<div style="height:40px;background:#f00"></div>' };
+  assert.ok(near(await at({ ...std, standards: true }, 3, 3), [255, 255, 255]) && near(await at({ ...std, standards: true }, 100, 20), [255, 0, 0]), 'standards mode applies the browser body margin');
+  assert.ok(near(await at(std, 3, 3), [255, 0, 0]), 'default mode is unchanged (no body margin)');
+  assert.ok(near(await at({ ...std, standards: '1' }, 3, 3), [255, 255, 255]), 'standards accepts "1" from a query string');
+}
 console.log('engine tests ok');

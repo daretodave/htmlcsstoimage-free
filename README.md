@@ -307,16 +307,23 @@ Sign in at [/dashboard](https://hcf.kit.dave.blue/dashboard) with GitHub or Goog
 
 ## 🎨 What CSS works
 
-Rendering is done by [Sumi](https://github.com/daretodave/sumi), a Rust HTML/CSS renderer compiled to WebAssembly, not a browser. That's why it's fast and free, and why it supports a *subset*:
+Rendering is done by [Sumi](https://github.com/daretodave/sumi), a Rust HTML/CSS renderer compiled to WebAssembly, not a browser. It started as a small subset. It now covers most static CSS and is checked against real Chrome: 282 of 312 comparison snippets render within 1% of Chrome's pixels.
 
-| ✅ Works | ❌ Doesn't |
+| ✅ Works | ⏳ Not yet |
 |---|---|
-| flexbox, absolute positioning | real CSS grid (falls back to flex), `float` |
-| gradients, shadows, borders, radius | `calc()`, `::before`/`:hover`-style pseudo-elements and classes |
-| transforms, opacity, text styling, ellipsis | media queries, JavaScript, filters |
-| remote `<img>` / `background-image` (PNG, JPEG, WebP, GIF) | inline `<svg>` and SVG images, list markers, custom web fonts (Inter 400/700 bundled) |
+| flexbox, **CSS grid**, absolute / fixed positioning | JavaScript |
+| `calc()`, `min()`, `max()`, `clamp()`, modern units and colors (`oklch`, `color-mix()`) | CSS animations and transitions (use `{{t}}` for GIF / video) |
+| `@media`, `@supports`, `@layer`, `@container` (against the image size), custom properties | `float`, tables, multi-column layout |
+| `::before` / `::after` with counters, `:not()`, `:is()`, `:has()`, `:nth-child()`, attribute operators | native form controls |
+| linear, radial and **conic** gradients, `background-clip: text`, blend modes | WOFF2 and remote web fonts (Inter 400/700 bundled) |
+| `filter`, `backdrop-filter`, `clip-path`, masks, shadows | color emoji |
+| every border style, `border-image`, `outline`, 2D and **3D transforms** | automatic hyphenation, vertical text |
+| inline `<svg>` and SVG images, `@font-face` with embedded fonts, `text-wrap: balance`, text stroke | subgrid |
+| remote `<img>` / `background-image` (PNG, JPEG, WebP, GIF) | |
 
-Selectors in `<style>`: tag, `.class`, `#id`, `[attr]`, `:first-child`/`:last-child`, lists, descendant, child and sibling combinators.
+**Layout mode.** By default every block element is a flex column, so existing templates keep rendering the same. Pass `standards=1` for browser semantics: block and inline flow, default margins, margin collapsing, list markers and inline elements with padding and borders.
+
+This describes the hosted API, the MCP server and Workers. The in-browser build (`/lib/hcf`) is still on the previous engine until its next release.
 
 ### Differences from the previous renderer
 

@@ -10,6 +10,8 @@ export interface RenderOptions {
   scale?: number;
   /** CSS color painted behind the content (default transparent; GIF default white). */
   background?: string;
+  /** Browser semantics: user-agent stylesheet, block layout with margin collapsing, inline formatting. Default false. */
+  standards?: boolean;
   /** Alias of `background`. */
   bg?: string;
 }

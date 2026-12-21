@@ -27,10 +27,10 @@ OTHER RECIPES
 
 TIPS: set width/height (1200x630 for OG/PR, 1080x1080 for social squares). Give every multi-child element display:flex. Always show the user the rendered image and the URL.`;
 
-const CSS_SUPPORT = `The renderer supports a CSS subset (it is not a browser).
-WORKS: flexbox (display:flex, flex-direction, justify-content, align-items, gap, flex-wrap), position relative/absolute, width/height/padding/margin, linear/radial gradients, box-shadow, border, border-radius, transform, opacity, overflow:hidden, font-size/weight/style, line-height, letter-spacing, text-align, text-shadow, text-overflow, remote <img src> and background-image URLs (PNG, JPEG, WebP, GIF).
-DOES NOT WORK: real CSS grid (falls back to flex), float, calc(), ::before/::after and :hover, media queries, JavaScript, inline <svg> and SVG images, list markers, custom web fonts (Inter 400/700 is bundled), emoji glyphs.
-RULES: elements with several children need display:flex (block elements default to flex column); set height:100% on a root element to fill a fixed height; selectors in <style>/css: tag, .class, #id, lists, descendant and child combinators.
+const CSS_SUPPORT = `The renderer is not a browser, but most static CSS works (it is checked against real Chrome).
+WORKS: flexbox; CSS grid (templates, areas, repeat(), minmax(), auto-flow); position relative/absolute/fixed; calc()/min()/max()/clamp(); modern colors (hsl, oklch, color-mix()); custom properties; @media/@supports/@container against the image size; selectors incl. :not() :is() :has() :nth-child() and attribute operators; ::before/::after with content and counters; linear/radial/conic gradients; background-clip:text; blend modes; filter and backdrop-filter; clip-path; masks; box-shadow/text-shadow; all border styles, border-image, outline; 2D and 3D transforms; inline <svg> and SVG images; @font-face with data: fonts; text-wrap:balance; text decorations and stroke; remote <img src> and background-image URLs (PNG, JPEG, WebP, GIF).
+DOES NOT WORK YET: JavaScript; CSS animations/transitions/@keyframes (use the GIF placeholders); float; tables; multi-column; native form controls; WOFF2 and remote web fonts (Inter 400/700 is bundled); emoji glyphs; :hover and other user-state pseudo-classes never match.
+RULES: by default block elements are flex columns, so give containers with several children display:flex or display:grid; pass standards:true for browser-style block and inline flow (default margins, list markers, margin collapsing); set height:100% on a root element to fill a fixed height.
 GIF: {{t}} (0..1), {{i}}, {{n}} placeholders plus math: + - * / % ( ) sin cos abs round floor ceil sqrt min max pi.`;
 
 const props = {
@@ -45,8 +45,8 @@ const TOOLS = [
   { name: 'render_template', description: 'Render a built-in template (pr-banner, og-card, quote, stat, or a saved id) with values. Best way to make polished PR/OG/social images fast. Returns the image and a permanent URL to embed.',
     inputSchema: { type: 'object', required: ['template'], properties: { template: { type: 'string', description: 'Template id, e.g. "pr-banner".' }, values: { type: 'object', additionalProperties: { type: 'string' }, description: 'Template variables, e.g. {"title":"...","repo":"acme/web","number":"42","additions":"120","deletions":"8","author":"octocat"}' }, width: props.width, height: props.height } }, annotations: RO },
   { name: 'list_templates', description: 'List built-in templates with their variables and defaults.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
-  { name: 'render_image', description: 'Render custom HTML/CSS to a PNG. Returns the image plus a permanent URL. CSS subset: call css_support first.',
-    inputSchema: { type: 'object', required: ['html'], properties: { ...props, scale: { type: 'number', minimum: 0.25, maximum: 4 }, background: { type: 'string', description: 'CSS color. Default transparent.' } } }, annotations: RO },
+  { name: 'render_image', description: 'Render custom HTML/CSS to a PNG. Returns the image plus a permanent URL. Most static CSS works; call css_support for the short list of gaps.',
+    inputSchema: { type: 'object', required: ['html'], properties: { ...props, scale: { type: 'number', minimum: 0.25, maximum: 4 }, background: { type: 'string', description: 'CSS color. Default transparent.' }, standards: { type: 'boolean', description: 'Browser-style block and inline layout with default margins and list markers. Default false (block elements are flex columns).' } } }, annotations: RO },
   { name: 'render_gif', description: 'Render an animated GIF from HTML/CSS using {{t}} (0..1), {{i}}, {{n}} placeholders and math like {{ t*360 }}. Or pass frames: an array of HTML strings. Max 60 frames, 1000px.',
     inputSchema: { type: 'object', properties: { ...props, frames: { type: 'array', items: { type: 'string' }, description: 'Explicit HTML per frame (alternative to {{t}}).' }, frameCount: { type: 'integer', minimum: 2, maximum: 60, description: 'Default 24.' }, fps: { type: 'integer', minimum: 1, maximum: 30, description: 'Default 12.' }, background: { type: 'string', description: 'GIF has no alpha; default #ffffff.' } } }, annotations: RO },
   { name: 'url_card', description: 'Make a browser-window preview card of any public web page from its title, description and og:image. Not a pixel screenshot. Returns the image plus a URL.',
@@ -69,7 +69,7 @@ const PROMPTS = [
 ];
 
 const urlFor = (a: any, format = 'png') => {
-  const q = new URLSearchParams({ html: a.html, ...(a.css ? { css: a.css } : {}), ...(a.width ? { width: String(a.width) } : {}), ...(a.height ? { height: String(a.height) } : {}), ...(a.scale ? { scale: String(a.scale) } : {}), ...(a.background ? { background: a.background } : {}), ...(format !== 'png' ? { format } : {}) });
+  const q = new URLSearchParams({ html: a.html, ...(a.css ? { css: a.css } : {}), ...(a.width ? { width: String(a.width) } : {}), ...(a.height ? { height: String(a.height) } : {}), ...(a.scale ? { scale: String(a.scale) } : {}), ...(a.background ? { background: a.background } : {}), ...(a.standards ? { standards: '1' } : {}), ...(format !== 'png' ? { format } : {}) });
   return `${O()}/api/render?${q}`;
 };
 const img = (body: Buffer, mimeType: string, text: string) => ({ content: [{ type: 'image', data: body.toString('base64'), mimeType }, { type: 'text', text }] });
