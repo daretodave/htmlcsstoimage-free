@@ -307,27 +307,32 @@ Sign in at [/dashboard](https://hcf.kit.dave.blue/dashboard) with GitHub or Goog
 
 ## 🎨 What CSS works
 
-Rendering is done by [Sumi](https://github.com/daretodave/sumi), a Rust HTML/CSS renderer compiled to WebAssembly, not a browser. It started as a small subset. It now covers most static CSS and is checked against real Chrome: 282 of 312 comparison snippets render within 1% of Chrome's pixels.
+Rendering is done by [Sumi](https://github.com/daretodave/sumi), a Rust HTML/CSS renderer compiled to WebAssembly, not a browser. It started as a small subset. It now covers most static CSS and is checked against real Chrome: 650 of 700 comparison snippets come out within 1% of Chrome when only the layout counts (443 when every pixel does, text smoothing included).
 
 | ✅ Works | ⏳ Not yet |
 |---|---|
 | flexbox, **CSS grid**, absolute / fixed positioning | JavaScript |
-| `calc()`, `min()`, `max()`, `clamp()`, modern units and colors (`oklch`, `color-mix()`) | CSS animations and transitions (use `{{t}}` for GIF / video) |
-| `@media`, `@supports`, `@layer`, `@container` (against the image size), custom properties | `float`, tables, multi-column layout |
-| `::before` / `::after` with counters, `:not()`, `:is()`, `:has()`, `:nth-child()`, attribute operators | native form controls |
-| linear, radial and **conic** gradients, `background-clip: text`, blend modes | WOFF2 and remote web fonts (Inter 400/700 bundled) |
-| `filter`, `backdrop-filter`, `clip-path`, masks, shadows | color emoji |
-| every border style, `border-image`, `outline`, 2D and **3D transforms** | automatic hyphenation, vertical text |
-| inline `<svg>` and SVG images, `@font-face` with embedded fonts, `text-wrap: balance`, text stroke | subgrid |
+| **inline layout**: `inline-block`, badges, icons and form controls in a line of text, `vertical-align`, ellipsis | CSS transitions |
+| **form controls** (checkbox, radio, input, select, button, progress...), tables, multi-column, `float` (with `standards=1`) | web fonts from a URL (Inter 400/700 bundled) |
+| `calc()`, `min()`, `max()`, `clamp()`, modern units and colors (`oklch`, `color-mix()`) | color emoji |
+| `@media` (against the image size), `@supports`, `@layer`, `@container`, custom properties, nesting | automatic hyphenation, vertical text |
+| `::before` / `::after` with counters, `:not()`, `:is()`, `:has()`, `:nth-child()`, attribute operators | subgrid |
+| linear, radial and **conic** gradients, `background-clip: text`, blend modes | |
+| `filter`, `backdrop-filter`, `clip-path`, masks, shadows | |
+| every border style, `border-image`, `outline`, 2D and **3D transforms** | |
+| inline `<svg>` and SVG images, `@font-face` with embedded fonts, `text-wrap: balance`, text stroke | |
+| `@keyframes`, sampled per frame of a GIF or video | |
 | remote `<img>` / `background-image` (PNG, JPEG, WebP, GIF) | |
 
-**Layout mode.** By default every block element is a flex column, so existing templates keep rendering the same. Pass `standards=1` for browser semantics: block and inline flow, default margins, margin collapsing, list markers and inline elements with padding and borders.
+**Layout mode.** By default block elements are stacked like a flex column. Text, images next to it, inline elements and form controls flow in lines, as in a browser (and as there, `width` and `height` do nothing on `display: inline`: use `inline-block`). Pass `standards=1` for browser-style block layout: the body margin, margin collapsing, list markers and `float`.
+
+**Upgrading from hcf 0.2.** `inline-block` elements, badges and images next to text used to be stacked. They now stand in the line, and tables and form controls are drawn. Templates built with flexbox or grid look the same. The [Sumi 0.3.0 notes](https://github.com/daretodave/sumi/releases/tag/v0.3.0) list every change.
 
 This describes the hosted API, the MCP server and Workers. The in-browser build (`/lib/hcf`) is still on the previous engine until its next release.
 
 ### Differences from the previous renderer
 
-Sumi is the one engine everywhere (server, CLI, browser). Output is not pixel-identical: text anti-aliasing differs slightly and auto heights can differ by 1-2 px. Intentional changes: `format=svg` returns an SVG that embeds the PNG (no vector output); inline `<svg>` and SVG images are not drawn; `<ol>`/`<ul>` markers are not drawn; spaces between inline tags are kept; the full Inter font is used (arrows and other symbols render); GIF/MP4 go through the same renderer; `npm run test` compares against the old outputs in `test/baseline`.
+Sumi is the one engine everywhere (server, CLI, browser). Output is not pixel-identical: text anti-aliasing differs slightly and auto heights can differ by 1-2 px. Intentional changes: `format=svg` returns an SVG that embeds the PNG (no vector output); `<ol>`/`<ul>` markers are drawn with `standards=1` only; spaces between inline tags are kept; the full Inter font is used (arrows and other symbols render); GIF/MP4 go through the same renderer; `npm run test` compares against the old outputs in `test/baseline`.
 
 ## 🗂 Layout
 

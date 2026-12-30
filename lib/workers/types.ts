@@ -4,7 +4,7 @@ export const CTX_DTS = `/** What a Worker is handed on every run. Nothing else e
 declare type Format = 'png' | 'gif' | 'mp4' | 'webm' | 'svg';
 
 declare interface RenderOptions {
-  /** HTML markup to draw (a CSS subset, not a browser: flexbox yes, grid/float/calc no). Max 200 KB with css. */
+  /** HTML markup to draw. Not a browser, but most static CSS works: flexbox, grid, tables, boxes and form controls in a line of text, filters, SVG. No JavaScript. Max 200 KB with css. */
   html: string;
   /** Extra CSS. */
   css?: string;
@@ -16,7 +16,7 @@ declare interface RenderOptions {
   scale?: number;
   /** Output format. Default: the extension of the URL that was called (ctx.format). */
   format?: Format;
-  /** Video/GIF length in seconds (video default 3, max 6). Use {{t}} (0..1), {{i}}, {{n}}, {{s}} and math in html/css. */
+  /** Video/GIF length in seconds (video default 3, max 6). Animate with CSS @keyframes, or with {{t}} (0..1), {{i}}, {{n}}, {{s}} and math in html/css. */
   duration?: number;
   /** Frames per second, 1-30. */
   fps?: number;
@@ -24,7 +24,7 @@ declare interface RenderOptions {
   frameCount?: number;
   /** CSS color behind the image. GIF/video default white. */
   background?: string;
-  /** Browser-style layout: block and inline flow, default margins, list markers. Default false (block elements are flex columns). */
+  /** Browser-style block layout: body margin, margin collapsing, list markers, float. Default false (block elements are stacked like a flex column). */
   standards?: boolean;
 }
 

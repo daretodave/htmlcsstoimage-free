@@ -21,16 +21,16 @@ OTHER RECIPES
 - Social/OG card for a blog post or page: render_template "og-card" (title, subtitle, site).
 - Quote card: "quote". Big number for a dashboard or changelog: "stat". Call list_templates to see all variables.
 - Preview of a web page: url_card (a styled browser-window card built from the page's title, description and og:image. It is not a pixel screenshot).
-- Custom design: write HTML+CSS yourself and call render_image (PNG) or render_svg. Call css_support first, because this is not a browser: flexbox yes, real grid/float/calc no.
+- Custom design: write HTML+CSS yourself and call render_image (PNG) or render_svg. Call css_support first: this is not a browser, but most static CSS works.
 - Animation: render_gif with {{t}} (0..1 progress), {{i}}, {{n}} placeholders and math like {{ t*360 }} or {{ sin(t*6.283)*20 }}. Keep it to about 24 frames.
 - When you only need a link (README, email, markdown), use get_image_url or the URL from a render tool. Do not paste base64.
 
-TIPS: set width/height (1200x630 for OG/PR, 1080x1080 for social squares). Give every multi-child element display:flex. Always show the user the rendered image and the URL.`;
+TIPS: set width/height (1200x630 for OG/PR, 1080x1080 for social squares). Put boxes side by side with display:flex or display:grid, and leave text with inline tags as it is. Always show the user the rendered image and the URL.`;
 
 const CSS_SUPPORT = `The renderer is not a browser, but most static CSS works (it is checked against real Chrome).
-WORKS: flexbox; CSS grid (templates, areas, repeat(), minmax(), auto-flow); position relative/absolute/fixed; calc()/min()/max()/clamp(); modern colors (hsl, oklch, color-mix()); custom properties; @media/@supports/@container against the image size; selectors incl. :not() :is() :has() :nth-child() and attribute operators; ::before/::after with content and counters; linear/radial/conic gradients; background-clip:text; blend modes; filter and backdrop-filter; clip-path; masks; box-shadow/text-shadow; all border styles, border-image, outline; 2D and 3D transforms; inline <svg> and SVG images; @font-face with data: fonts; text-wrap:balance; text decorations and stroke; remote <img src> and background-image URLs (PNG, JPEG, WebP, GIF).
-DOES NOT WORK YET: JavaScript; CSS animations/transitions/@keyframes (use the GIF placeholders); float; tables; multi-column; native form controls; WOFF2 and remote web fonts (Inter 400/700 is bundled); emoji glyphs; :hover and other user-state pseudo-classes never match.
-RULES: by default block elements are flex columns, so give containers with several children display:flex or display:grid; pass standards:true for browser-style block and inline flow (default margins, list markers, margin collapsing); set height:100% on a root element to fill a fixed height.
+WORKS: flexbox; CSS grid (templates, areas, repeat(), minmax(), auto-flow); text with inline-block, inline-flex and padded inline elements in the line, vertical-align, ellipsis, line-clamp; tables; float (with standards:true); icons and images next to text; multi-column; form controls (checkbox, radio, input, select, button, progress...); @keyframes, sampled per frame of a GIF or video; position relative/absolute/fixed; calc()/min()/max()/clamp(); modern colors (hsl, oklch, color-mix()); custom properties; @media (against the image size), @supports, @container; selectors incl. :not() :is() :has() :nth-child() and attribute operators; ::before/::after with content and counters; linear/radial/conic gradients; background-clip:text; blend modes; filter and backdrop-filter; clip-path; masks; box-shadow/text-shadow; all border styles, border-image, outline; 2D and 3D transforms; inline <svg> and SVG images; @font-face with data: fonts (WOFF2 too); CSS nesting; text-wrap:balance; text decorations and stroke; remote <img src> and background-image URLs (PNG, JPEG, WebP, GIF).
+DOES NOT WORK YET: JavaScript; CSS transitions; web fonts from a URL (Inter 400/700 is bundled); emoji glyphs; :hover and other user-state pseudo-classes never match.
+RULES: by default block elements are stacked like a flex column, so put boxes side by side with display:flex or display:grid; width and height do nothing on display:inline, use inline-block; pass standards:true for browser-style block layout (body margin, margin collapsing, list markers, float); set height:100% on a root element to fill a fixed height.
 GIF: {{t}} (0..1), {{i}}, {{n}} placeholders plus math: + - * / % ( ) sin cos abs round floor ceil sqrt min max pi.`;
 
 const props = {
@@ -38,6 +38,7 @@ const props = {
   css: { type: 'string', description: 'Optional extra CSS.' },
   width: { type: 'integer', minimum: 16, maximum: 4000, description: 'Pixels. Default 1200.' },
   height: { type: 'integer', minimum: 16, maximum: 4000, description: 'Pixels. Default: auto.' },
+  standards: { type: 'boolean', description: 'Browser-style block layout: body margin, margin collapsing, list markers, float. Default false (block elements are stacked like a flex column).' },
 };
 const RO = { readOnlyHint: true, openWorldHint: false };
 
@@ -46,7 +47,7 @@ const TOOLS = [
     inputSchema: { type: 'object', required: ['template'], properties: { template: { type: 'string', description: 'Template id, e.g. "pr-banner".' }, values: { type: 'object', additionalProperties: { type: 'string' }, description: 'Template variables, e.g. {"title":"...","repo":"acme/web","number":"42","additions":"120","deletions":"8","author":"octocat"}' }, width: props.width, height: props.height } }, annotations: RO },
   { name: 'list_templates', description: 'List built-in templates with their variables and defaults.', inputSchema: { type: 'object', properties: {} }, annotations: RO },
   { name: 'render_image', description: 'Render custom HTML/CSS to a PNG. Returns the image plus a permanent URL. Most static CSS works; call css_support for the short list of gaps.',
-    inputSchema: { type: 'object', required: ['html'], properties: { ...props, scale: { type: 'number', minimum: 0.25, maximum: 4 }, background: { type: 'string', description: 'CSS color. Default transparent.' }, standards: { type: 'boolean', description: 'Browser-style block and inline layout with default margins and list markers. Default false (block elements are flex columns).' } } }, annotations: RO },
+    inputSchema: { type: 'object', required: ['html'], properties: { ...props, scale: { type: 'number', minimum: 0.25, maximum: 4 }, background: { type: 'string', description: 'CSS color. Default transparent.' } } }, annotations: RO },
   { name: 'render_gif', description: 'Render an animated GIF from HTML/CSS using {{t}} (0..1), {{i}}, {{n}} placeholders and math like {{ t*360 }}. Or pass frames: an array of HTML strings. Max 60 frames, 1000px.',
     inputSchema: { type: 'object', properties: { ...props, frames: { type: 'array', items: { type: 'string' }, description: 'Explicit HTML per frame (alternative to {{t}}).' }, frameCount: { type: 'integer', minimum: 2, maximum: 60, description: 'Default 24.' }, fps: { type: 'integer', minimum: 1, maximum: 30, description: 'Default 12.' }, background: { type: 'string', description: 'GIF has no alpha; default #ffffff.' } } }, annotations: RO },
   { name: 'url_card', description: 'Make a browser-window preview card of any public web page from its title, description and og:image. Not a pixel screenshot. Returns the image plus a URL.',

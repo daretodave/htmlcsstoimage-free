@@ -12,6 +12,11 @@ export interface RenderOptions {
   background?: string;
   /** Browser semantics: user-agent stylesheet, block layout with margin collapsing, inline formatting. Default false. */
   standards?: boolean;
+  /**
+   * Seconds at which CSS animations (`@keyframes`) are sampled. Omit to show the base styles; a GIF then samples frame `i`
+   * at `i / fps`. Needs a wasm built with `css-animation` (see `features()`), ignored otherwise.
+   */
+  time?: number;
   /** Alias of `background`. */
   bg?: string;
 }
@@ -62,6 +67,10 @@ export interface SumiApi {
   readonly version: string;
   /** Size of the loaded `.wasm` in bytes (0 before the first render). */
   readonly wasmSize: number;
+  /** Engine tier of the loaded wasm. */
+  tier(): Promise<'slim' | 'full' | 'max'>;
+  /** Optional engine features compiled into the loaded wasm, e.g. `['forms', 'table']`. Empty for the slim build. */
+  features(): Promise<string[]>;
   init(options?: InitOptions): Promise<SumiApi>;
   addFont(name: string, source: string | Uint8Array | ArrayBuffer, options?: { weight?: number; italic?: boolean }): Promise<void>;
   /** PNG bytes. */
@@ -75,7 +84,7 @@ export interface SumiApi {
   renderGif(html: string, options?: GifOptions): Promise<Uint8Array>;
   /** Computed box tree (absolute CSS px). */
   layout(html: string, options?: RenderOptions): Promise<any>;
-  /** Parse `?html=..&css=..&width=..&height=..&scale=..&bg=..` (also `fps`, `frameCount`, `loop`, `format=gif`). */
+  /** Parse `?html=..&css=..&width=..&height=..&scale=..&bg=..` (also `time`, `fps`, `frameCount`, `loop`, `format=gif`). */
   parseQuery(query: string): ParsedQuery;
   /** Render a query string to a data URL (PNG, or GIF for animation queries). `extra` overrides parsed options. */
   fromQuery(query: string, extra?: GifOptions): Promise<string>;
@@ -97,6 +106,8 @@ export const hydrate: SumiApi['hydrate'];
 export const parseQuery: SumiApi['parseQuery'];
 export const addFont: SumiApi['addFont'];
 export const layout: SumiApi['layout'];
+export const tier: SumiApi['tier'];
+export const features: SumiApi['features'];
 
 declare global {
   /** Set `window.SUMI_NO_AUTO = true` before loading sumi.js to disable auto-hydration. */

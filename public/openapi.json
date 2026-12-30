@@ -85,7 +85,7 @@
           {
             "name": "standards",
             "in": "query",
-            "description": "Browser-style layout (block and inline flow, default margins, list markers). Default: block elements are flex columns.",
+            "description": "Browser-style block layout (body margin, margin collapsing, list markers, float). Default: block elements are stacked like a flex column.",
             "schema": {
               "type": "boolean",
               "default": false
@@ -163,7 +163,7 @@
                   "standards": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Browser-style layout (block and inline flow, default margins, list markers)."
+                    "description": "Browser-style block layout (body margin, margin collapsing, list markers, float)."
                   }
                 }
               }

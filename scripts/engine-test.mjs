@@ -101,5 +101,50 @@ for (const format of ['mp4', 'webm']) {
   assert.ok(near(await at({ ...std, standards: true }, 3, 3), [255, 255, 255]) && near(await at({ ...std, standards: true }, 100, 20), [255, 0, 0]), 'standards mode applies the browser body margin');
   assert.ok(near(await at(std, 3, 3), [255, 0, 0]), 'default mode is unchanged (no body margin)');
   assert.ok(near(await at({ ...std, standards: '1' }, 3, 3), [255, 255, 255]), 'standards accepts "1" from a query string');
+
+  // Form controls and boxes in a line of text, in the default mode. The marker box shows where the line goes on.
+  const marker = '<b style="display:inline-block;width:20px;height:14px;background:#00f"></b>';
+  const row = async (opts) => { const { png } = await renderPng({ width: 200, height: 60, background: '#ffffff', css: 'body{margin:0}', ...opts }); const d = decodePng(png); const px = (x, y) => [...d.px.subarray((y * d.w + x) * 4, (y * d.w + x) * 4 + 3)]; const box = (c) => { let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) if (near(px(x, y), c, 3)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } return x1 < 0 ? null : { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }; }; return { px, box }; };
+  const ACCENT = [0, 117, 255], BLUE = [0, 0, 255], RED = [255, 0, 0];
+  const beside = (a, b) => a && b && b.x0 > a.x0 + a.w - 1 && b.y0 < a.y0 + a.h && a.y0 < b.y0 + b.h;
+  const check = await row({ html: `<div><input type="checkbox" checked /> ${marker}</div>` });
+  assert.ok(beside(check.box(ACCENT), check.box(BLUE)), 'a real checkbox draws, and the text goes on beside it');
+  assert.deepEqual([check.box(ACCENT).w, check.box(ACCENT).h], [13, 13], 'the checkbox has its default size');
+  const cls = '.checkbox{display:inline;width:14px;height:14px;margin:4px 0 0 4px;background-color:#fff;border-radius:3px}';
+  const styled = await row({ html: `<div><input type="checkbox" class="checkbox" checked /> ${marker}</div>`, css: 'body{margin:0}' + cls });
+  assert.ok(beside(styled.box(ACCENT), styled.box(BLUE)), 'a background on a checkbox does not wipe out its native look');
+  for (const tag of ['p', 'span', 'div']) {
+    const r = await row({ html: `<div><${tag} class="box"></${tag}> ${marker}</div>`, css: 'body{margin:0}.box{display:inline-block;width:14px;height:14px;margin:0;background:#f00}' });
+    assert.ok(beside(r.box(RED), r.box(BLUE)), `an empty inline-block <${tag}> stays on the line`);
+    assert.deepEqual([r.box(RED).w, r.box(RED).h], [14, 14], `an empty inline-block <${tag}> has its CSS size`);
+  }
+  const inline = await row({ html: `<div>a <p style="display:inline">b</p> ${marker}</div>` });
+  assert.ok(inline.box(BLUE).y0 < 16, 'display:inline on a <p> does not break the line');
+  const linked = await row({ html: `<a href="#"><img width="20" height="20" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='red'/%3E%3C/svg%3E"></a>` });
+  assert.ok(linked.box(RED)?.w >= 18, 'an image inside a link draws');
+  const input = await row({ html: '<input type="text" value="x" style="font-family:Inter">' });
+  assert.ok(input.box([118, 118, 118])?.w > 100, 'a text field has its default border and width');
+  const table = await row({ html: '<table style="border-spacing:0"><tr><td style="width:30px;height:20px;padding:0;background:#f00"></td><td style="width:30px;height:20px;padding:0;background:#00f"></td></tr></table>' });
+  assert.ok(beside(table.box(RED), table.box(BLUE)), 'table cells stand side by side');
+  // Used to take minutes: every level of nesting doubled the time.
+  const t0 = performance.now();
+  await renderPng({ html: '<b>'.repeat(300) + 'deep' + '</b>'.repeat(300), width: 200, height: 60, standards: true });
+  assert.ok(performance.now() - t0 < 5000, 'deeply nested inline tags stay fast');
+}
+// @keyframes: sampled at the time of each frame, in GIFs and in videos; a still shows the base styles
+{
+  const ff = (await import('@ffmpeg-installer/ffmpeg')).default.path;
+  const dir = mkdtempSync(join(tmpdir(), 'hcf-kf-'));
+  const html = '<div style="height:100%;background:#fff"><div class="bar"></div></div>', css = '.bar{width:20px;height:40px;background:#f00;animation:grow 1s linear infinite}@keyframes grow{from{width:20px}to{width:160px}}';
+  const width = (f) => { let n = 0; for (let x = 0; x < f.w; x++) if (f.px[x * 4] > 180 && f.px[x * 4 + 1] < 90) n++; return n; };
+  for (const format of ['gif', 'mp4']) {
+    const { body } = await renderImage({ html, css, format, width: 160, height: 40, fps: 4, frameCount: 4, duration: 1 });
+    writeFileSync(join(dir, 'a.' + format), body);
+    execFileSync(ff, ['-v', 'error', '-i', join(dir, 'a.' + format), '-vsync', '0', join(dir, format + '-%d.png')]);
+    const w = [1, 2, 3, 4].map((i) => width(decodePng(readFileSync(join(dir, `${format}-${i}.png`)))));
+    assert.ok(w.every((v, i) => Math.abs(v - (20 + 35 * i)) <= 3), `${format}: the bar should grow 20, 55, 90, 125, got ${w}`);
+  }
+  assert.equal(width(decodePng((await renderPng({ html, css, width: 160, height: 40 })).png)), 20, 'a still shows the base styles');
+  rmSync(dir, { recursive: true, force: true });
 }
 console.log('engine tests ok');

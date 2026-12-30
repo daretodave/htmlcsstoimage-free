@@ -9,7 +9,7 @@
  *   <img data-sumi="?html=<h1>Hi</h1>&width=600&height=300">
  */
 
-// ---- wasm-bindgen glue (generated; see scripts/build-cdn.mjs) ------------------------------
+// ---- wasm-bindgen glue (generated; see wasm/tools/build.mjs) ------------------------------
 function loadGlue() {
 /**
  * Registers a TTF/OTF face under the CSS family `name`. The first family added becomes the default
@@ -33,6 +33,17 @@ function addFont(name, data, weight, italic) {
         throw e;
     }
     wasm.addFont(ptr0, len0, ptr1, len1, val3, isLikeNone(italic) ? 0xFFFFFF : italic ? 1 : 0);
+}
+
+/**
+ * Optional engine features compiled into this wasm (empty for the slim build).
+ * @returns {string[]}
+ */
+function features() {
+    const ret = wasm.features();
+    var v1 = getArrayJsValueFromWasm0(ret[0], ret[1]);
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
 }
 
 /**
@@ -127,6 +138,23 @@ function renderPng(html, opts) {
     wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
     return v2;
 }
+
+/**
+ * Engine tier of this wasm: "slim", "full" or "max".
+ * @returns {string}
+ */
+function tier() {
+    let deferred1_0;
+    let deferred1_1;
+    try {
+        const ret = wasm.tier();
+        deferred1_0 = ret[0];
+        deferred1_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+    }
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
@@ -213,6 +241,17 @@ function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
     wasm.__wbindgen_externrefs.set(idx, obj);
     return idx;
+}
+
+function getArrayJsValueFromWasm0(ptr, len) {
+    ptr = ptr >>> 0;
+    const mem = getDataViewMemory0();
+    const result = [];
+    for (let i = ptr; i < ptr + 4 * len; i += 4) {
+        result.push(wasm.__wbindgen_externrefs.get(mem.getUint32(i, true)));
+    }
+    wasm.__externref_drop_slice(ptr, len);
+    return result;
 }
 
 function getArrayU8FromWasm0(ptr, len) {
@@ -438,7 +477,7 @@ async function __wbg_init_once(module_or_path) {
 }
 
 
-  return { init: initSync, addFont, fontCount, renderPng, renderDataUrl, renderGif, layoutJson };
+  return { init: initSync, addFont, fontCount, renderPng, renderDataUrl, renderGif, layoutJson, tier, features };
 }
 
 // ---- wrapper ---------------------------------------------------------------------------------
@@ -547,6 +586,12 @@ const Sumi = {
   /** Loaded wasm size in bytes (0 before the first render). */
   get wasmSize() { return wasmSize; },
 
+  /** @returns {Promise<string>} engine tier of the loaded wasm: 'slim', 'full' or 'max' */
+  tier: () => call((g) => g.tier()),
+
+  /** @returns {Promise<string[]>} optional engine features in the loaded wasm, e.g. ['forms'] ([] for the slim build) */
+  features: () => call((g) => g.features()),
+
   /** @returns {Promise<Uint8Array>} PNG bytes */
   render: (html, opts) => call((g) => g.renderPng(String(html), clean(opts))),
 
@@ -582,7 +627,7 @@ const Sumi = {
   },
 
   /**
-   * Parses `?html=...&css=...&width=...&height=...&scale=...&bg=...` (+ `fps`, `frameCount`, `loop`, `format=gif`).
+   * Parses `?html=...&css=...&width=...&height=...&scale=...&bg=...` (+ `time`, `fps`, `frameCount`, `loop`, `format=gif`).
    * Values are URL-decoded; the HTML is used as given.
    */
   parseQuery(query) {
@@ -597,6 +642,7 @@ const Sumi = {
       height: n('height') ?? n('h'),
       scale: n('scale'),
       background: p.get('bg') || p.get('background') || undefined,
+      time: n('time'),
       fps: n('fps'),
       frameCount: n('frameCount') ?? n('frames'),
       loop: p.has('loop') ? p.get('loop') !== '0' && p.get('loop') !== 'false' : undefined,
@@ -697,4 +743,4 @@ if (typeof document !== 'undefined' && !globalThis.SUMI_NO_AUTO) {
 if (typeof globalThis !== 'undefined' && !globalThis.Sumi) globalThis.Sumi = Sumi;
 
 export default Sumi;
-export const { render, toDataURL, toBlob, toCanvas, renderGif, fromQuery, init, hydrate, parseQuery, addFont, layout } = Sumi;
+export const { render, toDataURL, toBlob, toCanvas, renderGif, fromQuery, init, hydrate, parseQuery, addFont, layout, tier, features } = Sumi;

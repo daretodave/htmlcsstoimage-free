@@ -157,4 +157,6 @@ server {
   }
   die(`unknown command "${cmd}". Run with --help.`);
 }
-main().then(() => { if (!['serve'].includes(process.argv[2])) setImmediate(() => process.exit(0)); }).catch((e) => { console.error('error: ' + (e?.message ?? e)); process.exit(1); });
+// The process ends by itself; the timer is for connections that would keep it open. Leaving at once, while the engine is still being
+// compiled in the background, makes Node abort on Windows (exit code 127) when the input came from stdin.
+main().then(() => { if (!['serve'].includes(process.argv[2])) setTimeout(() => process.exit(0), 400).unref(); }).catch((e) => { console.error('error: ' + (e?.message ?? e)); process.exit(1); });

@@ -1,0 +1,17 @@
+{
+  "variant": "server",
+  "engine": "0.3.0",
+  "commit": "ccde312",
+  "features": [
+    "full",
+    "jpeg",
+    "webp"
+  ],
+  "optLevel": "3",
+  "wasmOpt": "-O3",
+  "wasmBytes": {
+    "raw": 5368254,
+    "gzip": 2010924,
+    "brotli": 1373476
+  }
+}
