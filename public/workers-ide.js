@@ -1,7 +1,7 @@
 // Workers IDE for the dashboard. Loaded on demand (the Workers tab); Monaco itself is loaded from jsDelivr only when the IDE opens.
+import { FORMATS, first, forget, load, merge, save } from './workers-inputs.js';
+
 const MONACO_BASE = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min';
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ago = (t) => { const s = Math.max(1, Math.round((Date.now() - t) / 1000)); return s < 90 ? s + 's ago' : s < 5400 ? Math.round(s / 60) + 'm ago' : s < 129600 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
 const kb = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : n >= 1e3 ? Math.round(n / 1e3) + ' KB' : n + ' B');
@@ -54,10 +54,15 @@ function loadMonaco() {
   }));
 }
 
-const EXTS = ['png', 'gif', 'mp4', 'webm', 'svg'];
+// Workers opened since the page loaded, by handle/name: code model (undo history), view (cursor, scroll), test inputs and last output. Module level, so a visit to Overview keeps them.
+const OPEN = new Map();
+const store = (() => { try { return localStorage; } catch { return null; } })(); // null when the browser blocks it: the test inputs then last as long as the page
+let modelNo = 0, unmount;
 
 export async function mount(root, { origin }) {
-  if (!$('#wk-css')) { const st = document.createElement('style'); st.id = 'wk-css'; st.textContent = CSS; document.head.appendChild(st); }
+  // only this mount's own elements: an answer that arrives after a visit to Overview must not draw into the next mount
+  const $ = (s, r = root) => r.querySelector(s), $$ = (s, r = root) => [...r.querySelectorAll(s)];
+  if (!document.getElementById('wk-css')) { const st = document.createElement('style'); st.id = 'wk-css'; st.textContent = CSS; document.head.appendChild(st); }
   // Monaco plus its TypeScript service needs a few hundred MB: phones and small tablets crash on it, so they get a pointer instead of the editor
   if (matchMedia('(max-width: 900px)').matches || (navigator.deviceMemory && navigator.deviceMemory <= 2)) {
     root.innerHTML = '<div class="card"><h2>Workers</h2><p class="note">The worker editor (Monaco, with full TypeScript IntelliSense) is too heavy for a phone, so it only loads on a larger screen. Open this page on a laptop or desktop to write and deploy workers.</p><p class="note">From anywhere you can still run them: <code>hcf worker run &lt;name&gt;</code>, or open a worker URL such as <code>/w/&lt;handle&gt;/&lt;name&gt;.png</code>. Browse shared ones in <a href="/foundry">the Foundry</a>.</p></div>';
@@ -75,6 +80,8 @@ export async function mount(root, { origin }) {
     [monaco, info, tpls] = await Promise.all([loadMonaco(), call('list'), (await fetch('/api/workers?action=templates')).json()]);
   } catch (e) { root.innerHTML = `<div class="card"><h2>Workers</h2><p class="err">${esc(e.message)}</p></div>`; return; }
   const dts = await (await fetch('/api/workers?action=types')).text();
+  if (!root.isConnected) return; // left while it was loading
+  unmount?.();
 
   // ---- TypeScript service: the Ctx types give IntelliSense, signature help (ctx.claude( ...) and hover docs ----
   const ts = monaco.languages.typescript;
@@ -82,7 +89,8 @@ export async function mount(root, { origin }) {
   ts.typescriptDefaults.setDiagnosticsOptions({ noSemanticValidation: false, noSyntaxValidation: false });
   ts.typescriptDefaults.addExtraLib(dts, 'file:///node_modules/@types/hcf-worker/index.d.ts');
 
-  const S = { workers: info.workers, handle: info.handle, remaining: info.claudeRemaining, perDay: info.claudePerDay, cur: null, models: new Map(), tab: 'test', params: [], fmt: 'png', last: null, askOut: '' };
+  const S = { workers: info.workers, handle: info.handle, remaining: info.claudeRemaining, perDay: info.claudePerDay, cur: null, tab: 'test', askOut: '' };
+  forget(store, S.handle, (n) => !S.workers.some((w) => w.name === n)); // deleted from the CLI or in another browser
 
   root.innerHTML = `
   <div class="ch" style="margin-bottom:10px"><div><h1 style="margin:0">Workers</h1><span class="note">TypeScript that makes an image, GIF or video when its URL is called. <a href="https://github.com/daretodave/htmlcsstoimage-free#workers" target="_blank" rel="noopener">Docs</a></span></div><span class="quota" id="q"></span></div>
@@ -95,12 +103,15 @@ export async function mount(root, { origin }) {
 
   const quota = () => { $('#q').innerHTML = `Claude today: <b>${S.remaining}</b> / ${S.perDay} left <span title="Shared by all your workers and Ask Claude. Resets at 00:00 UTC. A worker with its own ANTHROPIC_API_KEY secret is unmetered.">ⓘ</span>`; };
   const dirty = () => !!S.cur && (editor.getValue() !== S.cur.base || JSON.stringify(S.cur.settings) !== S.cur.baseSettings);
-  const modelFor = (key, src) => { let m = S.models.get(key); if (!m) { m = monaco.editor.createModel(src, 'typescript', monaco.Uri.parse('file:///w/' + key + '.ts')); S.models.set(key, m); } return m; };
+  // Cursor, scroll and folding. The word highlighter's part is left out: restoring it cancels its own pending run, an uncaught "Canceled" in the console
+  const view = () => { const v = editor.saveViewState(); delete v?.contributionsState['editor.contrib.wordHighlighter']; return v; };
+  // Replaces the code as one undoable edit and stays in place (setValue drops the undo history, the cursor and the scroll position)
+  const lf = (s) => s.replace(/\r\n?/g, '\n');
+  const put = (src) => { if (lf(src) === lf(editor.getValue())) return; const at = view(); editor.pushUndoStop(); editor.executeEdits('hcf', [{ range: editor.getModel().getFullModelRange(), text: src }]); editor.pushUndoStop(); editor.restoreViewState(at); };
   const flash = (msg, bad) => { const el = $('#edmsg'); el.className = 'note ' + (bad ? 'bad' : 'ok'); el.textContent = msg; if (!bad) setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 4000); };
   const marker = (line, msg) => monaco.editor.setModelMarkers(editor.getModel(), 'worker', line ? [{ severity: monaco.MarkerSeverity.Error, message: msg, startLineNumber: line, startColumn: 1, endLineNumber: line, endColumn: 1000 }] : []);
-  const guessParams = (src) => { const set = new Set(); for (const m of src.matchAll(/ctx\.params\.([A-Za-z_]\w*)|ctx\.params\[['"]([\w.-]+)['"]\]/g)) set.add(m[1] || m[2]); return [...set]; };
   const urlFor = (ext, withParams = true) => {
-    const q = withParams ? S.params.filter((p) => p.k).map((p) => encodeURIComponent(p.k) + '=' + encodeURIComponent(p.v)).join('&') : '';
+    const q = withParams ? S.cur.t.rows.filter((p) => p.k).map((p) => encodeURIComponent(p.k) + '=' + encodeURIComponent(p.v)).join('&') : '';
     return `${origin}/w/${S.handle}/${S.cur.name || 'name'}.${ext}${q ? '?' + q : ''}`;
   };
 
@@ -123,17 +134,23 @@ export async function mount(root, { origin }) {
   }
 
   // ---- open / draft ----
-  function show(cur, src) {
-    S.cur = cur; cur.base = src; cur.baseSettings = JSON.stringify(cur.settings);
-    editor.setModel(modelFor(cur.draft ? 'draft-' + cur.name : cur.name, src)); editor.setValue(src);
-    S.params = guessParams(src).map((k) => ({ k, v: cur.tpl === 'oneshot' && k === 'prompt' ? 'a neon sunrise poster for a jazz night' : '' }));
-    if (!S.params.length) S.params = [{ k: '', v: '' }];
-    S.last = null; marker(0); side(); toolbar(); panel();
+  function show(c, src) {
+    const old = S.cur; if (old) old.view = view();
+    if (!c.model || c.model.isDisposed()) c.model = monaco.editor.createModel(src, 'typescript', monaco.Uri.parse(`file:///w/${++modelNo}/${c.name}.ts`));
+    c.t ??= c.draft ? first(src, c.tpl) : load(store, S.handle, c.name, src); // test inputs: { rows, seen, fmt } (workers-inputs.js) and `last`, the last output
+    S.cur = c; editor.setModel(c.model); if (c.view) editor.restoreViewState(c.view); put(src);
+    c.base = editor.getValue(); c.baseSettings = JSON.stringify(c.settings);
+    if (old?.draft && old !== c) old.model.dispose();
+    marker(0); side(); toolbar(); panel();
   }
   function openDraft(name, src, settings, tpl) { show({ draft: true, name, settings, version: 0, versions: [], id: name, tpl }, src); }
   async function openWorker(name) {
     if (!(!dirty() || confirm('Discard unsaved changes?'))) return;
-    try { const w = await call('get', undefined, '&name=' + encodeURIComponent(name)); show({ ...w, draft: false }, w.source); } catch (e) { flash(e.message, true); }
+    try {
+      const { source, ...w } = await call('get', undefined, '&name=' + encodeURIComponent(name)), id = S.handle + '/' + name;
+      if (!OPEN.has(id)) OPEN.set(id, {});
+      show(Object.assign(OPEN.get(id), w, { draft: false }), source);
+    } catch (e) { flash(e.message, true); }
   }
 
   // ---- toolbar ----
@@ -142,9 +159,17 @@ export async function mount(root, { origin }) {
     $('#tb').innerHTML = `<input id="nm" value="${esc(c.name)}" ${c.draft ? '' : 'disabled'} maxlength="39" title="lowercase letters, digits, dashes" aria-label="Worker name"><span class="dirty" id="dot" ${dirty() ? '' : 'hidden'}>● unsaved</span><span class="pill">${c.draft ? 'not deployed' : 'v' + c.version}</span>
       <button id="dep">Deploy <small style="opacity:.8">Ctrl+S</small></button><button class="ghost" id="runb">Run ▶</button>${c.draft ? '' : '<button class="ghost" id="share" title="Share this version in the Foundry gallery">Share to the Foundry</button><button class="danger sm" id="del">Delete</button>'}`;
     $('#share')?.addEventListener('click', shareModal);
-    $('#nm').oninput = (e) => { c.name = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); e.target.value = c.name; if (S.tab === 'settings' || S.tab === 'test') panel(); };
-    $('#dep').onclick = deploy; $('#runb').onclick = () => { S.tab = 'test'; panel(); runTest(); };
-    $('#del')?.addEventListener('click', async () => { if (!confirm(`Delete "${c.name}" with its secrets, versions and logs? Its URL stops working.`)) return; try { await call('delete', { name: c.name }); S.workers = S.workers.filter((w) => w.name !== c.name); S.cur = null; editor.setValue(''); side(); toolbar(); $('#panel').innerHTML = '<p class="note">Deleted.</p>'; } catch (e) { flash(e.message, true); } });
+    $('#nm').oninput = (e) => { c.name = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); e.target.value = c.name; if (S.tab === 'settings') panel(); else refreshUrls(); };
+    $('#dep').onclick = deploy; $('#runb').onclick = showRun;
+    $('#del')?.addEventListener('click', async () => {
+      if (!confirm(`Delete "${c.name}" with its secrets, versions and logs? Its URL stops working.`)) return;
+      try {
+        await call('delete', { name: c.name });
+        forget(store, S.handle, (n) => n === c.name); OPEN.delete(S.handle + '/' + c.name); S.workers = S.workers.filter((w) => w.name !== c.name);
+        if (S.cur === c) { S.cur = null; toolbar(); $('#panel').innerHTML = '<p class="note">Deleted.</p>'; }
+        c.model.dispose(); side();
+      } catch (e) { flash(e.message, true); }
+    });
   }
   // ---- Share to the Foundry: snapshot of the DEPLOYED version, reviewed by hand, secrets never included (names only) ----
   async function shareModal() {
@@ -159,7 +184,7 @@ export async function mount(root, { origin }) {
       <label for="fd-d">Description <span class="fd-cnt" id="fd-c">0 / 200</span></label><textarea id="fd-d" maxlength="200" placeholder="What does it make, and which parameters does it read?"></textarea>
       <label for="fd-g">Tags (up to 5, comma separated)</label><input id="fd-g" placeholder="card, claude, og-image" autocomplete="off">
       <div class="fd-secrets">${names.size ? 'This worker expects these secrets: ' + [...names].sort().map((n) => '<code>' + esc(n) + '</code>').join('') + '<br>Their <b>values are never shared</b>. Whoever forks it sets their own.' : 'This worker uses no secrets.'}</div>
-      <p class="note" style="margin:0">The Run panel on its page uses your current test parameters (${S.params.filter((p) => p.k).map((p) => '<code>' + esc(p.k) + '</code>').join(' ') || 'none'}) as the defaults.</p>
+      <p class="note" style="margin:0">The Run panel on its page uses your current test parameters (${c.t.rows.filter((p) => p.k).map((p) => '<code>' + esc(p.k) + '</code>').join(' ') || 'none'}) as the defaults.</p>
       <div id="fd-m" class="note"></div><div class="row"><button class="ghost" id="fd-x">Cancel</button><button id="fd-go">Submit for review</button></div></div>`;
     document.body.append(back);
     const close = () => back.remove(); $('#fd-x', back).onclick = close; back.addEventListener('mousedown', (e) => { if (e.target === back) close(); });
@@ -167,31 +192,44 @@ export async function mount(root, { origin }) {
     $('#fd-go', back).onclick = async () => {
       const btn = $('#fd-go', back), msg = $('#fd-m', back); btn.disabled = true; msg.className = 'note'; msg.textContent = 'Submitting…';
       try {
-        const sampleParams = {}; for (const p of S.params) if (p.k && p.v) sampleParams[p.k] = p.v;
+        const sampleParams = {}; for (const p of c.t.rows) if (p.k && p.v) sampleParams[p.k] = p.v;
         const r = await call('foundry_share', { name: c.name, version: c.version, title: $('#fd-t', back).value, description: $('#fd-d', back).value, tags: $('#fd-g', back).value, sampleParams });
         msg.className = 'note ok'; msg.textContent = r.note || 'Submitted.'; btn.hidden = true; $('#fd-x', back).textContent = 'Close';
       } catch (e) { msg.className = 'note bad'; msg.textContent = e.message; btn.disabled = false; }
     };
     $('#fd-t', back).focus();
   }
-  editor.onDidChangeModelContent(() => { const d = $('#dot'); if (d) d.hidden = !dirty(); });
+  let syncT; editor.onDidChangeModelContent(() => { const d = $('#dot'); if (d) d.hidden = !dirty(); clearTimeout(syncT); syncT = setTimeout(syncRows, 400); });
 
+  const latest = async (c) => { const [w, l] = await Promise.all([call('get', undefined, '&name=' + encodeURIComponent(c.name)), call('list')]); S.workers = l.workers; c.version = w.version; c.versions = w.versions; return w; };
+  // After a deploy or rollback only what shows the version is drawn again: the test rows, the output and a question you are writing to Claude stay as they are
+  function redraw(c, wasDraft) {
+    side(); if (S.cur !== c) return; toolbar();
+    if (S.tab === 'test') refreshUrls(); else if ($('#pb') && (S.tab === 'versions' || (wasDraft && S.tab !== 'ask'))) panel();
+  }
+  // Nothing is put back into the editor, so you can type on while the request is out: only the code that was sent counts as deployed
   async function deploy() {
     const c = S.cur; if (!c) return;
+    flash('Deploying…'); if (c.busy) { c.again = true; return; } // pressed again before the last one landed: what is new since then goes out right after it
+    const source = editor.getValue(), settings = JSON.stringify(c.settings), wasDraft = c.draft;
+    c.busy = true; c.again = false; syncRows();
     try {
-      flash('Deploying…');
-      const r = await call('deploy', { name: c.name, source: editor.getValue(), settings: c.settings });
-      marker(0);
-      const w = await call('get', undefined, '&name=' + encodeURIComponent(r.name));
-      S.workers = (await call('list')).workers;
-      show({ ...w, draft: false }, w.source);
+      const r = await call('deploy', { name: c.name, source, settings: c.settings });
+      Object.assign(c, { draft: false, id: r.id, name: r.name, version: r.version, base: source, baseSettings: settings });
+      OPEN.set(S.handle + '/' + c.name, c); save(store, S.handle, c.name, c.t); // a draft's test inputs move to its final name
+      if (S.cur === c) { marker(0); toolbar(); }
+      await latest(c).catch(() => {}); redraw(c, wasDraft);
       flash(`Deployed v${r.version}. ${r.url}.png`);
-    } catch (e) { if (e.line) { marker(e.line, e.message); editor.revealLineInCenter(e.line); } flash(e.message + (e.line ? ` (line ${e.line})` : ''), true); }
+    } catch (e) { if (e.line && S.cur === c) { marker(e.line, e.message); editor.revealLineInCenter(e.line); } flash(e.message + (e.line ? ` (line ${e.line})` : ''), true); }
+    c.busy = false; if (c.again && S.cur === c && dirty()) deploy();
   }
+  const showRun = () => { if (S.tab !== 'test' || !$('#kvs')) { S.tab = 'test'; panel(); } runTest(); };
   editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, deploy);
-  editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => { S.tab = 'test'; panel(); runTest(); });
+  editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, showRun);
   editor.addAction({ id: 'hcf.ask', label: 'Ask Claude…', keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyK], contextMenuGroupId: 'navigation', run: () => { S.tab = 'ask'; panel(); $('#ask')?.focus(); } });
-  addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && $('#ed')) e.preventDefault(); });
+  const onKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's' && root.isConnected) e.preventDefault(); };
+  addEventListener('keydown', onKey);
+  unmount = () => { if (S.cur) S.cur.view = view(); if (S.cur?.draft) S.cur.model.dispose(); S.cur = null; clearTimeout(syncT); removeEventListener('keydown', onKey); editor.dispose(); };
 
   // ---- right panel ----
   const TABS = [['test', 'Test'], ['ask', 'Ask Claude'], ['settings', 'Settings'], ['secrets', 'Secrets'], ['versions', 'Versions'], ['logs', 'Logs']];
@@ -204,35 +242,54 @@ export async function mount(root, { origin }) {
   }
 
   // Test
+  const edited = () => { refreshUrls(); if (!S.cur.draft) save(store, S.handle, S.cur.name, S.cur.t); };
+  function syncRows() { // the rows follow the code
+    clearTimeout(syncT); const t = S.cur?.t; if (!t) return;
+    const m = merge(t, editor.getValue(), document.activeElement?.closest('.kv')?.row), same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+    if (same(m.rows, t.rows) && same(m.seen, t.seen)) return;
+    Object.assign(t, m); paintRows(); edited();
+  }
+  function paintRows() { // adds and removes single rows; one that stays is never drawn again, so focus and caret survive
+    const box = $('#kvs'); if (!box) return; const { rows } = S.cur.t, has = [...box.children];
+    for (const el of has) if (!rows.includes(el.row)) el.remove();
+    for (const p of rows) if (!has.some((el) => el.row === p)) box.append(rowEl(p));
+  }
+  function rowEl(p) {
+    const el = document.createElement('div'); el.className = 'kv'; el.row = p;
+    el.innerHTML = `<input data-f="k" placeholder="name" value="${esc(p.k)}"><input data-f="v" placeholder="value" value="${esc(p.v)}"><button class="ghost sm" title="remove">×</button>`;
+    $$('input', el).forEach((inp) => (inp.oninput = () => { p[inp.dataset.f] = inp.value; if (inp.dataset.f === 'k') p.own = true; edited(); }));
+    $('button', el).onclick = () => { const t = S.cur.t; t.rows = t.rows.filter((r) => r !== p); if (!t.rows.length) t.rows.push({ k: '', v: '' }); paintRows(); edited(); };
+    return el;
+  }
   function tabTest(el) {
-    el.innerHTML = `<h3 style="margin-top:0">Test parameters (ctx.params)</h3><div id="kvs"></div><div class="row"><button class="ghost sm" id="addp">+ parameter</button><select id="fmt">${EXTS.map((x) => `<option ${x === S.fmt ? 'selected' : ''}>${x}</option>`).join('')}</select><button id="go">Run ▶ <small style="opacity:.8">Ctrl+Enter</small></button></div>
-      <div class="out" id="out">${S.last ? '' : '<span class="note">Runs your current code (saved or not) with these parameters.</span>'}</div>${urls()}`;
-    const kv = () => { $('#kvs').innerHTML = S.params.map((p, i) => `<div class="kv"><input data-i="${i}" data-f="k" placeholder="name" value="${esc(p.k)}"><input data-i="${i}" data-f="v" placeholder="value" value="${esc(p.v)}"><button class="ghost sm" data-x="${i}" title="remove">×</button></div>`).join(''); $$('#kvs input').forEach((inp) => (inp.oninput = () => { S.params[+inp.dataset.i][inp.dataset.f] = inp.value; refreshUrls(); })); $$('#kvs button').forEach((b) => (b.onclick = () => { S.params.splice(+b.dataset.x, 1); if (!S.params.length) S.params.push({ k: '', v: '' }); kv(); refreshUrls(); })); };
-    kv(); $('#addp').onclick = () => { S.params.push({ k: '', v: '' }); kv(); };
-    $('#fmt').onchange = (e) => { S.fmt = e.target.value; refreshUrls(); }; $('#go').onclick = runTest;
-    if (S.last) paintOut(S.last); wireUrls();
+    syncRows(); const t = S.cur.t;
+    el.innerHTML = `<h3 style="margin-top:0">Test parameters (ctx.params)</h3><div id="kvs"></div><div class="row"><button class="ghost sm" id="addp">+ parameter</button><select id="fmt">${FORMATS.map((x) => `<option ${x === t.fmt ? 'selected' : ''}>${x}</option>`).join('')}</select><button id="go">Run ▶ <small style="opacity:.8">Ctrl+Enter</small></button></div>
+      <div class="out" id="out">${t.last ? '' : '<span class="note">Runs your current code (saved or not) with these parameters.</span>'}</div><div id="urls">${urls()}</div>`;
+    paintRows(); $('#addp').onclick = () => { t.rows.push({ k: '', v: '', own: true }); paintRows(); edited(); };
+    $('#fmt').onchange = (e) => { t.fmt = e.target.value; edited(); }; $('#go').onclick = runTest;
+    if (t.last) paintOut(t.last); wireUrls();
   }
   function urls() {
-    const c = S.cur, ext = S.fmt, u = urlFor(ext), pub = c.settings.public;
+    const c = S.cur, ext = c.t.fmt, u = urlFor(ext), pub = c.settings.public;
     const curl = `curl ${pub ? '' : '-H "Authorization: Bearer $HCF_KEY" '}-o out.${ext} '${u}'`;
     const img = `<img src="${u}${pub ? '' : (u.includes('?') ? '&' : '?') + 'key=hcf_pk_YOUR_PUBLISHABLE_KEY'}" alt="">`;
     const row = (id, label, text, bad) => `<div class="url"><code id="${id}" title="${esc(label)}">${esc(text)}</code><button class="ghost sm" data-copy="${id}">Copy</button></div>`;
-    return `<h3>Call it</h3><div id="urls">${row('u1', 'GET URL', u)}${row('u2', 'curl', curl)}${row('u3', '<img> tag', img)}</div>
+    return `<h3>Call it</h3>${row('u1', 'GET URL', u)}${row('u2', 'curl', curl)}${row('u3', '<img> tag', img)}
       <p class="note" style="margin:6px 0 0">${c.draft ? 'Deploy first: this URL does not exist yet. ' : ''}${pub ? 'Public: anyone can call it (rate limited per IP; every call counts against your account).' : 'Private: needs your secret key (<code>?key=</code> or Bearer)' + (c.settings.publicKeyAllowed ? ', or a publishable key from its allowed origins.' : '. Enable "Allow my publishable key" to use it from a web page.')}</p>`;
   }
-  const refreshUrls = () => { const h = $('#urls'); if (h) { h.outerHTML = urls().match(/<div id="urls">[\s\S]*?<\/div><\/div>/)?.[0] ?? ''; wireUrls(); } };
+  const refreshUrls = () => { const h = $('#urls'); if (h) { h.innerHTML = urls(); wireUrls(); } };
   function wireUrls() { $$('[data-copy]').forEach((b) => (b.onclick = async () => { await navigator.clipboard.writeText($('#' + b.dataset.copy).textContent); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1200); })); }
   async function runTest() {
     const c = S.cur; if (!c) return; const out = $('#out'); if (!out) return;
-    out.innerHTML = '<span class="note">Running…</span>'; $('#go') && ($('#go').disabled = true); marker(0);
+    syncRows(); out.innerHTML = '<span class="note">Running…</span>'; $('#go') && ($('#go').disabled = true); marker(0);
     try {
-      const params = {}; for (const p of S.params) if (p.k) params[p.k] = p.v;
-      const r = await call('run', { name: c.name, source: editor.getValue(), params, format: S.fmt });
-      S.last = r; if (r.claudeRemaining != null) { S.remaining = r.claudeRemaining; quota(); }
-      if (!r.ok && r.line) marker(r.line, r.error);
-      paintOut(r);
-    } catch (e) { S.last = { ok: false, error: e.message, logs: [] }; paintOut(S.last); }
-    $('#go') && ($('#go').disabled = false);
+      const params = {}; for (const p of c.t.rows) if (p.k) params[p.k] = p.v;
+      const r = c.t.last = await call('run', { name: c.name, source: editor.getValue(), params, format: c.t.fmt });
+      if (r.claudeRemaining != null) { S.remaining = r.claudeRemaining; quota(); }
+    } catch (e) { c.t.last = { ok: false, error: e.message, logs: [] }; }
+    if (S.cur !== c) return; // it is there when you come back to that worker
+    const r = c.t.last; if (!r.ok && r.line) marker(r.line, r.error);
+    paintOut(r); $('#go') && ($('#go').disabled = false);
   }
   function paintOut(r) {
     const out = $('#out'); if (!out) return;
@@ -250,7 +307,7 @@ export async function mount(root, { origin }) {
       <div class="row"><button id="send">Ask Claude</button><button class="ghost" id="apply" hidden>Apply to editor</button></div><pre id="aout" ${S.askOut ? '' : 'hidden'}>${esc(S.askOut)}</pre>`;
     const apply = $('#apply'); const code = () => (S.askOut.match(/```(?:ts|typescript)?\n([\s\S]*?)```/) || S.askOut.match(/```(?:ts|typescript)?\n([\s\S]*)$/) || [])[1];
     if (code()) apply.hidden = false;
-    apply.onclick = () => { const x = code(); if (x) { editor.setValue(x.trimEnd() + '\n'); flash('Applied. Review, Run, then Deploy.'); } };
+    apply.onclick = () => { const x = code(); if (x) { put(x.trimEnd() + '\n'); flash('Applied. Review, Run, then Deploy.'); } };
     $('#send').onclick = async () => {
       const request = $('#ask').value.trim(); if (request.length < 3) return;
       S.askOut = ''; const o = $('#aout'); o.hidden = false; o.textContent = 'Asking Claude…'; apply.hidden = true; $('#send').disabled = true;
@@ -304,8 +361,8 @@ export async function mount(root, { origin }) {
     $$('[data-v]', el).forEach((b) => (b.onclick = async () => {
       const v = +b.dataset.v;
       try {
-        if (b.dataset.a === 'view') { const j = await call('version', undefined, `&name=${encodeURIComponent(c.name)}&version=${v}`); editor.setValue(j.source); flash(`Showing v${v} in the editor (not deployed). Deploy to make it a new version.`); }
-        else if (confirm(`Roll back to v${v}? This creates v${c.version + 1} with that code.`)) { await call('rollback', { name: c.name, version: v }); const w = await call('get', undefined, '&name=' + encodeURIComponent(c.name)); S.workers = (await call('list')).workers; show({ ...w, draft: false }, w.source); S.tab = 'versions'; panel(); flash('Rolled back.'); }
+        if (b.dataset.a === 'view') { const j = await call('version', undefined, `&name=${encodeURIComponent(c.name)}&version=${v}`); if (S.cur !== c) return; put(j.source); flash(`Showing v${v} in the editor (not deployed). Deploy to make it a new version.`); }
+        else if (confirm(`Roll back to v${v}? This creates v${c.version + 1} with that code.`)) { await call('rollback', { name: c.name, version: v }); const w = await latest(c); if (S.cur === c) { put(w.source); c.base = editor.getValue(); marker(0); syncRows(); } redraw(c); flash('Rolled back.'); }
       } catch (e) { flash(e.message, true); }
     }));
   }
