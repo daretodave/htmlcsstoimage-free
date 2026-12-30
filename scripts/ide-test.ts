@@ -1,6 +1,6 @@
 // What the Workers IDE keeps of its Test tab (public/workers-inputs.js): rows that follow the code, and storage per handle and worker. No browser: a fake localStorage.
 import { readFileSync } from 'node:fs';
-import { CAP, KEY, first, forget, guess, load, merge, save } from '../public/workers-inputs.js';
+import { CAP, KEY, first, forget, guess, load, merge, save, sent } from '../public/workers-inputs.js';
 import { TEMPLATES } from '../lib/workers/templates.js';
 
 let pass = 0, failed = 0;
@@ -40,6 +40,10 @@ t = first('none'); ok('the blank row makes room for the first name', show(merge(
 ok('and is kept, not replaced, while there is none', merge(t, 'still none').rows[0] === t.rows[0]);
 ok('there is always a row left', show(merge(first(code('title')), 'none')) === '=');
 t = first('none'); t.rows[0].v = 'typed first'; ok('a value without a name yet is not lost', show(merge(t, code('title'))) === '=typed first title=');
+
+section('what a run sends');
+t = first(code('title', 'color')); t.rows[0].v = 'Hello'; t.rows.push({ k: 'flag', v: '', own: true }, { k: '', v: 'no name', own: true });
+ok('set values and hand-made rows, not the ones still waiting for a value', sent(t.rows).map((r: Row) => r.k + '=' + r.v).join() === 'title=Hello,flag=');
 
 section('storage');
 let s: any = new FakeStorage();

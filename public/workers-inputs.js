@@ -23,6 +23,9 @@ export function merge({ rows, seen }, src, busy) {
   return { seen: names, rows: out };
 }
 
+/** The rows a run and the URLs carry. A row that is only there because the code reads the name counts once it has a value: until then the worker's own default applies, as in a URL without it. */
+export const sent = (rows) => rows.filter((r) => r.k && (r.v || r.own));
+
 // ---- storage: every call survives a blocked, full or damaged localStorage (the inputs then last as long as the page) ----
 const read = (store) => { try { const j = JSON.parse(store.getItem(KEY)); return j && typeof j === 'object' && !Array.isArray(j) ? j : {}; } catch { return {}; } };
 function write(store, all) {

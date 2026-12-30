@@ -1,5 +1,5 @@
 // Workers IDE for the dashboard. Loaded on demand (the Workers tab); Monaco itself is loaded from jsDelivr only when the IDE opens.
-import { FORMATS, first, forget, load, merge, save } from './workers-inputs.js';
+import { FORMATS, first, forget, load, merge, save, sent } from './workers-inputs.js';
 
 const MONACO_BASE = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -111,7 +111,7 @@ export async function mount(root, { origin }) {
   const flash = (msg, bad) => { const el = $('#edmsg'); el.className = 'note ' + (bad ? 'bad' : 'ok'); el.textContent = msg; if (!bad) setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 4000); };
   const marker = (line, msg) => monaco.editor.setModelMarkers(editor.getModel(), 'worker', line ? [{ severity: monaco.MarkerSeverity.Error, message: msg, startLineNumber: line, startColumn: 1, endLineNumber: line, endColumn: 1000 }] : []);
   const urlFor = (ext, withParams = true) => {
-    const q = withParams ? S.cur.t.rows.filter((p) => p.k).map((p) => encodeURIComponent(p.k) + '=' + encodeURIComponent(p.v)).join('&') : '';
+    const q = withParams ? sent(S.cur.t.rows).map((p) => encodeURIComponent(p.k) + '=' + encodeURIComponent(p.v)).join('&') : '';
     return `${origin}/w/${S.handle}/${S.cur.name || 'name'}.${ext}${q ? '?' + q : ''}`;
   };
 
@@ -256,7 +256,7 @@ export async function mount(root, { origin }) {
   }
   function rowEl(p) {
     const el = document.createElement('div'); el.className = 'kv'; el.row = p;
-    el.innerHTML = `<input data-f="k" placeholder="name" value="${esc(p.k)}"><input data-f="v" placeholder="value" value="${esc(p.v)}"><button class="ghost sm" title="remove">×</button>`;
+    el.innerHTML = `<input data-f="k" placeholder="name" value="${esc(p.k)}"><input data-f="v" placeholder="${p.own ? 'value' : 'not set'}" value="${esc(p.v)}"><button class="ghost sm" title="remove">×</button>`;
     $$('input', el).forEach((inp) => (inp.oninput = () => { p[inp.dataset.f] = inp.value; if (inp.dataset.f === 'k') p.own = true; edited(); }));
     $('button', el).onclick = () => { const t = S.cur.t; t.rows = t.rows.filter((r) => r !== p); if (!t.rows.length) t.rows.push({ k: '', v: '' }); paintRows(); edited(); };
     return el;
@@ -283,7 +283,7 @@ export async function mount(root, { origin }) {
     const c = S.cur; if (!c) return; const out = $('#out'); if (!out) return;
     syncRows(); out.innerHTML = '<span class="note">Running…</span>'; $('#go') && ($('#go').disabled = true); marker(0);
     try {
-      const params = {}; for (const p of c.t.rows) if (p.k) params[p.k] = p.v;
+      const params = {}; for (const p of sent(c.t.rows)) params[p.k] = p.v;
       const r = c.t.last = await call('run', { name: c.name, source: editor.getValue(), params, format: c.t.fmt });
       if (r.claudeRemaining != null) { S.remaining = r.claudeRemaining; quota(); }
     } catch (e) { c.t.last = { ok: false, error: e.message, logs: [] }; }
